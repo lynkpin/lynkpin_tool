@@ -677,6 +677,7 @@
 const ICONS = {
   vector: '<path d="M12 2 2 20h20L12 2Z"/><path d="M7 14h10"/>',
   png: '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/>',
+  ico: '<rect x="3" y="3" width="18" height="18" rx="2"/><rect x="7" y="7" width="10" height="10" rx="1"/><path d="M10 10h4v4h-4z"/>',
   grid: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
   crop: '<path d="M6 2v14a2 2 0 0 0 2 2h14"/><path d="M2 6h14a2 2 0 0 1 2 2v14"/>',
   film: '<rect x="2" y="4" width="20" height="16" rx="2"/><path d="M7 4v16M17 4v16M2 9h5M2 15h5M17 9h5M17 15h5"/>',
@@ -699,7 +700,9 @@ const CATS = {
 const BUILTIN = [
   { file: 'vtracer.html', name: '位图转矢量图', desc: '内嵌 VTracer WASM，多种风格预设，支持颜色聚类、曲线平滑与前后对比，导出 SVG。', cat: 'image', icon: 'vector' },
   { file: 'svg-to-png.html', name: '矢量图转位图', desc: '粘贴 SVG 源码，按 1×–5× 倍率或自定义尺寸渲染为高清 PNG 并下载。', cat: 'image', icon: 'png' },
+  { file: 'ico-generator.html', name: 'ICO 生成与解析', desc: '双分页：生成页上传图片批量缩放打包为 .ico；解析页载入 .ico 逐条拆出内含图片预览并导出 PNG。', cat: 'image', icon: 'ico' },
   { file: 'image-grid-collage.html', name: '图片排列合并', desc: '选择文件夹，将图片按指定行列拼合到一张图，超出容量自动分页生成新图。', cat: 'image', icon: 'grid' },
+  { file: 'texture-size-check.html', name: '图片宽高4的倍数', desc: '检查文件夹内图片宽高是否为 4 的倍数，支持扩大画布批量补齐而不拉伸原图。', cat: 'image', icon: 'crop' },
   { file: 'slice.html', name: '图片九宫格', desc: '上传图片后调整切割线，将四角分块靠拢合并，预览并下载合并后的 PNG。', cat: 'image', icon: 'crop' },
   { file: 'sprite-player.html', name: '序列图播放器', desc: '拖入雪碧图并设置行列数，按帧循环播放，支持帧率、正反放、分帧网格与单帧导出。', cat: 'image', icon: 'film' },
   { file: 'json-tool.html', name: 'JSON工具', desc: '格式化、压缩、着色、Unicode 互转、JSON / XML 互转、实体编解码与两段 JSON 对比。', cat: 'text', icon: 'braces' },
