@@ -185,6 +185,59 @@
   .badge.done { background: var(--primary-soft); color: var(--primary-text); }
   .badge.error { background: var(--danger-soft); color: var(--danger); }
   .empty { padding: 44px 20px; text-align: center; color: var(--muted); font-size: 13px; }
+
+  /* ===== 前后对比弹窗 ===== */
+  .compare-mask {
+    position: fixed; inset: 0; z-index: 95; background: rgba(12,17,28,.9);
+    display: none; align-items: center; justify-content: center; padding: 20px;
+  }
+  .compare-mask.open { display: flex; }
+  .compare-dialog {
+    background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius);
+    box-shadow: 0 12px 44px rgba(0,0,0,.4); width: min(1080px, 94vw); max-height: 88vh;
+    display: flex; flex-direction: column; overflow: hidden;
+  }
+  .compare-bar {
+    display: flex; align-items: center; gap: 10px; padding: 12px 16px;
+    border-bottom: 1px solid var(--border); flex: none;
+  }
+  .compare-title { font-size: 14px; font-weight: 600; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .compare-spacer { flex: 1; }
+  .cmp-btn {
+    height: 32px; padding: 0 12px; border: 1px solid var(--border); background: var(--panel-2);
+    color: var(--muted); border-radius: 8px; font-size: 13px; cursor: pointer; white-space: nowrap;
+  }
+  .cmp-btn:hover { border-color: var(--primary); color: var(--primary-text); background: var(--primary-soft); }
+  .cmp-stage {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 14px; padding: 16px; overflow-y: auto;
+  }
+  .cmp-pane {
+    border: 1px solid var(--border); border-radius: 10px; overflow: hidden;
+    display: flex; flex-direction: column; min-width: 0;
+  }
+  .cmp-pane-label {
+    padding: 8px 12px; font-size: 12px; color: var(--muted);
+    border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; gap: 8px;
+  }
+  .cmp-pane-label .dim { font-family: ui-monospace, Consolas, monospace; }
+  .cmp-pane-body {
+    flex: 1; display: flex; align-items: center; justify-content: center; padding: 16px;
+    min-height: 220px; overflow: hidden; cursor: grab; touch-action: none;
+    background: repeating-conic-gradient(#dfe6ee 0% 25%, #ffffff 0% 50%) 0 0 / 20px 20px;
+  }
+  .cmp-pane-body.dragging { cursor: grabbing; }
+  .cmp-frame {
+    display: inline-block; line-height: 0; max-width: 100%;
+    outline: 2px solid var(--danger);
+    box-shadow: 0 2px 12px rgba(0,0,0,.2);
+    transform-origin: center center; will-change: transform;
+  }
+  .cmp-pane-body img { max-width: 100%; max-height: 58vh; display: block; object-fit: contain; }
+  .cmp-hint { padding: 8px 16px 12px; text-align: center; font-size: 12px; color: var(--muted); flex: none; }
+  @media (max-width: 760px) {
+    .cmp-stage { grid-template-columns: 1fr; }
+    .cmp-pane-body { min-height: 180px; }
+  }
   @media (max-width: 760px) {
     .list-head { display: none; }
     .item-row { grid-template-columns: 54px 1fr auto; grid-template-rows: auto auto; }
@@ -606,10 +659,6 @@
     </div>
     <div class="row" style="margin-top:10px; gap:14px;">
       <div class="field check">
-        <input type="checkbox" id="zipKeepDirs" checked>
-        <label for="zipKeepDirs" style="color:var(--text);">ZIP 保留子目录结构</label>
-      </div>
-      <div class="field check">
         <input type="checkbox" id="zipIncludeOk">
         <label for="zipIncludeOk" style="color:var(--text);">ZIP 同时包含合规原图（整文件夹替换包）</label>
       </div>
@@ -634,6 +683,27 @@
       <span>预览</span><span>文件名 / 路径</span><span>原始尺寸</span><span>目标尺寸</span><span>状态</span><span>操作</span>
     </div>
     <div class="list" id="list"></div>
+  </div>
+</div>
+
+<div class="compare-mask" id="compareMask" role="dialog" aria-modal="true" aria-label="前后对比">
+  <div class="compare-dialog">
+    <div class="compare-bar">
+      <span class="compare-title" id="cmpTitle"></span>
+      <span class="compare-spacer"></span>
+      <button class="cmp-btn" id="cmpClose" type="button">关闭 ✕</button>
+    </div>
+    <div class="cmp-stage">
+      <div class="cmp-pane">
+        <div class="cmp-pane-label"><span>原图</span><span class="dim" id="cmpLeftDim"></span></div>
+        <div class="cmp-pane-body"><div class="cmp-frame"><img id="cmpLeftImg" alt="原图"></div></div>
+      </div>
+      <div class="cmp-pane">
+        <div class="cmp-pane-label"><span>转换结果</span><span class="dim" id="cmpRightDim"></span></div>
+        <div class="cmp-pane-body"><div class="cmp-frame"><img id="cmpRightImg" alt="转换结果"></div></div>
+      </div>
+    </div>
+    <div class="cmp-hint">左为原图，右为转换结果；滚轮缩放 · 拖拽平移 · 双击复位；Esc 或点击空白处关闭</div>
   </div>
 </div>
 
@@ -834,6 +904,11 @@
         im.alt = '';
         thumb.appendChild(im);
       }
+      if (it.converted && it.resultBlob) {
+        thumb.style.cursor = 'zoom-in';
+        thumb.title = '点击查看前后对比';
+        thumb.addEventListener('click', () => openCompare(it));
+      }
 
       const nameCell = document.createElement('div');
       nameCell.className = 'cell-name';
@@ -869,6 +944,11 @@
 
       const act = document.createElement('div');
       if (it.converted && it.resultBlob) {
+        const cmp = document.createElement('button');
+        cmp.className = 'btn secondary small';
+        cmp.textContent = '对比';
+        cmp.addEventListener('click', () => openCompare(it));
+        act.appendChild(cmp);
         const dl = document.createElement('button');
         dl.className = 'btn secondary small';
         dl.textContent = '下载';
@@ -990,6 +1070,74 @@
     setTimeout(() => URL.revokeObjectURL(url), 1500);
   }
 
+  // ===== 前后对比弹窗 =====
+  let cmpUrls = [];
+  // 左右两栏各自独立的缩放 / 平移状态
+  const cmpPanes = [
+    { body: $('cmpLeftImg').closest('.cmp-pane-body'), frame: $('cmpLeftImg').parentElement, state: { scale: 1, x: 0, y: 0, drag: null } },
+    { body: $('cmpRightImg').closest('.cmp-pane-body'), frame: $('cmpRightImg').parentElement, state: { scale: 1, x: 0, y: 0, drag: null } },
+  ];
+  function cmpApply(p) {
+    p.frame.style.transform = `translate(${p.state.x}px, ${p.state.y}px) scale(${p.state.scale})`;
+  }
+  function cmpReset(p) { p.state.scale = 1; p.state.x = 0; p.state.y = 0; cmpApply(p); }
+  cmpPanes.forEach((p) => {
+    p.body.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      const factor = e.deltaY < 0 ? 1.15 : 1 / 1.15;
+      p.state.scale = Math.max(0.25, Math.min(8, p.state.scale * factor));
+      cmpApply(p);
+    }, { passive: false });
+    p.body.addEventListener('pointerdown', (e) => {
+      p.state.drag = { x: e.clientX, y: e.clientY, ox: p.state.x, oy: p.state.y };
+      p.body.classList.add('dragging');
+      try { p.body.setPointerCapture(e.pointerId); } catch (_) {}
+    });
+    p.body.addEventListener('pointermove', (e) => {
+      if (!p.state.drag) return;
+      p.state.x = p.state.drag.ox + e.clientX - p.state.drag.x;
+      p.state.y = p.state.drag.oy + e.clientY - p.state.drag.y;
+      cmpApply(p);
+    });
+    const endDrag = () => { p.state.drag = null; p.body.classList.remove('dragging'); };
+    p.body.addEventListener('pointerup', endDrag);
+    p.body.addEventListener('pointercancel', endDrag);
+    p.body.addEventListener('dblclick', () => cmpReset(p));
+  });
+  function openCompare(it) {
+    if (!it.resultBlob) return;
+    closeCompare();
+    const leftUrl = URL.createObjectURL(it.file);
+    const rightUrl = URL.createObjectURL(it.resultBlob);
+    cmpUrls = [leftUrl, rightUrl];
+    $('cmpLeftImg').src = leftUrl;
+    $('cmpRightImg').src = rightUrl;
+    $('cmpLeftDim').textContent = `${it.width} × ${it.height}`;
+    $('cmpRightDim').textContent = `${it.targetW} × ${it.targetH}`;
+    $('cmpTitle').textContent = it.name;
+    cmpPanes.forEach(cmpReset);
+    $('compareMask').classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeCompare() {
+    if (!$('compareMask').classList.contains('open')) return;
+    $('compareMask').classList.remove('open');
+    document.body.style.overflow = '';
+    cmpUrls.forEach((u) => URL.revokeObjectURL(u));
+    cmpUrls = [];
+    $('cmpLeftImg').src = '';
+    $('cmpRightImg').src = '';
+  }
+  $('cmpClose').addEventListener('click', () => closeCompare());
+  $('compareMask').addEventListener('click', (e) => { if (e.target === $('compareMask')) closeCompare(); });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && $('compareMask').classList.contains('open')) {
+      e.preventDefault();
+      e.stopPropagation();
+      closeCompare();
+    }
+  });
+
   async function downloadAll() {
     const ready = items.filter((x) => x.converted && x.resultBlob);
     if (!ready.length) return;
@@ -1094,13 +1242,6 @@
     parts.push(eocd);
     return new Blob(parts, { type: 'application/zip' });
   }
-  function stripCommonRoot(paths) {
-    const segs = paths.map((p) => normalizeRelPath(p, false).split('/'));
-    if (segs.length && segs.every((s) => s.length > 1 && s[0] === segs[0][0])) {
-      return segs.map((s) => s.slice(1).join('/'));
-    }
-    return segs.map((s) => s.join('/'));
-  }
   function uniqueZipName(name, used) {
     if (!used.has(name)) { used.add(name); return name; }
     const dot = name.lastIndexOf('.');
@@ -1119,9 +1260,6 @@
     );
     if (!targets.length) return;
     $('zipBtn').disabled = true;
-    const keepDirs = $('zipKeepDirs').checked;
-    const relPaths = stripCommonRoot(items.map((x) => x.relPath));
-    const pathOf = new Map(items.map((it, i) => [it, relPaths[i]]));
     const used = new Set();
     const entries = [];
     let renamed = 0;
@@ -1138,13 +1276,13 @@
           fileName = it.name;
           data = new Uint8Array(await it.file.arrayBuffer());
         }
-        const rawPath = keepDirs ? (pathOf.get(it) || fileName) : fileName;
-        const p = uniqueZipName(normalizeRelPath(rawPath, false), used);
+        // 一律平铺到 ZIP 根目录，不保留源文件夹层级
+        const p = uniqueZipName(normalizeRelPath(fileName, false), used);
         entries.push({ name: p, data });
       }
       const stamp = new Date().toISOString().slice(0, 19).replace(/[-:T]/g, '');
       downloadBlob(buildZip(entries), `unity_textures_fixed_${stamp}.zip`);
-      setStatus(`已打包 ${entries.length} 张图片为 ZIP（沿用原始文件名${keepDirs ? '与子目录结构' : ''}）` +
+      setStatus(`已打包 ${entries.length} 张图片为 ZIP（沿用原始文件名，图片平铺在根目录）` +
         (renamed ? `；其中 ${renamed} 张因输出格式与扩展名不同而调整了扩展名` : ''));
     } catch (err) {
       setStatus('打包失败：' + err.message, true);
@@ -1381,13 +1519,23 @@
       <div class="swatches" role="group" aria-label="预设主题色">
         <button class="swatch default-swatch active" type="button" data-color="" title="默认" aria-label="默认主题色"></button>
         <button class="swatch" type="button" data-color="#2563eb" style="background:#2563eb" title="经典蓝" aria-label="经典蓝"></button>
+        <button class="swatch" type="button" data-color="#0284c7" style="background:#0284c7" title="天空蓝" aria-label="天空蓝"></button>
+        <button class="swatch" type="button" data-color="#0369a1" style="background:#0369a1" title="深海蓝" aria-label="深海蓝"></button>
         <button class="swatch" type="button" data-color="#4f46e5" style="background:#4f46e5" title="靛蓝" aria-label="靛蓝"></button>
         <button class="swatch" type="button" data-color="#7c3aed" style="background:#7c3aed" title="紫色" aria-label="紫色"></button>
+        <button class="swatch" type="button" data-color="#9333ea" style="background:#9333ea" title="紫罗兰" aria-label="紫罗兰"></button>
+        <button class="swatch" type="button" data-color="#c026d3" style="background:#c026d3" title="洋红" aria-label="洋红"></button>
         <button class="swatch" type="button" data-color="#db2777" style="background:#db2777" title="玫红" aria-label="玫红"></button>
+        <button class="swatch" type="button" data-color="#e11d48" style="background:#e11d48" title="绯红" aria-label="绯红"></button>
         <button class="swatch" type="button" data-color="#dc2626" style="background:#dc2626" title="红色" aria-label="红色"></button>
         <button class="swatch" type="button" data-color="#ea580c" style="background:#ea580c" title="橙色" aria-label="橙色"></button>
+        <button class="swatch" type="button" data-color="#d97706" style="background:#d97706" title="琥珀" aria-label="琥珀"></button>
+        <button class="swatch" type="button" data-color="#65a30d" style="background:#65a30d" title="橄榄绿" aria-label="橄榄绿"></button>
         <button class="swatch" type="button" data-color="#16a34a" style="background:#16a34a" title="绿色" aria-label="绿色"></button>
+        <button class="swatch" type="button" data-color="#059669" style="background:#059669" title="翡翠" aria-label="翡翠"></button>
         <button class="swatch" type="button" data-color="#0891b2" style="background:#0891b2" title="青色" aria-label="青色"></button>
+        <button class="swatch" type="button" data-color="#0d9488" style="background:#0d9488" title="青碧" aria-label="青碧"></button>
+        <button class="swatch" type="button" data-color="#334155" style="background:#334155" title="墨灰" aria-label="墨灰"></button>
       </div>
       <div class="color-row">
         <input type="color" id="customColor" value="#2563eb" aria-label="自定义主题色取色器">

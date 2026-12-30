@@ -637,13 +637,23 @@
       <div class="swatches" role="group" aria-label="预设主题色">
         <button class="swatch default-swatch active" type="button" data-color="" title="默认" aria-label="默认主题色"></button>
         <button class="swatch" type="button" data-color="#2563eb" style="background:#2563eb" title="经典蓝" aria-label="经典蓝"></button>
+        <button class="swatch" type="button" data-color="#0284c7" style="background:#0284c7" title="天空蓝" aria-label="天空蓝"></button>
+        <button class="swatch" type="button" data-color="#0369a1" style="background:#0369a1" title="深海蓝" aria-label="深海蓝"></button>
         <button class="swatch" type="button" data-color="#4f46e5" style="background:#4f46e5" title="靛蓝" aria-label="靛蓝"></button>
         <button class="swatch" type="button" data-color="#7c3aed" style="background:#7c3aed" title="紫色" aria-label="紫色"></button>
+        <button class="swatch" type="button" data-color="#9333ea" style="background:#9333ea" title="紫罗兰" aria-label="紫罗兰"></button>
+        <button class="swatch" type="button" data-color="#c026d3" style="background:#c026d3" title="洋红" aria-label="洋红"></button>
         <button class="swatch" type="button" data-color="#db2777" style="background:#db2777" title="玫红" aria-label="玫红"></button>
+        <button class="swatch" type="button" data-color="#e11d48" style="background:#e11d48" title="绯红" aria-label="绯红"></button>
         <button class="swatch" type="button" data-color="#dc2626" style="background:#dc2626" title="红色" aria-label="红色"></button>
         <button class="swatch" type="button" data-color="#ea580c" style="background:#ea580c" title="橙色" aria-label="橙色"></button>
+        <button class="swatch" type="button" data-color="#d97706" style="background:#d97706" title="琥珀" aria-label="琥珀"></button>
+        <button class="swatch" type="button" data-color="#65a30d" style="background:#65a30d" title="橄榄绿" aria-label="橄榄绿"></button>
         <button class="swatch" type="button" data-color="#16a34a" style="background:#16a34a" title="绿色" aria-label="绿色"></button>
+        <button class="swatch" type="button" data-color="#059669" style="background:#059669" title="翡翠" aria-label="翡翠"></button>
         <button class="swatch" type="button" data-color="#0891b2" style="background:#0891b2" title="青色" aria-label="青色"></button>
+        <button class="swatch" type="button" data-color="#0d9488" style="background:#0d9488" title="青碧" aria-label="青碧"></button>
+        <button class="swatch" type="button" data-color="#334155" style="background:#334155" title="墨灰" aria-label="墨灰"></button>
       </div>
       <div class="color-row">
         <input type="color" id="customColor" value="#2563eb" aria-label="自定义主题色取色器">
@@ -686,6 +696,7 @@ const ICONS = {
   doc: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8M8 17h5"/>',
   picker: '<path d="m19 5-9.5 9.5"/><path d="m14 4 6 6-2 2-6-6z"/><path d="M11 15a3 3 0 1 1-6 0c0-2 3-6 3-6s3 4 3 6Z"/>',
   key: '<circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M17 6l2 2M14 9l2 2"/>',
+  resize: '<path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/>',
   generic: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/>'
 };
 
@@ -705,6 +716,10 @@ const BUILTIN = [
   { file: 'texture-size-check.html', name: '图片宽高4的倍数', desc: '检查文件夹内图片宽高是否为 4 的倍数，支持扩大画布批量补齐而不拉伸原图。', cat: 'image', icon: 'crop' },
   { file: 'slice.html', name: '图片九宫格', desc: '上传图片后调整切割线，将四角分块靠拢合并，预览并下载合并后的 PNG。', cat: 'image', icon: 'crop' },
   { file: 'sprite-player.html', name: '序列图播放器', desc: '拖入雪碧图并设置行列数，按帧循环播放，支持帧率、正反放、分帧网格与单帧导出。', cat: 'image', icon: 'film' },
+  { file: 'image-grayscale.html', name: '图片批量置灰', desc: '选择文件夹或拖入图片，批量转为灰度并调节置灰程度，输出文件名加 _gray 后缀，支持逐张下载或打包 ZIP。', cat: 'image', icon: 'png' },
+  { file: 'atlas-splitter.html', name: '图集切分', desc: '上传图集 / 雪碧图，按指定行列均匀切分，或智能识别透明与空白间隙拆出子图；支持去透明边、PNG / WebP / JPEG 输出，逐张下载或打包 ZIP。', cat: 'image', icon: 'grid' },
+  { file: 'image-resize.html', name: '图片批量缩放', desc: '选择文件夹或拖入图片，批量缩放到指定宽高（拉伸 / 留白 / 居中裁切三种方式），保持源文件名，支持逐张下载或打包 ZIP。', cat: 'image', icon: 'resize' },
+  { file: 'gif-editor.html', name: 'GIF编辑器', desc: '载入 GIF 动图逐帧管理：抽帧隔帧取样、删除或勾选帧、合并相似帧、反转帧序、裁剪帧范围，调整帧率与尺寸、调色板量化，导出新 GIF 或将帧抽成 PNG 打包 ZIP。', cat: 'image', icon: 'film' },
   { file: 'json-tool.html', name: 'JSON工具', desc: '格式化、压缩、着色、Unicode 互转、JSON / XML 互转、实体编解码与两段 JSON 对比。', cat: 'text', icon: 'braces' },
   { file: 'text-encoder.html', name: '文本编码工具', desc: 'Base64、URL、HTML 实体、Unicode 转义、Hex、Binary、Base32、JSON 转义、ROT13、摩斯密码的编码与解码。', cat: 'text', icon: 'code' },
   { file: 'markdown-editor.html', name: 'Markdown 编辑器', desc: '左侧编辑右侧实时预览，支持常用格式工具栏、导入导出 .md、复制 Markdown 或 HTML。', cat: 'text', icon: 'doc' },

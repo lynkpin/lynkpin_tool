@@ -21,6 +21,10 @@
 | `texture-size-check.html` | 图片宽高4的倍数 | 拖入文件夹检查图片宽高是否为 4 的倍数（可选 2 / 8 / 16），对不合规图片通过扩大画布批量补齐（左上/居中/右下等锚点，透明或纯色填充），不拉伸、不裁切原图；支持保持原格式、逐张下载或打包为 ZIP 同名替换。 |
 | `slice.html` | 图片九宫格 | 上传图片后调整切割线，将四角 / 分块靠拢合并，预览拼接结果并下载合并后的 PNG。 |
 | `sprite-player.html` | 序列图播放器 | 拖入一张雪碧图，设置行列数后按帧循环播放；支持帧率调节、正反放、单步跳转、进度拖拽、带编号的分帧网格核对，可导出当前帧 PNG。 |
+| `image-grayscale.html` | 图片批量置灰 | 选择或拖入文件夹 / 图片，将其中所有图片批量转为灰度（置灰程度 0%–100% 可调），保持或指定输出格式，下载文件名自动追加 `_gray` 后缀，支持逐张下载与保留子目录的零依赖 ZIP 打包。 |
+| `atlas-splitter.html` | 图集切分 | 上传图集 / 雪碧图，按指定行列均匀切分，或智能识别透明与空白间隙拆出每张子图；支持去除透明 / 空白边、PNG / WebP / JPEG 输出，可逐张下载或零依赖打包 ZIP。 |
+| `image-resize.html` | 图片批量缩放 | 选择或拖入文件夹 / 图片，批量缩放到指定宽高（如 128×128），支持拉伸铺满、完整显示留白、铺满裁切三种方式，透明底或纯色背景，下载沿用源文件名，支持逐张下载与保留子目录的零依赖 ZIP 打包。 |
+| `gif-editor.html` | GIF编辑器 | 载入 GIF 动图逐帧管理：抽帧隔帧取样、删除或勾选帧、合并相似帧、反转帧序、裁剪帧范围，调整帧率与尺寸、调色板量化，导出新 GIF 或将帧抽成 PNG 打包 ZIP。 |
 | `json-tool.html` | JSON工具 | 解析校验、格式化、压缩成一行、压缩转义、JSON 着色视图、Unicode 中文互转、JSON / XML 互转、实体编码 / 解码、两段 JSON 对比。 |
 | `text-encoder.html` | 文本编码工具 | 对文本进行 Base64、Base64 URL、URL 百分号、HTML 实体、Unicode 转义、Hex、Binary、Base32、JSON 字符串、ROT13、摩斯密码的编码与解码；支持中文与 Emoji，实时转换、交换输入输出、全部编码一览与一键复制。 |
 | `markdown-editor.html` | Markdown 编辑器 | 左侧编辑、右侧实时预览，工具栏支持标题、加粗、斜体、删除线、代码、列表、编号、任务清单、引用等；可导入 / 导出 `.md`，复制 Markdown 或 HTML，内置示例文档。 |
@@ -57,6 +61,10 @@ Tool/
 ├── texture-size-check.html  # 图片宽高4的倍数（检查与画布补齐）
 ├── slice.html              # 图片九宫格
 ├── sprite-player.html      # 序列图播放器
+├── image-grayscale.html    # 图片批量置灰（灰度 + _gray 后缀 + ZIP）
+├── atlas-splitter.html     # 图集切分（行列切分 / 智能识别 + ZIP）
+├── image-resize.html        # 图片批量缩放（指定宽高 + 拉伸/留白/裁切 + ZIP）
+├── gif-editor.html         # GIF编辑器（抽帧/删帧/去重/反转/裁剪 + GIF/PNG 导出）
 ├── json-tool.html          # JSON工具
 ├── text-encoder.html       # 文本编码工具（Base64 / URL / 实体 / Unicode / Hex 等）
 ├── markdown-editor.html    # Markdown 编辑器
