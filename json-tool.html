@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JSON工具 · 灵品工具箱</title>
+<style>
+  :root{
+    --primary:#2563eb;
+    --primary-dark:#1d4ed8;
+    --blue:#2563eb;
+    --red:#dc2626;
+    --bg:#f4f6f9;
+    --panel:#ffffff;
+    --border:#e3e8ef;
+    --text:#1f2937;
+    --muted:#6b7280;
+    --key:#2563eb;
+    --string:#16a34a;
+    --number:#d97706;
+    --boolean:#7c3aed;
+    --null:#dc2626;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:"Segoe UI","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+    background:var(--bg);color:var(--text);min-height:100vh;
+  }
+  .wrap{max-width:1280px;margin:0 auto;padding:16px}
+  header h1{font-size:20px;margin-bottom:4px}
+  header p{color:var(--muted);font-size:13px;margin-bottom:14px}
+
+  /* 顶部功能选项卡 */
+  .tabs{
+    display:flex;flex-wrap:wrap;gap:6px;background:var(--panel);
+    border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:14px;
+  }
+  .tabs button{
+    border:1px solid var(--border);background:#fff;color:var(--text);
+    padding:7px 14px;border-radius:7px;font-size:13px;cursor:pointer;transition:.15s;
+  }
+  .tabs button:hover{border-color:var(--primary);color:var(--primary)}
+  .tabs button.active{background:var(--primary);border-color:var(--primary);color:#fff}
+
+  /* 主面板 */
+  .panel{
+    background:var(--panel);border:1px solid var(--border);border-radius:10px;
+    overflow:hidden;display:flex;flex-direction:column;
+  }
+  .editor-row{display:flex;gap:0;border-bottom:1px solid var(--border)}
+  .editor-box{flex:1;display:flex;flex-direction:column;min-width:0}
+  .editor-box + .editor-box{border-left:1px solid var(--border)}
+  .editor-head{
+    display:flex;justify-content:space-between;align-items:center;
+    padding:8px 12px;border-bottom:1px solid var(--border);background:#fafbfc;font-size:13px;
+  }
+  .editor-head .meta{color:var(--muted);font-size:12px}
+  textarea{
+    width:100%;min-height:300px;border:0;outline:0;resize:vertical;
+    padding:12px;font-family:"Consolas","SF Mono",monospace;font-size:13.5px;line-height:1.7;
+    background:#fff;color:var(--text);
+  }
+  textarea.diff{font-family:"Consolas",monospace}
+  /* 着色视图 */
+  .view{
+    min-height:300px;padding:12px;font-family:"Consolas","SF Mono",monospace;
+    font-size:13.5px;line-height:1.7;overflow:auto;white-space:pre-wrap;word-break:break-word;
+  }
+  .view .k{color:var(--key)}
+  .view .s{color:var(--string)}
+  .view .n{color:var(--number)}
+  .view .b{color:var(--boolean)}
+  .view .u{color:var(--null)}
+  .view .p{color:var(--muted)}
+  .status{padding:8px 12px;font-size:13px;border-top:1px solid var(--border)}
+  .status.ok{color:var(--primary-dark);background:#f0faf7}
+  .status.err{color:var(--red);background:#fef3ef}
+
+  /* 操作按钮 */
+  .actions{display:flex;flex-wrap:wrap;gap:8px;padding:12px}
+  .actions button{
+    border:1px solid var(--border);background:#fff;color:var(--text);
+    padding:9px 16px;border-radius:7px;font-size:13px;cursor:pointer;transition:.15s;
+  }
+  .actions button:hover{border-color:var(--primary);color:var(--primary)}
+  .actions button.primary{background:var(--primary);border-color:var(--primary);color:#fff}
+  .actions button.primary:hover{background:var(--primary-dark)}
+  .actions button.blue{background:var(--blue);border-color:var(--blue);color:#fff}
+  .actions button.blue:hover{background:#1f63d6}
+  .actions button.danger{background:var(--red);border-color:var(--red);color:#fff}
+  .actions button.danger:hover{background:#d84315}
+
+  /* 对比视图 */
+  .diff-box{flex:1;padding:12px;min-height:300px;font-family:"Consolas",monospace;font-size:13.5px;line-height:1.7;overflow:auto}
+  .diff-box + .diff-box{border-left:1px solid var(--border)}
+  .diff-line{padding:0 8px;white-space:pre-wrap}
+  .diff-line.add{background:#e8f6ee}
+  .diff-line.del{background:#fdece8}
+  .diff-line.normal{color:var(--text)}
+  .diff-head{padding:8px 12px;border-bottom:1px solid var(--border);font-size:13px;background:#fafbfc}
+
+  .hint{color:var(--muted);font-size:12px;margin-top:10px;text-align:right}
+  .split{display:flex}
+  @media (max-width:860px){
+    .editor-row{flex-direction:column}
+    .editor-box + .editor-box{border-left:0;border-top:1px solid var(--border)}
+    .split{flex-direction:column}
+  }
+
+  /* ===== 灵品工具箱 · 统一视觉规范 ===== */
+  :root{
+    --bg:#f4f6f9; --card:#ffffff; --panel:#ffffff;
+    --border:#e3e8ef; --line:#e3e8ef;
+    --text:#1f2937; --muted:#6b7280;
+    --primary:#2563eb; --accent:#2563eb;
+    --primary-hover:#1d4ed8; --primary-dark:#1d4ed8; --accent-hover:#1d4ed8;
+    --primary-soft:#eff6ff; --accent-soft:#eff6ff;
+    --radius:12px;
+    --shadow:0 1px 2px rgba(16,24,40,.04), 0 4px 14px rgba(16,24,40,.03);
+  }
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    background:var(--bg); color:var(--text); line-height:1.5; padding:0;
+  }
+  .site-bar{
+    display:flex; align-items:center; gap:9px; max-width:1200px; width:100%;
+    margin:0 auto; padding:14px 20px 0; font-size:13px; color:var(--muted);
+  }
+  .site-brand{display:inline-flex;align-items:center;gap:7px;color:var(--primary);font-weight:600;text-decoration:none}
+  .site-brand svg{width:16px;height:16px;flex:none}
+  .site-brand:hover{color:var(--primary-hover)}
+  .site-sep{opacity:.45}
+  .site-crumb{color:var(--muted)}
+  .site-home{margin-left:auto;color:var(--muted);text-decoration:none}
+  .site-home:hover{color:var(--primary)}
+  header{max-width:1200px;width:100%;margin:0 auto;padding:20px 20px 0}
+  header h1{font-size:20px;font-weight:700}
+  header p{font-size:13px;color:var(--muted);line-height:1.6;margin-top:6px}
+  button{font-family:inherit;border-radius:8px}
+
+
+  .wrap{max-width:1200px;padding:20px 20px 60px}
+  header{padding:0}
+  .tabs,.panel{border-radius:var(--radius);box-shadow:var(--shadow)}
+  .status.ok{color:#15803d;background:#f0fdf4}
+  .status.err{color:#b91c1c;background:#fef2f2}
+  .diff-line.add{background:#f0fdf4}
+  .diff-line.del{background:#fef2f2}
+  .actions button.blue{background:var(--primary);border-color:var(--primary)}
+  .actions button.blue:hover{background:var(--primary-hover)}
+  .actions button.danger{background:#dc2626;border-color:#dc2626}
+  .actions button.danger:hover{background:#b91c1c}
+
+
+  /* ===== 灵品工具箱 · 主题系统 ===== */
+  :root{
+    --panel-2:#f8fafc; --surface-2:#f1f5f9; --text-2:#4b5563; --hover:#eff6ff;
+    --ok:#16a34a; --ok-soft:#f0fdf4; --danger:#dc2626; --danger-soft:#fef2f2;
+    --checker:#e9edf1; --checker-alt:#ffffff;
+  }
+  :root[data-theme="dark"]{
+    --bg:#0f1420; --card:#171e2e; --panel:#171e2e; --panel-2:#1f2739;
+    --surface-2:#1f2739; --text:#e8edf7; --text-2:#b8c4cf; --muted:#93a1bd;
+    --border:#2b3550; --line:#2b3550;
+    --primary:#4f8cff; --accent:#4f8cff;
+    --primary-hover:#6ba0ff; --primary-dark:#6ba0ff; --accent-hover:#6ba0ff;
+    --primary-soft:#1c2a45; --accent-soft:#1c2a45; --hover:#22304a;
+    --ok:#2ecc71; --ok-soft:#13362b; --warn:#f5a623; --danger:#ff5d5d; --danger-soft:#3a2029;
+    --checker:#222a3c; --checker-alt:#171e2e;
+    --shadow:0 1px 2px rgba(0,0,0,.28), 0 4px 14px rgba(0,0,0,.22);
+  }
+  .theme-toggle{
+    display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 10px;
+    border:1px solid var(--border);background:var(--panel);color:var(--muted);
+    border-radius:8px;font-size:12px;cursor:pointer;transition:.15s;flex:none;
+  }
+  .theme-toggle:hover{border-color:var(--primary);color:var(--primary);background:var(--primary-soft)}
+  .theme-toggle svg{width:15px;height:15px}
+  .theme-toggle .icon-moon{display:none}
+  :root[data-theme="dark"] .theme-toggle .icon-sun{display:none}
+  :root[data-theme="dark"] .theme-toggle .icon-moon{display:block}
+  .site-bar-home .theme-toggle{margin-left:auto}
+  :root[data-theme="dark"] body{background:var(--bg);color:var(--text)}
+  :root[data-theme="dark"] .site-bar{color:var(--muted)}
+
+  :root[data-theme="dark"] .tabs,:root[data-theme="dark"] .panel{background:var(--panel);border-color:var(--border)}
+  :root[data-theme="dark"] .tabs button{background:var(--panel-2);border-color:var(--border);color:var(--text)}
+  :root[data-theme="dark"] .tabs button:hover{border-color:var(--primary);color:var(--primary)}
+  :root[data-theme="dark"] .tabs button.active{background:var(--primary);border-color:var(--primary);color:#fff}
+  :root[data-theme="dark"] .editor-head,:root[data-theme="dark"] .diff-head{background:var(--panel-2);border-color:var(--border)}
+  :root[data-theme="dark"] textarea{background:var(--panel-2);color:var(--text)}
+  :root[data-theme="dark"] .editor-row,:root[data-theme="dark"] .editor-box + .editor-box,:root[data-theme="dark"] .diff-box + .diff-box,:root[data-theme="dark"] .status{border-color:var(--border)}
+  :root[data-theme="dark"] .status.ok{color:var(--ok);background:var(--ok-soft)}
+  :root[data-theme="dark"] .status.err{color:var(--danger);background:var(--danger-soft)}
+  :root[data-theme="dark"] .actions button{background:var(--panel-2);border-color:var(--border);color:var(--text)}
+  :root[data-theme="dark"] .actions button:hover{border-color:var(--primary);color:var(--primary)}
+  :root[data-theme="dark"] .actions button.primary,:root[data-theme="dark"] .actions button.blue{background:var(--primary);border-color:var(--primary);color:#fff}
+  :root[data-theme="dark"] .actions button.danger{background:var(--danger);border-color:var(--danger);color:#fff}
+  :root[data-theme="dark"] .diff-line.add{background:var(--ok-soft)}
+  :root[data-theme="dark"] .diff-line.del{background:var(--danger-soft)}
+
+
+  .site-company{color:var(--muted);text-decoration:none;white-space:nowrap}
+  .site-company:hover{color:var(--primary)}
+  .site-bar-home .site-company{margin-left:auto}
+  .site-bar-home .theme-toggle{margin-left:0}
+
+</style>
+<script>
+(function(){
+  var KEY='lp-theme', ORDER=['light','dark','auto'];
+  var mq=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)');
+  function getMode(){try{var v=localStorage.getItem(KEY);return ORDER.indexOf(v)>=0?v:'auto';}catch(e){return 'auto';}}
+  function resolve(m){return m==='auto'?(mq&&mq.matches?'dark':'light'):m;}
+  function apply(){
+    var mode=getMode();
+    document.documentElement.dataset.theme=resolve(mode);
+    document.querySelectorAll('.theme-toggle').forEach(function(b){
+      var t='当前：'+{light:'浅色',dark:'深色',auto:'跟随系统'}[mode]+'（点击切换）';
+      b.title=t; b.setAttribute('aria-label',t);
+    });
+  }
+  function toggle(){
+    var next=ORDER[(ORDER.indexOf(getMode())+1)%ORDER.length];
+    try{localStorage.setItem(KEY,next);}catch(e){}
+    apply();
+  }
+  document.addEventListener('DOMContentLoaded',function(){
+    document.querySelectorAll('.theme-toggle').forEach(function(b){b.addEventListener('click',toggle);});
+    apply();
+  });
+  window.addEventListener('storage',function(e){if(e.key===KEY)apply();});
+  if(mq&&mq.addEventListener)mq.addEventListener('change',function(){if(getMode()==='auto')apply();});
+  apply();
+})();
+</script>
+</head>
+<body>
+<div class="site-bar">
+  <a class="site-brand" href="index.html" title="灵品工具箱首页">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M8 7V5a4 4 0 0 1 8 0v2"/></svg>
+    <span>灵品工具箱</span>
+  </a>
+  <span class="site-sep">/</span>
+  <span class="site-crumb">JSON工具</span>
+  <a class="site-home" href="index.html">全部工具 ↗</a>
+  <a class="site-company" href="https://lynkpin.github.io/web/" target="_blank" rel="noopener noreferrer">公司主页 ↗</a>
+  <button class="theme-toggle" type="button" title="切换主题（浅色 / 深色 / 跟随系统）" aria-label="切换主题"><svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg><span>主题</span></button>
+</div>
+<div class="wrap">
+  <header>
+    <h1>JSON工具</h1>
+    <p>本地浏览器处理，数据不上传；支持格式化、压缩、转义、编码互转、着色视图、JSON/XML 互转、对比等常用功能。</p>
+  </header>
+
+  <!-- 功能选项卡 -->
+  <div class="tabs" id="tabs">
+    <button data-mode="format" class="active">JSON 解析 / 格式化</button>
+    <button data-mode="compress">压缩转义</button>
+    <button data-mode="view">JSON 视图（着色）</button>
+    <button data-mode="unicode">Unicode 中文互转</button>
+    <button data-mode="xml">JSON / XML 互转</button>
+    <button data-mode="entity">JSON 生成实体 / 解码</button>
+    <button data-mode="compare">JSON 对比</button>
+    <button data-mode="oneline">JSON 压缩成一行</button>
+  </div>
+
+  <div class="panel">
+    <!-- 主编辑区：左输入 右结果 -->
+    <div class="editor-row">
+      <div class="editor-box">
+        <div class="editor-head">
+          <span>输入</span>
+          <span class="meta" id="leftMeta"></span>
+        </div>
+        <textarea id="input" spellcheck="false" placeholder='在此粘贴 JSON，例如：{"name":"示例","list":[1,2,3]}'></textarea>
+      </div>
+      <div class="editor-box">
+        <div class="editor-head">
+          <span id="rightTitle">结果</span>
+          <span class="meta" id="rightMeta"></span>
+        </div>
+        <textarea id="output" spellcheck="false" readonly></textarea>
+        <div class="view" id="view" style="display:none"></div>
+        <div class="diff-box" id="diffLeft" style="display:none"></div>
+      </div>
+    </div>
+
+    <!-- 对比模式第二输入 -->
+    <div class="editor-row" id="compareRow" style="display:none">
+      <div class="editor-box">
+        <div class="editor-head"><span>对比：第二个 JSON</span></div>
+        <textarea id="input2" spellcheck="false" placeholder="粘贴用于对比的第二段 JSON"></textarea>
+      </div>
+    </div>
+
+    <div class="status" id="status">请输入 JSON，点击「校验 / 格式化」。</div>
+
+    <!-- 操作按钮 -->
+    <div class="actions" id="actions">
+      <button class="primary" data-act="format">校验 / 格式化</button>
+      <button data-act="compress">压缩</button>
+      <button data-act="escape">转义</button>
+      <button data-act="unescape">去转义</button>
+      <button data-act="unicode2cn">Unicode 转中文</button>
+      <button data-act="cn2unicode">中文转 Unicode</button>
+      <button class="blue" data-act="copy">复制结果</button>
+      <button class="danger" data-act="clear">清空</button>
+      <button data-act="save">保存本地</button>
+    </div>
+    <div class="hint">鼠标左键按下拖动可调整大小；所有处理均在本地完成。</div>
+  </div>
+</div>
+
+<script>
+/* ================= 基础工具 ================= */
+const $ = id => document.getElementById(id);
+const input = $('input'), output = $('output'), view = $('view'),
+      status = $('status'), leftMeta = $('leftMeta'), rightMeta = $('rightMeta'),
+      compareRow = $('compareRow'), input2 = $('input2'),
+      diffLeft = $('diffLeft'), rightTitle = $('rightTitle');
+
+let mode = 'format';
+
+function setStatus(msg, type){
+  status.textContent = msg;
+  status.className = 'status ' + (type || '');
+}
+function countMeta(text){
+  if(!text) return '0 字符';
+  return text.length + ' 字符 / ' + (new Blob([text]).size) + ' B';
+}
+function updateMeta(){
+  leftMeta.textContent = countMeta(input.value);
+  rightMeta.textContent = countMeta(output.value || view.innerText || '');
+}
+
+/* 严格解析 JSON：允许外层被引号包裹（转义字符串）的情况先尝试去转义 */
+function parseJSON(text){
+  let t = text.trim();
+  if(!t) throw new Error('输入为空');
+  try{ return JSON.parse(t); }catch(e1){
+    // 尝试去掉外层引号后再解析
+    if(/^["'][\s\S]*["']$/.test(t)){
+      const inner = t.slice(1, -1);
+      const unescaped = safeUnescape(inner);
+      try{ return JSON.parse(unescaped); }catch(e2){ throw e1; }
+    }
+    throw e1;
+  }
+}
+function safeUnescape(str){
+  return str.replace(/\\u([0-9a-fA-F]{4})/g, (_,h)=>String.fromCharCode(parseInt(h,16)))
+            .replace(/\\"/g,'"').replace(/\\n/g,'\n').replace(/\\r/g,'').replace(/\\t/g,'\t')
+            .replace(/\\\\/g,'\\');
+}
+
+/* ================= 着色渲染 ================= */
+function highlight(obj){
+  const json = JSON.stringify(obj, null, 2);
+  if(json == null){ view.textContent = 'undefined'; return; }
+  view.innerHTML = json.replace(
+    /("(?:\\.|[^"\\])*")(\s*:)?|\b(true|false)\b|\bnull\b|-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?/g,
+    (match, str, colon, bool, nul)=>{
+      if(str){
+        const cls = colon ? 'k' : 's';
+        return `<span class="${cls}">${esc(str)}</span>` + (colon ? `<span class="p">${colon}</span>` : '');
+      }
+      if(bool) return `<span class="b">${bool}</span>`;
+      if(nul)  return `<span class="u">null</span>`;
+      return `<span class="n">${esc(match)}</span>`;
+    }
+  );
+}
+function esc(s){
+  return s.replace(/[&<>]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+}
+
+/* ================= Unicode 互转 ================= */
+function toUnicode(str){
+  return str.replace(/[^\x00-\x7F]/g, c=>{
+    return '\\u' + c.charCodeAt(0).toString(16).padStart(4,'0');
+  });
+}
+function fromUnicode(str){
+  return str.replace(/\\u([0-9a-fA-F]{4})/g, (_,h)=>String.fromCharCode(parseInt(h,16)));
+}
+
+/* ================= JSON <-> XML ================= */
+function jsonToXML(obj, root='root'){
+  function walk(node, tag, indent){
+    const pad = '  '.repeat(indent);
+    if(node === null || typeof node !== 'object'){
+      return `${pad}<${tag}>${esc(String(node))}</${tag}>\n`;
+    }
+    let out = `${pad}<${tag}>\n`;
+    if(Array.isArray(node)){
+      node.forEach(item=>{ out += walk(item, 'item', indent+1); });
+    }else{
+      for(const [k,v] of Object.entries(node)){
+        const safeK = /^[a-zA-Z_][\w-]*$/.test(k) ? k : 'field';
+        out += walk(v, safeK, indent+1);
+      }
+    }
+    out += `${pad}</${tag}>\n`;
+    return out;
+  }
+  return '<?xml version="1.0" encoding="UTF-8"?>\n' + walk(obj, root, 0);
+}
+function xmlToJSON(xmlStr){
+  const doc = new DOMParser().parseFromString(xmlStr, 'text/xml');
+  const err = doc.querySelector('parsererror');
+  if(err) throw new Error('XML 解析失败：' + err.textContent);
+  function nodeToObj(node){
+    const kids = [...node.children];
+    if(kids.length === 0){
+      const t = (node.textContent||'').trim();
+      if(t === '') return '';
+      if(/^-?\d+(\.\d+)?$/.test(t)) return Number(t);
+      if(t === 'true') return true;
+      if(t === 'false') return false;
+      return t;
+    }
+    const obj = {};
+    kids.forEach(k=>{
+      const val = nodeToObj(k);
+      if(obj[k.tagName] !== undefined){
+        if(!Array.isArray(obj[k.tagName])) obj[k.tagName] = [obj[k.tagName]];
+        obj[k.tagName].push(val);
+      }else{
+        obj[k.tagName] = val;
+      }
+    });
+    return obj;
+  }
+  const root = doc.documentElement;
+  return { [root.tagName]: nodeToObj(root) };
+}
+
+/* ================= 实体编解码（HTML 实体） ================= */
+function encodeEntities(str){
+  return str.replace(/[&<>"']/g, c=>({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  }[c]));
+}
+function decodeEntities(str){
+  const ta = document.createElement('textarea');
+  ta.innerHTML = str;
+  return ta.value;
+}
+
+/* ================= 对比（行级 diff，简单 LCS） ================= */
+function diffLines(a, b){
+  const A = a.split(/\r?\n/), B = b.split(/\r?\n/);
+  const m = A.length, n = B.length;
+  const dp = Array.from({length:m+1}, ()=>new Array(n+1).fill(0));
+  for(let i=m-1;i>=0;i--)for(let j=n-1;j>=0;j--){
+    dp[i][j] = A[i]===B[j] ? dp[i+1][j+1]+1 : Math.max(dp[i+1][j], dp[i][j+1]);
+  }
+  const res = [];
+  let i=0,j=0;
+  while(i<m && j<n){
+    if(A[i]===B[j]){ res.push({type:'normal', text:A[i]}); i++; j++; }
+    else if(dp[i+1][j] >= dp[i][j+1]){ res.push({type:'del', text:A[i]}); i++; }
+    else{ res.push({type:'add', text:B[j]}); j++; }
+  }
+  while(i<m) res.push({type:'del', text:A[i++]});
+  while(j<n) res.push({type:'add', text:B[j++]});
+  return res;
+}
+function renderDiff(){
+  const a = input.value.trim(), b = input2.value.trim();
+  if(!a || !b){ setStatus('对比模式需要在左右两栏都填入 JSON。', 'err'); return; }
+  let pa, pb;
+  try{ pa = JSON.stringify(JSON.parse(a), null, 2); }catch(e){ setStatus('左侧 JSON 无效：' + e.message, 'err'); return; }
+  try{ pb = JSON.stringify(JSON.parse(b), null, 2); }catch(e){ setStatus('右侧 JSON 无效：' + e.message, 'err'); return; }
+  const diff = diffLines(pa, pb);
+  const color = {add:'#1f9d55', del:'#e0533d'};
+  output.style.display='none'; view.style.display='none'; diffLeft.style.display='block';
+  diffLeft.innerHTML = diff.map(d=>{
+    const prefix = d.type==='add'?'+ ':d.type==='del'?'- ':'  ';
+    const cls = d.type==='normal'?'normal':d.type;
+    return `<div class="diff-line ${cls}">${esc(prefix + d.text)}</div>`;
+  }).join('');
+  const added = diff.filter(d=>d.type==='add').length;
+  const removed = diff.filter(d=>d.type==='del').length;
+  setStatus(`对比完成：新增 ${added} 行，删除 ${removed} 行。`, 'ok');
+  rightTitle.textContent = '对比结果';
+}
+
+/* ================= 模式切换 ================= */
+function setMode(m){
+  mode = m;
+  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('active', b.dataset.mode===m));
+  compareRow.style.display = m==='compare' ? 'flex' : 'none';
+  diffLeft.style.display = 'none'; view.style.display='none'; output.style.display='block';
+  rightTitle.textContent = '结果';
+  output.readOnly = true;
+  if(m==='view'){ output.style.display='none'; view.style.display='block'; }
+  if(m==='compare'){ output.style.display='none'; diffLeft.style.display='block'; }
+  if(m==='xml'){ output.readOnly = false; }
+  updateMeta();
+}
+
+/* ================= 动作执行 ================= */
+function runAction(act){
+  const text = input.value;
+  try{
+    switch(act){
+      case 'format': {
+        const obj = parseJSON(text);
+        output.value = JSON.stringify(obj, null, 2);
+        setStatus('校验通过，已格式化。', 'ok');
+        break;
+      }
+      case 'compress': {
+        const obj = parseJSON(text);
+        output.value = JSON.stringify(obj);
+        setStatus('压缩完成（去除空白）。', 'ok');
+        break;
+      }
+      case 'oneline': {
+        const obj = parseJSON(text);
+        output.value = JSON.stringify(obj);
+        setStatus('已压缩成一行。', 'ok');
+        break;
+      }
+      case 'escape': {
+        const obj = parseJSON(text);
+        output.value = JSON.stringify(JSON.stringify(obj));
+        setStatus('已转义为可嵌入字符串的形式。', 'ok');
+        break;
+      }
+      case 'unescape': {
+        let t = text.trim();
+        if(/^["'][\s\S]*["']$/.test(t)) t = t.slice(1,-1);
+        output.value = safeUnescape(t);
+        try{ const obj = JSON.parse(output.value); output.value = JSON.stringify(obj, null, 2); }catch(e){}
+        setStatus('已去除转义。', 'ok');
+        break;
+      }
+      case 'unicode2cn': {
+        output.value = fromUnicode(text);
+        setStatus('Unicode 已转为中文。', 'ok');
+        break;
+      }
+      case 'cn2unicode': {
+        output.value = toUnicode(text);
+        setStatus('中文已转为 Unicode 编码。', 'ok');
+        break;
+      }
+      case 'xml-to-json': {
+        output.value = JSON.stringify(xmlToJSON(text), null, 2);
+        setStatus('XML 已转为 JSON。', 'ok');
+        break;
+      }
+      case 'json-to-xml': {
+        const obj = parseJSON(text);
+        output.value = jsonToXML(obj);
+        setStatus('JSON 已转为 XML。', 'ok');
+        break;
+      }
+      case 'entity-encode': {
+        output.value = encodeEntities(text);
+        setStatus('已生成 HTML 实体。', 'ok');
+        break;
+      }
+      case 'entity-decode': {
+        output.value = decodeEntities(text);
+        setStatus('已解码 HTML 实体。', 'ok');
+        break;
+      }
+      case 'copy': {
+        const val = output.style.display==='block' ? output.value : view.innerText;
+        if(!val){ setStatus('结果为空，无可复制内容。', 'err'); return; }
+        navigator.clipboard.writeText(val).then(
+          ()=>setStatus('已复制到剪贴板。', 'ok'),
+          ()=>{ fallbackCopy(val); setStatus('已复制到剪贴板。', 'ok'); }
+        );
+        break;
+      }
+      case 'clear': {
+        input.value=''; input2.value=''; output.value=''; view.innerHTML=''; diffLeft.innerHTML='';
+        setStatus('已清空。'); updateMeta();
+        break;
+      }
+      case 'save': {
+        const val = output.style.display==='block' ? output.value : view.innerText;
+        if(!val){ setStatus('结果为空，无法保存。', 'err'); return; }
+        const blob = new Blob([val], {type:'text/plain;charset=utf-8'});
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'json-result.txt';
+        a.click();
+        URL.revokeObjectURL(a.href);
+        setStatus('已保存到本地。', 'ok');
+        break;
+      }
+    }
+  }catch(e){
+    setStatus('解析失败：' + e.message, 'err');
+  }
+  updateMeta();
+}
+function fallbackCopy(val){
+  const ta = document.createElement('textarea');
+  ta.value = val; document.body.appendChild(ta); ta.select();
+  document.execCommand('copy'); document.body.removeChild(ta);
+}
+
+/* ================= 模式内联动渲染 ================= */
+function refreshByMode(){
+  if(mode==='view'){
+    try{
+      const obj = parseJSON(input.value);
+      highlight(obj);
+      setStatus('着色视图渲染完成。', 'ok');
+    }catch(e){
+      view.textContent = '';
+      setStatus('解析失败：' + e.message, 'err');
+    }
+  }else if(mode==='compare'){
+    renderDiff();
+  }else if(mode==='xml'){
+    // 根据输入内容自动判断方向
+    const t = input.value.trim();
+    if(t.startsWith('<')){ runAction('xml-to-json'); }
+    else if(t){ runAction('json-to-xml'); }
+  }else if(input.value){
+    runAction('format');
+  }
+  updateMeta();
+}
+
+/* ================= 事件绑定 ================= */
+document.querySelectorAll('#tabs button').forEach(b=>{
+  b.addEventListener('click', ()=>{ setMode(b.dataset.mode); refreshByMode(); });
+});
+document.querySelectorAll('#actions button').forEach(b=>{
+  b.addEventListener('click', ()=>runAction(b.dataset.act));
+});
+input.addEventListener('input', ()=>{ clearTimeout(input._t); input._t=setTimeout(refreshByMode, 250); });
+input2.addEventListener('input', ()=>{ clearTimeout(input2._t); input2._t=setTimeout(renderDiff, 250); });
+
+/* XML 模式下按钮语义随方向切换：在 actions 里追加两个方向按钮 */
+const xmlActions = document.createElement('div');
+xmlActions.className='actions';
+xmlActions.style.display='none';
+xmlActions.innerHTML = `
+  <button data-act="json-to-xml">JSON → XML</button>
+  <button data-act="xml-to-json">XML → JSON</button>`;
+document.querySelector('.panel').insertBefore(xmlActions, document.querySelector('.hint'));
+xmlActions.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>runAction(b.dataset.act)));
+
+const entityActions = document.createElement('div');
+entityActions.className='actions';
+entityActions.style.display='none';
+entityActions.innerHTML = `
+  <button data-act="entity-encode">生成实体（编码）</button>
+  <button data-act="entity-decode">实体解码</button>`;
+document.querySelector('.panel').insertBefore(entityActions, document.querySelector('.hint'));
+entityActions.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>runAction(b.dataset.act)));
+
+// 模式切换时显示对应扩展按钮
+const origSetMode = setMode;
+setMode = function(m){
+  origSetMode(m);
+  xmlActions.style.display = m==='xml' ? 'flex' : 'none';
+  entityActions.style.display = m==='entity' ? 'flex' : 'none';
+};
+
+/* 示例数据 */
+input.value = JSON.stringify([
+  {t:1,i:1001,q:1,c:1,w:1},
+  {t:1,i:1002,q:1,c:1,w:1},
+  {t:1,i:2001,q:1,c:1,w:1, info:{id:83,ctm:1764833378,otm:0,dtm:0,tt:"1",st:0,pt:0,gid:-1}},
+  {t:1,i:100,q:1,c:1,w:1, info:{id:98,ctm:1764833773,otm:0,dtm:0,tt:"AA",st:0,pt:0,gid:-1}}
+], null, 2);
+refreshByMode();
+</script>
+</body>
+</html>

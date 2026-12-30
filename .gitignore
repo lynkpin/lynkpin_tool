@@ -1,0 +1,52 @@
+# ===== 操作系统生成文件 =====
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Tries
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+Desktop.ini
+
+# ===== 编辑器 / IDE =====
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+*.sublime-workspace
+*.sublime-project
+
+# ===== 备份与临时文件 =====
+*.bak
+*.tmp
+*.temp
+*.orig
+*.rej
+*.old
+*.log
+
+# ===== 本地工具运行环境 =====
+# WorkBuddy 项目数据（会话、记忆等），不纳入版本控制
+.workbuddy/
+node_modules/
+dist/
+build/
+.cache/
+
+# ===== 浏览器本地导出与测试产物 =====
+# 所有工具均内联资源、无外部素材依赖，以下为运行时下载/试生成的文件
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.webp
+*.ico
+*.wav
+*.mp3
+*.m4a
+*.ogg
+*.flac
+*.svg
+*.zip
