@@ -674,6 +674,21 @@
           <option value="cover">铺满裁切（居中裁剪）</option>
         </select>
       </div>
+      <div class="field" id="fillField">
+        <label>留白填充</label>
+        <select id="fillMode">
+          <option value="blank" selected>透明 / 纯色填充</option>
+          <option value="blur">模糊背景填充</option>
+          <option value="edge">边缘像素延展</option>
+        </select>
+      </div>
+      <div class="field" id="blurField" style="display:none;">
+        <label>模糊强度</label>
+        <div class="slider-row">
+          <input type="range" id="blurRange" min="2" max="30" value="14">
+          <span class="file-info" id="blurVal">14</span>
+        </div>
+      </div>
       <div class="field">
         <label>背景</label>
         <div class="slider-row">
@@ -711,7 +726,7 @@
       </label>
       <span class="status" id="status"></span>
     </div>
-    <div class="hint">提示：导入后自动按当前参数处理。「拉伸铺满」会改变图片宽高比；「完整显示」等比缩放后四周留白，可选择透明底或纯色填充；「铺满裁切」等比放大后居中裁掉多余部分。下载文件名沿用源文件名，仅扩展名随输出格式变化；GIF、BMP、HEIC 等浏览器无法原样编码的格式会回退为 PNG。</div>
+    <div class="hint">提示：导入后自动按当前参数处理。「拉伸铺满」会改变图片宽高比；「完整显示」等比缩放后四周留白，留白处可选透明/纯色填充、模糊背景填充（底层放大模糊做背景、原图居中叠加）或边缘像素延展；「铺满裁切」等比放大后居中裁掉多余部分。下载文件名沿用源文件名，仅扩展名随输出格式变化；GIF、BMP、HEIC 等浏览器无法原样编码的格式会回退为 PNG。</div>
   </div>
 
   <div class="card">
@@ -981,13 +996,23 @@
   let transparentPref = true;
   function syncBgUI() {
     const isJpeg = $('format').value === 'jpeg';
+    const contain = $('fitMode').value === 'contain';
+    const fillBlank = contain && $('fillMode').value === 'blank';
     const t = $('transparentBg');
-    t.disabled = isJpeg;
-    t.checked = !isJpeg && transparentPref;
-    $('bg').disabled = !isJpeg && t.checked;
-    $('bgNote').textContent = isJpeg ? 'JPEG 不支持透明' : '';
+    t.disabled = isJpeg || !fillBlank;
+    t.checked = !isJpeg && fillBlank && transparentPref;
+    $('bg').disabled = isJpeg || !fillBlank || t.checked;
+    $('fillField').style.display = contain ? '' : 'none';
+    $('blurField').style.display = contain && $('fillMode').value === 'blur' ? '' : 'none';
+    $('bgNote').textContent = isJpeg ? 'JPEG 不支持透明'
+      : !contain ? '当前缩放方式无留白'
+      : !fillBlank ? '该填充方式已覆盖留白' : '';
   }
   $('format').addEventListener('change', syncBgUI);
+  $('fitMode').addEventListener('change', () => { syncBgUI(); scheduleProcess(); });
+  $('fillMode').addEventListener('change', () => { syncBgUI(); scheduleProcess(); });
+  $('blurRange').addEventListener('input', () => { $('blurVal').textContent = $('blurRange').value; });
+  $('blurRange').addEventListener('change', scheduleProcess);
   $('transparentBg').addEventListener('change', () => {
     transparentPref = $('transparentBg').checked;
     syncBgUI();
@@ -1032,6 +1057,8 @@
       w: clamp(parseInt(W.value, 10) || 128),
       h: clamp(parseInt(H.value, 10) || 128),
       mode: $('fitMode').value,
+      fill: $('fillMode').value,
+      blur: Math.max(2, Math.min(30, parseInt($('blurRange').value, 10) || 14)),
       transparent: $('format').value !== 'jpeg' && $('transparentBg').checked,
       bg: $('bg').value,
       format: $('format').value,
@@ -1042,6 +1069,57 @@
   function canvasToBlob(canvas, mime, quality) {
     const q = (mime === 'image/png') ? undefined : quality;
     return new Promise((resolve) => canvas.toBlob(resolve, mime, q));
+  }
+
+  // 模糊背景填充：底层按 cover 放大铺满，经小画布降采样再放大得到柔和模糊，上层叠加完整原图
+  function drawBlurBackdrop(ctx, img, iw, ih, opt) {
+    const factor = Math.max(2, Math.round(opt.blur / 2)); // 强度 2..30 → 降采样倍数 1..15（下限 2）
+    const sw = Math.max(1, Math.round(opt.w / factor));
+    const sh = Math.max(1, Math.round(opt.h / factor));
+    const off = document.createElement('canvas');
+    off.width = sw; off.height = sh;
+    const octx = off.getContext('2d');
+    octx.imageSmoothingEnabled = true;
+    octx.imageSmoothingQuality = 'high';
+    const s2 = Math.max(sw / iw, sh / ih);
+    const sdw = iw * s2, sdh = ih * s2;
+    octx.drawImage(img, (sw - sdw) / 2, (sh - sdh) / 2, sdw, sdh);
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(off, 0, 0, sw, sh, 0, 0, opt.w, opt.h);
+  }
+
+  // 边缘像素延展：把四周边缘条带拉伸到留白区域，四角用边角像素补齐
+  function drawEdgeExtend(ctx, img, iw, ih, opt, dx, dy, dw, dh) {
+    // 基底填充：取左上角像素作为底色；读不到则回退背景色 / 透明
+    let baseFill = null;
+    try {
+      const probe = document.createElement('canvas');
+      probe.width = iw; probe.height = ih;
+      const pctx = probe.getContext('2d', { willReadFrequently: true });
+      pctx.drawImage(img, 0, 0);
+      const d = pctx.getImageData(0, 0, 1, 1).data;
+      if (d[3] > 8) baseFill = `rgba(${d[0]},${d[1]},${d[2]},${(d[3] / 255).toFixed(3)})`;
+    } catch (_) { /* 跨域或不可读时回退 */ }
+    if (baseFill === null) {
+      if (!opt.transparent) { ctx.fillStyle = opt.bg; ctx.fillRect(0, 0, opt.w, opt.h); }
+    } else {
+      ctx.fillStyle = baseFill;
+      ctx.fillRect(0, 0, opt.w, opt.h);
+    }
+
+    const gapL = dx, gapR = opt.w - dx - dw, gapT = dy, gapB = opt.h - dy - dh;
+    const stripW = Math.max(1, Math.round(iw * 0.03));
+    const stripH = Math.max(1, Math.round(ih * 0.03));
+    if (gapL > 0) ctx.drawImage(img, 0, 0, stripW, ih, 0, dy, gapL, dh);
+    if (gapR > 0) ctx.drawImage(img, iw - stripW, 0, stripW, ih, dx + dw, dy, gapR, dh);
+    if (gapT > 0) ctx.drawImage(img, 0, 0, iw, stripH, dx, 0, dw, gapT);
+    if (gapB > 0) ctx.drawImage(img, 0, ih - stripH, iw, stripH, dx, dy + dh, dw, gapB);
+    // 四角补齐
+    if (gapL > 0 && gapT > 0) ctx.drawImage(img, 0, 0, stripW, stripH, 0, 0, gapL, gapT);
+    if (gapR > 0 && gapT > 0) ctx.drawImage(img, iw - stripW, 0, stripW, stripH, dx + dw, 0, gapR, gapT);
+    if (gapL > 0 && gapB > 0) ctx.drawImage(img, 0, ih - stripH, stripW, stripH, 0, dy + dh, gapL, gapB);
+    if (gapR > 0 && gapB > 0) ctx.drawImage(img, iw - stripW, ih - stripH, stripW, stripH, dx + dw, dy + dh, gapR, gapB);
   }
 
   // 参数变化后防抖重跑；避免连续输入尺寸时反复处理
@@ -1093,20 +1171,32 @@
 
           if (opt.mode === 'stretch') {
             ctx.drawImage(img, 0, 0, opt.w, opt.h);
-          } else {
-            const scale = opt.mode === 'cover'
-              ? Math.max(opt.w / iw, opt.h / ih)
-              : Math.min(opt.w / iw, opt.h / ih);
+          } else if (opt.mode === 'cover') {
+            const scale = Math.max(opt.w / iw, opt.h / ih);
             const dw = iw * scale, dh = ih * scale;
             const dx = (opt.w - dw) / 2, dy = (opt.h - dh) / 2;
-            if (opt.mode === 'cover') {
-              ctx.save();
-              ctx.beginPath();
-              ctx.rect(0, 0, opt.w, opt.h);
-              ctx.clip();
+            ctx.save();
+            ctx.beginPath();
+            ctx.rect(0, 0, opt.w, opt.h);
+            ctx.clip();
+            ctx.drawImage(img, dx, dy, dw, dh);
+            ctx.restore();
+          } else {
+            // contain：等比完整显示，按所选方式处理四周留白
+            const scale = Math.min(opt.w / iw, opt.h / ih);
+            const dw = iw * scale, dh = ih * scale;
+            const dx = (opt.w - dw) / 2, dy = (opt.h - dh) / 2;
+            if (opt.fill === 'blur') {
+              drawBlurBackdrop(ctx, img, iw, ih, opt);
               ctx.drawImage(img, dx, dy, dw, dh);
-              ctx.restore();
+            } else if (opt.fill === 'edge') {
+              drawEdgeExtend(ctx, img, iw, ih, opt, dx, dy, dw, dh);
+              ctx.drawImage(img, dx, dy, dw, dh);
             } else {
+              if (!opt.transparent) {
+                ctx.fillStyle = opt.bg;
+                ctx.fillRect(0, 0, opt.w, opt.h);
+              }
               ctx.drawImage(img, dx, dy, dw, dh);
             }
           }
