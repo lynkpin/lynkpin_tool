@@ -667,7 +667,7 @@
       <button class="btn secondary" id="exportTxtBtn" type="button" disabled>导出 TXT</button>
       <span class="status" id="status"></span>
     </div>
-    <div class="hint">提示：导入后自动按当前参数提取；调整参数后可再点「开始提取」。色板按像素占比从高到低排列，点击单个色块即可复制其 HEX；全局配色板为全部图片合并聚类后的整体主色，其颜色数量可在上方单独调整。</div>
+    <div class="hint">提示：导入后自动按当前参数提取；调整参数后可再点「开始提取」。色板按像素占比从高到低排列，已自动合并相近色号以避免重复；点击单个色块即可复制其 HEX；全局配色板为全部图片合并聚类后的整体主色，其颜色数量可在上方单独调整。</div>
   </div>
 
   <div class="card" id="globalCard" hidden>
@@ -1025,6 +1025,39 @@
     return { hex, rgb, hsl, pct: item.w };
   }
 
+  // 两色综合差异：RGB 欧氏距离 + 色相/饱和度/明度加权距离，用于判断是否为相近色
+  function colorDistance(a, b) {
+    const dr = a.rgb[0] - b.rgb[0], dg = a.rgb[1] - b.rgb[1], db = a.rgb[2] - b.rgb[2];
+    const rgbDist = Math.sqrt(dr*dr + dg*dg + db*db);
+    const dh = Math.abs(a.hsl[0] - b.hsl[0]);
+    const hueDist = Math.min(dh, 360 - dh);
+    const ds = Math.abs(a.hsl[1] - b.hsl[1]);
+    const dl = Math.abs(a.hsl[2] - b.hsl[2]);
+    const hslDist = hueDist + ds * 0.6 + dl * 0.8;
+    return { rgbDist, hslDist };
+  }
+
+  // 按占比从高到低，合并与已选色过近的候选；相近色的占比并入保留色
+  function dedupeSimilar(colors) {
+    const sorted = colors.slice().sort((a, b) => b.pct - a.pct);
+    const kept = [];
+    for (const c of sorted) {
+      let near = null;
+      for (const k of kept) {
+        const { rgbDist, hslDist } = colorDistance(c, k);
+        // RGB 距离小于阈值且色相/饱和度/明度差异也很小，视为相近色
+        if (rgbDist < 26 && hslDist < 24) { near = k; break; }
+      }
+      if (near) {
+        near.pct += c.pct; // 占比合并到主色
+      } else {
+        kept.push(c);
+      }
+    }
+    kept.sort((a, b) => b.pct - a.pct);
+    return kept;
+  }
+
   function loadImage(file) {
     return new Promise((resolve, reject) => {
       const url = URL.createObjectURL(file);
@@ -1112,7 +1145,7 @@
         }
         const { px, width, height } = collectPixels(img, opts);
         const clusters = kmeans(px, opts.colorCount, 6);
-        const colors = clusters.map(clusterToColor).sort((a, b) => b.pct - a.pct);
+        const colors = dedupeSimilar(clusters.map(clusterToColor));
         const total = px.length;
         const url = URL.createObjectURL(item.file);
         results.push({
@@ -1127,7 +1160,7 @@
       globalPool = pool;
       if (pool.length) {
         const gClusters = kmeans(pool, opts.globalCount, 6);
-        globalColors = gClusters.map(clusterToColor).sort((a, b) => b.pct - a.pct);
+        globalColors = dedupeSimilar(gClusters.map(clusterToColor));
         renderGlobal();
       }
 
@@ -1231,7 +1264,7 @@
     if (!globalPool.length) return;
     const opts = readOptions();
     const gClusters = kmeans(globalPool, opts.globalCount, 6);
-    globalColors = gClusters.map(clusterToColor).sort((a, b) => b.pct - a.pct);
+    globalColors = dedupeSimilar(gClusters.map(clusterToColor));
     renderGlobal();
   }
 

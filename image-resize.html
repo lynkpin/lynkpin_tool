@@ -225,6 +225,11 @@
     background:rgba(15,20,32,.72); color:#fff; font-size:11px; line-height:1.4;
     opacity:0; transition:opacity .15s; pointer-events:none;
   }
+  .thumb .size-badge {
+    position:absolute; left:12px; top:12px; padding:4px 9px; border-radius:6px;
+    background:rgba(15,20,32,.72); color:#fff; font-size:11px; line-height:1.4;
+    font:11px/1.4 ui-monospace, Consolas, monospace; pointer-events:none;
+  }
   .preview-item .thumb:hover .zoom-tip { opacity:1; }
   .lightbox {
     position:fixed; inset:0; z-index:9999; background:rgba(12,17,28,.9);
@@ -655,6 +660,7 @@
           <button class="preset-btn" type="button" data-w="256" data-h="256">256×256</button>
           <button class="preset-btn" type="button" data-w="512" data-h="512">512×512</button>
           <button class="preset-btn" type="button" data-w="1024" data-h="1024">1024×1024</button>
+          <button class="preset-btn" type="button" data-w="2048" data-h="2048">2048×2048</button>
         </div>
       </div>
     </div>
@@ -1143,6 +1149,10 @@
     img.alt = res.name;
     img.loading = 'lazy';
     thumb.appendChild(img);
+    const badge = document.createElement('span');
+    badge.className = 'size-badge';
+    badge.textContent = `${res.width}×${res.height}`;
+    thumb.appendChild(badge);
     const tip = document.createElement('span');
     tip.className = 'zoom-tip';
     tip.textContent = '点击放大';
