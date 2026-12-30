@@ -374,6 +374,16 @@
   }
   .switch-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
   .switch-row small{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+  .cat-list{display:grid;gap:8px}
+  .cat-item{display:flex;align-items:center;gap:10px;padding:9px 10px;border:1px solid var(--border);border-radius:9px;background:var(--panel-2);cursor:pointer;transition:border-color .15s,background .15s}
+  .cat-item:hover{border-color:var(--primary-border);background:var(--primary-soft)}
+  .cat-item input[type=checkbox]{width:16px;height:16px;accent-color:var(--primary);flex:none;margin:0}
+  .cat-item .cat-dot{width:9px;height:9px;border-radius:50%;flex:none}
+  .cat-item .cat-name{flex:1;font-size:13px;color:var(--text)}
+  .cat-item .cat-count{font-size:12px;color:var(--muted)}
+  .cat-actions{display:flex;gap:8px;margin-top:10px}
+  .cat-actions button{height:28px;padding:0 12px;border:1px solid var(--border);background:var(--panel-2);color:var(--muted);border-radius:8px;font-size:12px;cursor:pointer;transition:.15s}
+  .cat-actions button:hover{border-color:var(--primary);color:var(--primary-text);background:var(--primary-soft)}
   .switch{
     width:40px;height:22px;flex:none;border-radius:999px;border:1px solid var(--border);
     background:var(--panel-2);padding:2px;cursor:pointer;transition:.18s;position:relative;
@@ -413,7 +423,7 @@
 /* 外观设置（主题模式 / 主题色 / 圆角 / 密度），持久化到 localStorage 并兼容旧 lp-theme */
 (function(){
   var KEY='lp-settings', THEME_KEY='lp-theme';
-  var DEFAULTS={mode:'auto',color:null,radius:12,compact:false};
+  var DEFAULTS={mode:'auto',color:null,radius:12,compact:false,hiddenCats:[]};
   var VARS=['--primary','--accent','--primary-hover','--primary-dark','--accent-hover','--accent2','--on-primary','--primary-text',
             '--primary-soft','--accent-soft','--hover','--primary-border','--primary-ring','--primary-shadow'];
   var mq=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)');
@@ -427,7 +437,8 @@
       mode:['auto','light','dark'].indexOf(s.mode)>=0?s.mode:'auto',
       color:typeof s.color==='string'&&/^#[0-9a-fA-F]{6}$/.test(s.color)?s.color.toLowerCase():null,
       radius:Number.isFinite(+s.radius)?Math.max(4,Math.min(20,Math.round(+s.radius))):12,
-      compact:!!s.compact
+      compact:!!s.compact,
+      hiddenCats:Array.isArray(s.hiddenCats)?s.hiddenCats.filter(x=>typeof x==='string'):[]
     };
     if(!localStorage.getItem(KEY)){
       try{var old=localStorage.getItem(THEME_KEY);if(old==='light'||old==='dark')out.mode=old;}catch(e){}
@@ -535,7 +546,8 @@
     syncUI(theme);
     return theme;
   }
-  function commit(){save(apply());}
+  function commit(){save(apply()); if(typeof window!=='undefined')window.__lpSettings=settings;}
+  window.__lpSettings=settings;
   function syncUI(theme){
     var drawer=document.getElementById('settingsDrawer');
     if(!drawer)return;
@@ -554,6 +566,12 @@
     document.getElementById('radiusOutput').textContent=settings.radius+'px';
     document.getElementById('compactSwitch').setAttribute('aria-checked',settings.compact?'true':'false');
     document.getElementById('settingsModeHint').textContent='当前生效：'+(theme==='dark'?'深色':'浅色');
+    var hidden=settings.hiddenCats||[];
+    document.querySelectorAll('#catVisibilityList input[data-cat]').forEach(function(cb){
+      cb.checked=hidden.indexOf(cb.dataset.cat)<0;
+    });
+    var allCb=document.getElementById('catSelectAll');
+    var noneCb=document.getElementById('catSelectNone');
   }
   function openSettings(){
     lastFocus=document.activeElement;
@@ -618,6 +636,34 @@
     document.getElementById('compactSwitch').addEventListener('click',function(){
       settings.compact=!settings.compact;commit();
     });
+    var CATS_LOCAL={};
+    document.querySelectorAll('#catVisibilityList input[data-cat]').forEach(function(cb){
+      CATS_LOCAL[cb.dataset.cat]=true;
+    });
+    var catList=document.getElementById('catVisibilityList');
+    if(catList){
+      catList.addEventListener('change',function(e){
+        var cb=e.target.closest('input[data-cat]');
+        if(!cb)return;
+        var cat=cb.dataset.cat;
+        var hidden=settings.hiddenCats=settings.hiddenCats||[];
+        var idx=hidden.indexOf(cat);
+        if(cb.checked&&idx>=0)hidden.splice(idx,1);
+        if(!cb.checked&&idx<0)hidden.push(cat);
+        commit();
+        if(typeof window.__renderHome==='function')window.__renderHome();
+      });
+      var selAll=document.getElementById('catSelectAll');
+      var selNone=document.getElementById('catSelectNone');
+      if(selAll)selAll.addEventListener('click',function(){
+        settings.hiddenCats=[];commit();
+        if(typeof window.__renderHome==='function')window.__renderHome();
+      });
+      if(selNone)selNone.addEventListener('click',function(){
+        settings.hiddenCats=Object.keys(CATS_LOCAL);commit();
+        if(typeof window.__renderHome==='function')window.__renderHome();
+      });
+    }
     document.getElementById('settingsReset').addEventListener('click',function(){
       settings=Object.assign({},DEFAULTS);commit();
       if(typeof toast==='function')toast('已恢复默认外观设置');
@@ -627,6 +673,7 @@
   window.addEventListener('storage',function(e){
     if(e.key===KEY||e.key===THEME_KEY){settings=load();apply();}
   });
+  window.__lpSettings=settings;
   if(mq&&mq.addEventListener)mq.addEventListener('change',function(){
     if(settings.mode==='auto')commit();
   });
@@ -768,6 +815,21 @@
         <button class="switch" id="compactSwitch" type="button" role="switch" aria-checked="false" aria-label="紧凑布局"></button>
       </div>
     </div>
+
+    <div class="setting-group">
+      <div class="setting-label"><strong>显示分组</strong><span>勾选需要在首页展示的工具分类</span></div>
+      <div class="cat-list" id="catVisibilityList" role="group" aria-label="显示分组">
+        <label class="cat-item"><input type="checkbox" data-cat="image" checked><span class="cat-dot" style="background:#2563eb"></span><span class="cat-name">图片处理</span><span class="cat-count">图片类工具</span></label>
+        <label class="cat-item"><input type="checkbox" data-cat="text" checked><span class="cat-dot" style="background:#16a34a"></span><span class="cat-name">文本与数据</span><span class="cat-count">文本类工具</span></label>
+        <label class="cat-item"><input type="checkbox" data-cat="util" checked><span class="cat-dot" style="background:#ea580c"></span><span class="cat-name">实用工具</span><span class="cat-count">日常小工具</span></label>
+        <label class="cat-item"><input type="checkbox" data-cat="other" checked><span class="cat-dot" style="background:#7c3aed"></span><span class="cat-name">其他</span><span class="cat-count">未归类工具</span></label>
+        <label class="cat-item"><input type="checkbox" data-cat="opensource" checked><span class="cat-dot" style="background:#0f172a"></span><span class="cat-name">开源工具</span><span class="cat-count">外部开源项目</span></label>
+      </div>
+      <div class="cat-actions">
+        <button type="button" id="catSelectAll">全选</button>
+        <button type="button" id="catSelectNone">全不选</button>
+      </div>
+    </div>
   </div>
 
   <div class="settings-foot">
@@ -794,6 +856,7 @@ const ICONS = {
   pixel: '<rect x="3" y="3" width="7" height="7" fill="currentColor" stroke="none"/><rect x="14" y="3" width="7" height="7" stroke="currentColor" stroke-width="2"/><rect x="3" y="14" width="7" height="7" stroke="currentColor" stroke-width="2"/><rect x="14" y="14" width="7" height="7" fill="currentColor" stroke="none"/>',
   sliders: '<line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/>',
   outline: '<rect x="4" y="4" width="16" height="16" rx="3"/><rect x="9" y="9" width="6" height="6" rx="1"/>',
+  pen: '<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
   generic: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/>',
   github: '<path d="M12 2A10 10 0 0 0 2 12c0 4.42 2.87 8.17 6.84 9.5.5.09.66-.22.66-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.56-1.11-4.56-4.94 0-1.1.39-1.99 1.03-2.69-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02a9.56 9.56 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.69 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85V21c0 .27.16.58.67.48A10 10 0 0 0 22 12 10 10 0 0 0 12 2Z"/>'
 };
@@ -815,6 +878,7 @@ const BUILTIN = [
   { file: 'texture-size-check.html', name: '图片宽高4的倍数', desc: '检查文件夹内图片宽高是否为 4 的倍数，支持扩大画布批量补齐而不拉伸原图。', cat: 'image', icon: 'crop' },
   { file: 'sprite-player.html', name: '序列图播放器', desc: '拖入雪碧图并设置行列数，按帧循环播放，支持帧率、正反放、分帧网格与单帧导出。', cat: 'image', icon: 'film' },
   { file: 'image-grayscale.html', name: '图片批量置灰', desc: '选择文件夹或拖入图片，批量转为灰度并调节置灰程度，输出文件名加 _gray 后缀，支持逐张下载或打包 ZIP。', cat: 'image', icon: 'png' },
+  { file: 'line-art-extractor.html', name: '图片线稿提取', desc: '选择文件夹或拖入图片，批量提取线稿：减淡线稿 / 边缘轮廓两种方式，浓度、模糊半径与线条颜色可调，点击结果左右对比原图与线稿，输出文件名加 _line 后缀，支持逐张下载或打包 ZIP。', cat: 'image', icon: 'pen' },
   { file: 'atlas-splitter.html', name: '图集切分', desc: '上传图集 / 雪碧图，按指定行列均匀切分，或智能识别透明与空白间隙拆出子图；支持去透明边、PNG / WebP / JPEG 输出，逐张下载或打包 ZIP。', cat: 'image', icon: 'grid' },
   { file: 'image-resize.html', name: '图片批量缩放', desc: '选择文件夹或拖入图片，批量缩放到指定宽高（拉伸 / 留白 / 居中裁切三种方式），保持源文件名，支持逐张下载或打包 ZIP。', cat: 'image', icon: 'resize' },
   { file: 'image-outline-glow.html', name: '图片描边发光', desc: '选择文件夹或拖入图片，批量为图片添加描边与外发光（外侧 / 居中 / 内侧描边，发光范围与强度可调），自动扩大画布，支持逐张下载或打包 ZIP。', cat: 'image', icon: 'outline' },
@@ -853,6 +917,21 @@ const BUILTIN = [
 let tools = BUILTIN.slice();
 let activeCat = 'all';
 let keyword = '';
+const LP_SETTINGS_KEY = 'lp-settings';
+
+function readSettings(){
+  try{return JSON.parse(localStorage.getItem(LP_SETTINGS_KEY) || '{}') || {};}catch(e){return {};}
+}
+function getHiddenCats(){
+  try{
+    const stored=(window.__lpSettings && window.__lpSettings.hiddenCats) || readSettings().hiddenCats || [];
+    return new Set(stored);
+  }catch(e){return new Set();}
+}
+function visibleTools(){
+  const hidden=getHiddenCats();
+  return tools.filter(t=>!hidden.has(t.cat));
+}
 const FAV_KEY = 'lp-favorites';
 const favs = loadFavs();
 
@@ -872,8 +951,9 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>
 const favKey = t => t.url || t.file;
 
 function renderChips() {
-  const counts = { all: tools.length, fav: tools.filter(t => favs.has(favKey(t))).length };
-  for (const k of Object.keys(CATS)) counts[k] = tools.filter(t => t.cat === k).length;
+  const visible = visibleTools();
+  const counts = { all: visible.length, fav: visible.filter(t => favs.has(favKey(t))).length };
+  for (const k of Object.keys(CATS)) counts[k] = visible.filter(t => t.cat === k).length;
   const items = [['all', '全部'], ['fav', '已收藏'], ...Object.keys(CATS).map(k => [k, CATS[k].label])]
     .filter(([k]) => k === 'all' || k === 'fav' || counts[k] > 0);
   $('chips').innerHTML = items.map(([k, label]) =>
@@ -913,13 +993,16 @@ function cardHTML(t) {
 
 function renderGrid() {
   const q = keyword.trim().toLowerCase();
+  const hidden = getHiddenCats();
   const list = tools.filter(t => {
+    if (hidden.has(t.cat)) return false;
     if (activeCat === 'fav' && !favs.has(favKey(t))) return false;
     if (activeCat !== 'all' && activeCat !== 'fav' && t.cat !== activeCat) return false;
     if (!q) return true;
     return [t.name, t.file, t.url, t.desc, CATS[t.cat]?.label || ''].join(' ').toLowerCase().includes(q);
   });
-  $('countBadge').textContent = `${tools.length} 个工具`;
+  const visibleTotal = visibleTools().length;
+  $('countBadge').textContent = `${visibleTotal} 个工具`;
   if (!list.length) {
     $('grid').innerHTML = activeCat === 'fav'
       ? '<div class="empty">还没有收藏任何工具，点击卡片右上角的星形即可收藏。</div>'
@@ -1059,6 +1142,7 @@ async function discover() {
   } catch { /* file:// 或目录列表不可用时保持内置清单 */ }
 }
 
+window.__renderHome = function(){ renderChips(); renderGrid(); };
 renderChips();
 renderGrid();
 discover();

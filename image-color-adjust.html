@@ -125,6 +125,14 @@
   .adj-head { display: flex; justify-content: space-between; align-items: baseline; }
   .adj-head label { font-size: 13px; color: var(--muted); }
   .adj-val { font: 12px/1 ui-monospace, Consolas, monospace; color: var(--text); }
+  .adj-head-right { display: inline-flex; align-items: center; gap: 6px; }
+  .adj-reset {
+    width: 22px; height: 22px; display: inline-grid; place-items: center;
+    border: 1px solid var(--border); background: var(--panel-2, #f1f5f9); color: var(--muted);
+    border-radius: 6px; font-size: 13px; line-height: 1; cursor: pointer; transition: .15s;
+  }
+  .adj-reset:hover { border-color: var(--primary); color: var(--primary-text); background: var(--primary-soft); }
+  .adj-reset:active { transform: scale(.94); }
 
   /* ===== 灵品工具箱 · 统一视觉规范 ===== */
   :root{
@@ -631,15 +639,15 @@
 
     <div class="adj-grid">
       <div class="adj-field">
-        <div class="adj-head"><label for="brightness">亮度（明暗）</label><span class="adj-val" id="brightnessVal">±0%</span></div>
+        <div class="adj-head"><label for="brightness">亮度（明暗）</label><span class="adj-head-right"><span class="adj-val" id="brightnessVal">±0%</span><button class="adj-reset" type="button" data-target="brightness" title="重置亮度" aria-label="重置亮度">↺</button></span></div>
         <input type="range" id="brightness" min="-100" max="100" step="1" value="0">
       </div>
       <div class="adj-field">
-        <div class="adj-head"><label for="contrast">对比度</label><span class="adj-val" id="contrastVal">±0%</span></div>
+        <div class="adj-head"><label for="contrast">对比度</label><span class="adj-head-right"><span class="adj-val" id="contrastVal">±0%</span><button class="adj-reset" type="button" data-target="contrast" title="重置对比度" aria-label="重置对比度">↺</button></span></div>
         <input type="range" id="contrast" min="-100" max="100" step="1" value="0">
       </div>
       <div class="adj-field">
-        <div class="adj-head"><label for="saturation">饱和度</label><span class="adj-val" id="saturationVal">±0%</span></div>
+        <div class="adj-head"><label for="saturation">饱和度</label><span class="adj-head-right"><span class="adj-val" id="saturationVal">±0%</span><button class="adj-reset" type="button" data-target="saturation" title="重置饱和度" aria-label="重置饱和度">↺</button></span></div>
         <input type="range" id="saturation" min="-100" max="100" step="1" value="0">
       </div>
     </div>
@@ -940,6 +948,15 @@
     $('saturation').value = 0;
     syncAdjUI();
     if (imageItems.length) process();
+  });
+
+  document.querySelectorAll('.adj-reset').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const id = btn.dataset.target;
+      $(id).value = 0;
+      syncAdjUI();
+      scheduleReprocess();
+    });
   });
 
   function setStatus(msg, isError) {
