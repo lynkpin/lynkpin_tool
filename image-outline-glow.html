@@ -1135,7 +1135,7 @@
     sctx.drawImage(img, 0, 0);
     const srcData = sctx.getImageData(0, 0, w0, h0).data;
     const alpha = new Uint8Array(w0 * h0);
-    for (let i = 0; i < w0 * h0; i++) alpha[i] = srcData[i * 4 + 3] > 0 ? 1 : 0;
+    for (let i = 0; i < w0 * h0; i++) alpha[i] = srcData[i * 4 + 3] >= 128 ? 1 : 0;
 
     // 先把原图绘到主画布，再按位置叠加描边色带
     ctx.drawImage(img, pad, pad, w0, h0);
@@ -1153,9 +1153,9 @@
           const si = y * w0 + x;
           let band = 0;
           if (alpha[si] === 0) {
-            if (position !== 'inside' && dOut[si] <= half) band = 1;
+            if (position !== 'inside' && dOut[si] <= half) band = Math.min(1, half - dOut[si]);
           } else {
-            if (position !== 'outside' && dIn[si] <= half) band = 1;
+            if (position !== 'outside' && dIn[si] <= half) band = Math.min(1, half - dIn[si]);
           }
           if (band > 0) {
             const di = ((y + pad) * W + (x + pad)) * 4;
