@@ -99,6 +99,7 @@
     display: grid; place-items: center;
   }
   .icon-box svg { width: 21px; height: 21px; }
+  .icon-box .oss-icon { width: 100%; height: 100%; object-fit: contain; border-radius: calc(var(--radius) * .5); display: block; }
   .cat-image { background: var(--primary-soft); color: var(--primary-text); }
   .cat-text  { background: #f0fdf4; color: #16a34a; }
   .cat-util  { background: #fff7ed; color: #ea580c; }
@@ -754,13 +755,24 @@ const BUILTIN = [
   { file: 'hash-tool.html', name: '文件哈希计算器', desc: '计算文件的 MD5 / SHA-1 / SHA-256 / SHA-512 等摘要，支持批量拖入与预期值比对。', cat: 'text', icon: 'braces' },
   { file: 'color-picker.html', name: '拾色器', desc: 'HSV 面板选色，RGB / HEX / HSL 互转，预设色板与历史记录，Chromium 支持屏幕取色。', cat: 'util', icon: 'picker' },
   { file: 'password-generator.html', name: '密码生成器', desc: '自定义字符集与长度，可排除易混淆字符，支持批量生成并保留本次记录。', cat: 'util', icon: 'key' },
-  // 以下为外部开源项目卡片，url 指向 GitHub 仓库，本地不包含对应页面
-  { url: 'https://github.com/Koimsurai/Arke', name: 'Arke', desc: 'Rust + GPUI 构建的 Windows 极速文件管理器，GPU 渲染、标签页与双栏对照，内置文件名索引与即时搜索，无遥测、无广告。', cat: 'opensource', icon: 'github' },
-  { url: 'https://github.com/Ray-lea/Argus', name: 'Argus', desc: '现代 Windows 任务管理器（Rust + GPUI），进程树与资源占用一览，CPU / 内存 / 磁盘 / 网络 / GPU 实时曲线，端口连接与硬件传感器监控。', cat: 'opensource', icon: 'github' },
-  { url: 'https://github.com/yuan278501381/Tools3000', name: 'Tools3000', desc: '纯原生 C++20 / Rust 的 Windows 一体化效率套件，含秒级文件与全文搜索、剪贴板、离线 OCR 翻译、截图贴图、快速预览、待办与窗口布局等，零 Electron。', cat: 'opensource', icon: 'github' },
-  { url: 'https://github.com/harry0703/MangoDisk', name: 'MangoDisk', desc: '跨 macOS / Windows / Linux 的磁盘清理与空间分析工具，重复文件清理、应用卸载、开机项管理与系统优化，安全优先、无广告。', cat: 'opensource', icon: 'github' },
-  { url: 'https://github.com/krezio/roomy', name: 'Roomy', desc: '面向 Windows 的磁盘空间清理工具，用通俗语言说明每项占用是什么、是否安全，一键清理缓存、临时文件与更新残留，附空间分布图。', cat: 'opensource', icon: 'github' },
-  { url: 'https://github.com/marktext/marktext', name: 'marktext', desc: '简洁优雅的跨平台 Markdown 编辑器，所见即所得实时预览，支持数学公式、表情符号、多种主题与打字机 / 专注模式，可导出 HTML 与 PDF。', cat: 'opensource', icon: 'github' }
+  // 以下为外部开源项目卡片，url 指向 GitHub 仓库，本地不包含对应页面；iconUrl 为仓库内 logo（已缓存到本地 assets/oss）
+  { url: 'https://github.com/Koimsurai/Arke', name: 'Arke', desc: 'Rust + GPUI 构建的 Windows 极速文件管理器，GPU 渲染、标签页与双栏对照，内置文件名索引与即时搜索，无遥测、无广告。', cat: 'opensource', icon: 'github', iconUrl: 'assets/oss/arke.svg' },
+  { url: 'https://github.com/Ray-lea/Argus', name: 'Argus', desc: '现代 Windows 任务管理器（Rust + GPUI），进程树与资源占用一览，CPU / 内存 / 磁盘 / 网络 / GPU 实时曲线，端口连接与硬件传感器监控。', cat: 'opensource', icon: 'github', iconUrl: 'assets/oss/argus.svg' },
+  { url: 'https://github.com/yuan278501381/Tools3000', name: 'Tools3000', desc: '纯原生 C++20 / Rust 的 Windows 一体化效率套件，含秒级文件与全文搜索、剪贴板、离线 OCR 翻译、截图贴图、快速预览、待办与窗口布局等，零 Electron。', cat: 'opensource', icon: 'github', iconUrl: 'assets/oss/tools3000.svg' },
+  { url: 'https://github.com/harry0703/MangoDisk', name: 'MangoDisk', desc: '跨 macOS / Windows / Linux 的磁盘清理与空间分析工具，重复文件清理、应用卸载、开机项管理与系统优化，安全优先、无广告。', cat: 'opensource', icon: 'github', iconUrl: 'assets/oss/mangodisk.svg' },
+  { url: 'https://github.com/krezio/roomy', name: 'Roomy', desc: '面向 Windows 的磁盘空间清理工具，用通俗语言说明每项占用是什么、是否安全，一键清理缓存、临时文件与更新残留，附空间分布图。', cat: 'opensource', icon: 'github', iconUrl: 'assets/oss/roomy.png' },
+  { url: 'https://github.com/marktext/marktext', name: 'marktext', desc: '简洁优雅的跨平台 Markdown 编辑器，所见即所得实时预览，支持数学公式、表情符号、多种主题与打字机 / 专注模式，可导出 HTML 与 PDF。', cat: 'opensource', icon: 'github', iconUrl: 'assets/oss/marktext.png' },
+  { url: 'https://github.com/storytold/artcraft', name: 'artcraft', desc: '面向艺术家、设计师与影视创作者的创作引擎，集成 3D 图形、AI 图像与视频生成等能力，统一编排创意素材与流程。', cat: 'opensource', icon: 'github', iconUrl: 'assets/oss/artcraft.svg' },
+  { url: 'https://github.com/tailscale/tailscale', name: 'tailscale', desc: '基于 WireGuard 的简易安全组网工具，零配置把多台设备连成私有虚拟网络，支持 2FA 与跨平台访问，打通家庭与办公设备。', cat: 'opensource', icon: 'github', iconUrl: 'assets/oss/tailscale.png' },
+  { url: 'https://github.com/kunkundi/crossdesk', name: 'crossdesk', desc: '轻量跨平台远程桌面软件，支持电脑、浏览器网页端与 iOS / Android 客户端控制 Windows、macOS、Linux，支持局域网直连与设备 ID 连接。', cat: 'opensource', icon: 'github', iconUrl: 'assets/oss/crossdesk.png' },
+  { url: 'https://github.com/Flow-Launcher/Flow.Launcher', name: 'Flow.Launcher', desc: 'Windows 快速文件搜索与应用启动器，支持 Everything 与系统索引、系统命令、Shell 命令及丰富的社区插件，绿色便携、键盘驱动。', cat: 'opensource', icon: 'github', iconUrl: 'assets/oss/flow-launcher.svg' },
+  { url: 'https://github.com/localsend/localsend', name: 'LocalSend', desc: '开源跨平台局域网文件互传工具，无需联网、无需账号，支持手机与电脑间快速发送图片、文件与文本，可作为 AirDrop 的跨端替代。', cat: 'opensource', icon: 'github', iconUrl: 'assets/oss/localsend.png' },
+  { url: 'https://github.com/jub0t/Concat', name: 'Concat', desc: '开源剪映（CapCut）替代视频编辑器，支持字幕剪辑、口播去废词、长视频转竖屏、自动字幕、踩点剪辑与 AI 语音，无水印、离线可用，附带 MCP。', cat: 'opensource', icon: 'github', iconUrl: 'assets/oss/concat.svg' },
+  { url: 'https://github.com/storytold/photocraft', name: 'photocraft', desc: '纯 Rust 从零编写的开源图像编辑器，类 Photoshop 工作流，支持图层、蒙版、调整层、图层样式、文字、矢量与画笔，可读写 PSD 文件，GPU 合成、离线可用。', cat: 'opensource', icon: 'github', iconUrl: 'assets/oss/photocraft.png' },
+  { url: 'https://github.com/storytold/wordcraft', name: 'wordcraft', desc: '纯 Rust 编写的开源文字处理器，类 Ribbon 界面，支持样式、表格、修订、引用与邮件合并，读写 .docx，原生运行于 macOS / Windows / Linux / BSD，也可在浏览器中通过 WebAssembly 使用。', cat: 'opensource', icon: 'github', iconUrl: 'assets/oss/wordcraft.png' },
+  { url: 'https://github.com/storytold/gridcraft', name: 'gridcraft', desc: '纯 Rust 编写的高性能开源电子表格，含 500+ 函数、动态数组、LET/LAMBDA、条件格式、冻结表头、图表与数据透视，支持 xlsx/CSV/TSV 等格式，原生及 WebAssembly 运行。', cat: 'opensource', icon: 'github', iconUrl: 'assets/oss/gridcraft.png' },
+  { url: 'https://github.com/storytold/pdfcraft', name: 'pdfcraft', desc: '纯 Rust 编写的开源 PDF 阅读与编辑工作台，可阅读、整理、合并、拆分与加密 PDF，内置扫描 OCR 与文字校对，支持多平台与 Web 端。', cat: 'opensource', icon: 'github', iconUrl: 'assets/oss/pdfcraft.png' },
+  { url: 'https://github.com/storytold/vectorcraft', name: 'vectorcraft', desc: '纯 Rust 编写的开源矢量绘图工具，钢笔与直接选择、贝塞尔锚点、路径运算、图层与智能参考线，支持 SVG / PDF / PNG 等导入导出，多线程高性能渲染。', cat: 'opensource', icon: 'github', iconUrl: 'assets/oss/vectorcraft.png' }
 ];
 
 let tools = BUILTIN.slice();
@@ -781,9 +793,11 @@ function saveFavs() {
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+// 收藏标识：外链用 url，本地工具用 file
+const favKey = t => t.url || t.file;
 
 function renderChips() {
-  const counts = { all: tools.length, fav: tools.filter(t => favs.has(t.file)).length };
+  const counts = { all: tools.length, fav: tools.filter(t => favs.has(favKey(t))).length };
   for (const k of Object.keys(CATS)) counts[k] = tools.filter(t => t.cat === k).length;
   const items = [['all', '全部'], ['fav', '已收藏'], ...Object.keys(CATS).map(k => [k, CATS[k].label])]
     .filter(([k]) => k === 'all' || k === 'fav' || counts[k] > 0);
@@ -795,16 +809,19 @@ function renderChips() {
 function cardHTML(t) {
   const cat = CATS[t.cat] || CATS.other;
   const svg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONS[t.icon] || ICONS.generic}</svg>`;
+  const iconInner = t.iconUrl
+    ? `<img class="oss-icon" src="${esc(t.iconUrl)}" alt="" loading="lazy" decoding="async">`
+    : svg;
   // 外链条目用 url 作为唯一标识，本地工具用 file
   const href = t.url ? t.url : encodeURI(t.file);
-  const key = t.url || t.file;
+  const key = favKey(t);
   const active = favs.has(key);
   const star = `<svg viewBox="0 0 24 24" fill="${active ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01Z"/></svg>`;
   return `<div class="card">
     <button class="fav card-fav ${active ? 'active' : ''}" type="button" data-fav="${esc(key)}" title="${active ? '取消收藏' : '收藏'}" aria-label="${active ? '取消收藏' : '收藏'} ${esc(t.name)}" aria-pressed="${active}">${star}</button>
     <a class="card-link" href="${esc(href)}" target="_blank" rel="noopener">
       <div class="card-top">
-        <div class="icon-box ${cat.cls}" aria-hidden="true">${svg}</div>
+        <div class="icon-box ${cat.cls}" aria-hidden="true">${iconInner}</div>
         <div class="card-title">${esc(t.name)}</div>
       </div>
       <p class="card-desc">${esc(t.desc)}</p>
@@ -822,7 +839,7 @@ function cardHTML(t) {
 function renderGrid() {
   const q = keyword.trim().toLowerCase();
   const list = tools.filter(t => {
-    if (activeCat === 'fav' && !favs.has(t.file)) return false;
+    if (activeCat === 'fav' && !favs.has(favKey(t))) return false;
     if (activeCat !== 'all' && activeCat !== 'fav' && t.cat !== activeCat) return false;
     if (!q) return true;
     return [t.name, t.file, t.url, t.desc, CATS[t.cat]?.label || ''].join(' ').toLowerCase().includes(q);
@@ -873,6 +890,19 @@ $('search').addEventListener('input', e => {
   keyword = e.target.value;
   renderGrid();
 });
+
+// 开源项目图标加载失败时，回退为对应内联 SVG（error 不冒泡，在捕获阶段委托）
+function fallbackSVG(iconKey) {
+  return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONS[iconKey] || ICONS.generic}</svg>`;
+}
+$('grid').addEventListener('error', e => {
+  const img = e.target;
+  if (!(img instanceof HTMLImageElement) || !img.classList.contains('oss-icon')) return;
+  const card = img.closest('.card');
+  const key = card ? (card.querySelector('[data-fav]')?.dataset.fav || '') : '';
+  const entry = tools.find(t => (t.url || t.file) === key);
+  img.outerHTML = fallbackSVG(entry ? entry.icon : 'github');
+}, true);
 
 $('grid').addEventListener('click', async e => {
   const favBtn = e.target.closest('[data-fav]');

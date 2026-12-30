@@ -38,6 +38,8 @@
 
 ### 开源工具（外部项目，外链 GitHub 仓库）
 
+> 卡片图标取自各仓库内的官方 logo，已缓存到本地 `assets/oss/` 目录（图片产物，不纳入版本库）；图标加载失败时回退为 GitHub 标识。
+
 | 项目 | 名称 | 说明 |
 | --- | --- | --- |
 | [Arke](https://github.com/Koimsurai/Arke) | Arke | Rust + GPUI 构建的 Windows 极速文件管理器，GPU 渲染、标签页与双栏对照，内置文件名索引与即时搜索，无遥测、无广告。 |
@@ -46,6 +48,17 @@
 | [MangoDisk](https://github.com/harry0703/MangoDisk) | MangoDisk | 跨 macOS / Windows / Linux 的磁盘清理与空间分析工具，重复文件清理、应用卸载、开机项管理与系统优化，安全优先、无广告。 |
 | [Roomy](https://github.com/krezio/roomy) | Roomy | 面向 Windows 的磁盘空间清理工具，用通俗语言说明每项占用是什么、是否安全，一键清理缓存、临时文件与更新残留，附空间分布图。 |
 | [marktext](https://github.com/marktext/marktext) | marktext | 简洁优雅的跨平台 Markdown 编辑器，所见即所得实时预览，支持数学公式、表情符号、多种主题与打字机 / 专注模式，可导出 HTML 与 PDF。 |
+| [artcraft](https://github.com/storytold/artcraft) | artcraft | 面向艺术家、设计师与影视创作者的创作引擎，集成 3D 图形、AI 图像与视频生成等能力，统一编排创意素材与流程。 |
+| [tailscale](https://github.com/tailscale/tailscale) | tailscale | 基于 WireGuard 的简易安全组网工具，零配置把多台设备连成私有虚拟网络，支持 2FA 与跨平台访问，打通家庭与办公设备。 |
+| [crossdesk](https://github.com/kunkundi/crossdesk) | crossdesk | 轻量跨平台远程桌面软件，支持电脑、浏览器网页端与 iOS / Android 客户端控制 Windows、macOS、Linux，支持局域网直连与设备 ID 连接。 |
+| [Flow.Launcher](https://github.com/Flow-Launcher/Flow.Launcher) | Flow.Launcher | Windows 快速文件搜索与应用启动器，支持 Everything 与系统索引、系统命令、Shell 命令及丰富的社区插件，绿色便携、键盘驱动。 |
+| [LocalSend](https://github.com/localsend/localsend) | LocalSend | 开源跨平台局域网文件互传工具，无需联网、无需账号，支持手机与电脑间快速发送图片、文件与文本，可作为 AirDrop 的跨端替代。 |
+| [Concat](https://github.com/jub0t/Concat) | Concat | 开源剪映（CapCut）替代视频编辑器，支持字幕剪辑、口播去废词、长视频转竖屏、自动字幕、踩点剪辑与 AI 语音，无水印、离线可用，附带 MCP。 |
+| [photocraft](https://github.com/storytold/photocraft) | photocraft | 纯 Rust 从零编写的开源图像编辑器，类 Photoshop 工作流，支持图层、蒙版、调整层、图层样式、文字、矢量与画笔，可读写 PSD 文件，GPU 合成、离线可用。 |
+| [wordcraft](https://github.com/storytold/wordcraft) | wordcraft | 纯 Rust 编写的开源文字处理器，类 Ribbon 界面，支持样式、表格、修订、引用与邮件合并，读写 .docx，原生运行于 macOS / Windows / Linux / BSD，也可在浏览器中通过 WebAssembly 使用。 |
+| [gridcraft](https://github.com/storytold/gridcraft) | gridcraft | 纯 Rust 编写的高性能开源电子表格，含 500+ 函数、动态数组、LET/LAMBDA、条件格式、冻结表头、图表与数据透视，支持 xlsx/CSV/TSV 等格式，原生及 WebAssembly 运行。 |
+| [pdfcraft](https://github.com/storytold/pdfcraft) | pdfcraft | 纯 Rust 编写的开源 PDF 阅读与编辑工作台，可阅读、整理、合并、拆分与加密 PDF，内置扫描 OCR 与文字校对，支持多平台与 Web 端。 |
+| [vectorcraft](https://github.com/storytold/vectorcraft) | vectorcraft | 纯 Rust 编写的开源矢量绘图工具，钢笔与直接选择、贝塞尔锚点、路径运算、图层与智能参考线，支持 SVG / PDF / PNG 等导入导出，多线程高性能渲染。 |
 
 ## 使用方式
 
@@ -93,6 +106,7 @@ Tool/
 ├── README.md               # 项目说明
 # 以下为首页「开源工具」分组的外部项目，仅在 index.html 内置清单中以 GitHub 外链卡片展示，本地无对应 HTML：
 #   Arke / Argus / Tools3000 / MangoDisk / Roomy / marktext（见 README「开源工具」小节链接）
+# assets/oss/                 # 上述开源项目的官方 logo 缓存（svg/png，图片产物，已在 .gitignore 忽略）
 ```
 
 ## 浏览器兼容
