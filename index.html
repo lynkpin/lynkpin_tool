@@ -118,6 +118,20 @@
   }
   .copy:hover { border-color: var(--primary-border); color: var(--primary-text); background: var(--primary-soft); }
   .open-hint { font-size: 12px; color: var(--primary-text); font-weight: 600; }
+  .fav {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 28px; height: 28px; border: 1px solid var(--border); background: var(--card);
+    color: var(--muted); border-radius: calc(var(--radius) * .5); cursor: pointer;
+    transition: all .15s; flex: none;
+  }
+  .fav svg { width: 15px; height: 15px; transition: transform .15s; }
+  .fav:hover { border-color: var(--primary-border); color: var(--primary-text); background: var(--primary-soft); }
+  .fav:hover svg { transform: scale(1.12); }
+  .fav.active { color: #f5b301; border-color: #f5b30155; background: #f5b30114; }
+  :root[data-theme="dark"] .fav.active { background: #f5b3011f; }
+  .fav.active svg { fill: #f5b301; }
+  .card-fav { position: absolute; top: 14px; right: 14px; }
+  :root[data-compact="1"] .card-fav { top: 10px; right: 10px; }
 
   .empty {
     grid-column: 1 / -1; text-align: center; padding: 60px 20px;
@@ -222,6 +236,8 @@
   :root[data-theme="dark"] .card-foot{border-color:var(--border)}
   :root[data-theme="dark"] .copy{background:var(--panel-2);border-color:var(--border);color:var(--muted)}
   :root[data-theme="dark"] .copy:hover{background:var(--primary-soft);border-color:var(--primary);color:var(--primary-text)}
+  :root[data-theme="dark"] .fav{background:var(--panel-2);border-color:var(--border);color:var(--muted)}
+  :root[data-theme="dark"] .fav:hover{background:var(--primary-soft);border-color:var(--primary);color:var(--primary-text)}
   :root[data-theme="dark"] .empty{background:var(--panel);border-color:var(--border)}
   :root[data-theme="dark"] .toast{background:var(--text);color:var(--bg)}
   :root[data-theme="dark"] footer{border-color:var(--border)}
@@ -695,8 +711,12 @@ const ICONS = {
   code: '<polyline points="8 6 2 12 8 18"/><polyline points="16 6 22 12 16 18"/><line x1="14" y1="4" x2="10" y2="20"/>',
   doc: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8M8 17h5"/>',
   picker: '<path d="m19 5-9.5 9.5"/><path d="m14 4 6 6-2 2-6-6z"/><path d="M11 15a3 3 0 1 1-6 0c0-2 3-6 3-6s3 4 3 6Z"/>',
+  palette: '<path d="M12 3a9 9 0 0 0 0 18c1.4 0 2-.9 1.6-1.9-.4-1 .2-2.1 1.3-2.1H17a4 4 0 0 0 4-4c0-5-4-10-9-10Z"/><circle cx="7.5" cy="11" r="1.1"/><circle cx="10.5" cy="7.5" r="1.1"/><circle cx="15" cy="8" r="1.1"/><circle cx="17" cy="12" r="1.1"/>',
   key: '<circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M17 6l2 2M14 9l2 2"/>',
   resize: '<path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/>',
+  pixel: '<rect x="3" y="3" width="7" height="7" fill="currentColor" stroke="none"/><rect x="14" y="3" width="7" height="7" stroke="currentColor" stroke-width="2"/><rect x="3" y="14" width="7" height="7" stroke="currentColor" stroke-width="2"/><rect x="14" y="14" width="7" height="7" fill="currentColor" stroke="none"/>',
+  sliders: '<line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/>',
+  outline: '<rect x="4" y="4" width="16" height="16" rx="3"/><rect x="9" y="9" width="6" height="6" rx="1"/>',
   generic: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/>'
 };
 
@@ -719,7 +739,11 @@ const BUILTIN = [
   { file: 'image-grayscale.html', name: '图片批量置灰', desc: '选择文件夹或拖入图片，批量转为灰度并调节置灰程度，输出文件名加 _gray 后缀，支持逐张下载或打包 ZIP。', cat: 'image', icon: 'png' },
   { file: 'atlas-splitter.html', name: '图集切分', desc: '上传图集 / 雪碧图，按指定行列均匀切分，或智能识别透明与空白间隙拆出子图；支持去透明边、PNG / WebP / JPEG 输出，逐张下载或打包 ZIP。', cat: 'image', icon: 'grid' },
   { file: 'image-resize.html', name: '图片批量缩放', desc: '选择文件夹或拖入图片，批量缩放到指定宽高（拉伸 / 留白 / 居中裁切三种方式），保持源文件名，支持逐张下载或打包 ZIP。', cat: 'image', icon: 'resize' },
+  { file: 'image-outline-glow.html', name: '图片描边发光', desc: '选择文件夹或拖入图片，批量为图片添加描边与外发光（外侧 / 居中 / 内侧描边，发光范围与强度可调），自动扩大画布，支持逐张下载或打包 ZIP。', cat: 'image', icon: 'outline' },
   { file: 'gif-editor.html', name: 'GIF编辑器', desc: '载入 GIF 动图逐帧管理：抽帧隔帧取样、删除或勾选帧、合并相似帧、反转帧序、裁剪帧范围，调整帧率与尺寸、调色板量化，导出新 GIF 或将帧抽成 PNG 打包 ZIP。', cat: 'image', icon: 'film' },
+  { file: 'image-color-adjust.html', name: '图片批量调色', desc: '选择文件夹或拖入图片，批量调整亮度（明暗）、对比度与饱和度，滑杆即时预览，输出文件名加 _adjust 后缀，支持逐张下载或打包 ZIP。', cat: 'image', icon: 'sliders' },
+  { file: 'color-extractor.html', name: '图片主色提取', desc: '选择文件夹或多张图片，批量提取主色板（HEX / RGB / HSL），按像素占比排序，支持全局配色聚合与 CSV / JSON / TXT 导出。', cat: 'image', icon: 'palette' },
+  { file: 'pixelate.html', name: '图片像素化', desc: '选择文件夹或拖入图片，批量转成像素风格，可调像素块大小与调色板颜色数，输出文件名加 _pixel 后缀，支持逐张下载或打包 ZIP。', cat: 'image', icon: 'pixel' },
   { file: 'json-tool.html', name: 'JSON工具', desc: '格式化、压缩、着色、Unicode 互转、JSON / XML 互转、实体编解码与两段 JSON 对比。', cat: 'text', icon: 'braces' },
   { file: 'text-encoder.html', name: '文本编码工具', desc: 'Base64、URL、HTML 实体、Unicode 转义、Hex、Binary、Base32、JSON 转义、ROT13、摩斯密码的编码与解码。', cat: 'text', icon: 'code' },
   { file: 'markdown-editor.html', name: 'Markdown 编辑器', desc: '左侧编辑右侧实时预览，支持常用格式工具栏、导入导出 .md、复制 Markdown 或 HTML。', cat: 'text', icon: 'doc' },
@@ -731,15 +755,27 @@ const BUILTIN = [
 let tools = BUILTIN.slice();
 let activeCat = 'all';
 let keyword = '';
+const FAV_KEY = 'lp-favorites';
+const favs = loadFavs();
+
+function loadFavs() {
+  try {
+    const arr = JSON.parse(localStorage.getItem(FAV_KEY) || '[]');
+    return new Set(Array.isArray(arr) ? arr.filter(x => typeof x === 'string') : []);
+  } catch { return new Set(); }
+}
+function saveFavs() {
+  try { localStorage.setItem(FAV_KEY, JSON.stringify([...favs])); } catch {}
+}
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
 
 function renderChips() {
-  const counts = { all: tools.length };
+  const counts = { all: tools.length, fav: tools.filter(t => favs.has(t.file)).length };
   for (const k of Object.keys(CATS)) counts[k] = tools.filter(t => t.cat === k).length;
-  const items = [['all', '全部'], ...Object.keys(CATS).map(k => [k, CATS[k].label])]
-    .filter(([k]) => k === 'all' || counts[k] > 0);
+  const items = [['all', '全部'], ['fav', '已收藏'], ...Object.keys(CATS).map(k => [k, CATS[k].label])]
+    .filter(([k]) => k === 'all' || k === 'fav' || counts[k] > 0);
   $('chips').innerHTML = items.map(([k, label]) =>
     `<button class="chip ${activeCat === k ? 'active' : ''}" data-cat="${k}" type="button">${label} <span style="opacity:.65">${counts[k]}</span></button>`
   ).join('');
@@ -749,7 +785,10 @@ function cardHTML(t) {
   const cat = CATS[t.cat] || CATS.other;
   const svg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONS[t.icon] || ICONS.generic}</svg>`;
   const href = encodeURI(t.file);
+  const active = favs.has(t.file);
+  const star = `<svg viewBox="0 0 24 24" fill="${active ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01Z"/></svg>`;
   return `<div class="card">
+    <button class="fav card-fav ${active ? 'active' : ''}" type="button" data-fav="${esc(t.file)}" title="${active ? '取消收藏' : '收藏'}" aria-label="${active ? '取消收藏' : '收藏'} ${esc(t.name)}" aria-pressed="${active}">${star}</button>
     <a class="card-link" href="${href}" target="_blank" rel="noopener">
       <div class="card-top">
         <div class="icon-box ${cat.cls}" aria-hidden="true">${svg}</div>
@@ -770,16 +809,19 @@ function cardHTML(t) {
 function renderGrid() {
   const q = keyword.trim().toLowerCase();
   const list = tools.filter(t => {
-    if (activeCat !== 'all' && t.cat !== activeCat) return false;
+    if (activeCat === 'fav' && !favs.has(t.file)) return false;
+    if (activeCat !== 'all' && activeCat !== 'fav' && t.cat !== activeCat) return false;
     if (!q) return true;
     return [t.name, t.file, t.desc, CATS[t.cat]?.label || ''].join(' ').toLowerCase().includes(q);
   });
   $('countBadge').textContent = `${tools.length} 个工具`;
   if (!list.length) {
-    $('grid').innerHTML = '<div class="empty">没有匹配的工具，试试其他关键词或分类。</div>';
+    $('grid').innerHTML = activeCat === 'fav'
+      ? '<div class="empty">还没有收藏任何工具，点击卡片右上角的星形即可收藏。</div>'
+      : '<div class="empty">没有匹配的工具，试试其他关键词或分类。</div>';
     return;
   }
-  const keys = activeCat === 'all' ? Object.keys(CATS) : [activeCat];
+  const keys = activeCat === 'all' || activeCat === 'fav' ? Object.keys(CATS) : [activeCat];
   const sections = keys.map(k => {
     const items = list.filter(t => t.cat === k);
     if (!items.length) return '';
@@ -820,6 +862,19 @@ $('search').addEventListener('input', e => {
 });
 
 $('grid').addEventListener('click', async e => {
+  const favBtn = e.target.closest('[data-fav]');
+  if (favBtn) {
+    e.preventDefault();
+    e.stopPropagation();
+    const file = favBtn.dataset.fav;
+    const active = favs.has(file);
+    if (active) { favs.delete(file); } else { favs.add(file); }
+    saveFavs();
+    toast(active ? '已取消收藏' : '已加入收藏');
+    renderChips();
+    renderGrid();
+    return;
+  }
   const btn = e.target.closest('.copy');
   if (!btn) return;
   e.preventDefault();
