@@ -808,12 +808,11 @@ const CATS = {
 
 // 内置清单：确保 file:// 直接双击打开也能完整导航
 const BUILTIN = [
+  { file: 'slice.html', name: '图片九宫格', desc: '上传图片后调整切割线，将四角分块靠拢合并，预览并下载合并后的 PNG。', cat: 'image', icon: 'crop' },
   { file: 'vtracer.html', name: '位图转矢量图', desc: '内嵌 VTracer WASM，多种风格预设，支持颜色聚类、曲线平滑与前后对比，导出 SVG。', cat: 'image', icon: 'vector' },
   { file: 'svg-to-png.html', name: '矢量图转位图', desc: '粘贴 SVG 源码，按 1×–5× 倍率或自定义尺寸渲染为高清 PNG 并下载。', cat: 'image', icon: 'png' },
-  { file: 'ico-generator.html', name: 'ICO 生成与解析', desc: '双分页：生成页上传图片批量缩放打包为 .ico；解析页载入 .ico 逐条拆出内含图片预览并导出 PNG。', cat: 'image', icon: 'ico' },
   { file: 'image-grid-collage.html', name: '图片排列合并', desc: '选择文件夹，将图片按指定行列拼合到一张图，超出容量自动分页生成新图。', cat: 'image', icon: 'grid' },
   { file: 'texture-size-check.html', name: '图片宽高4的倍数', desc: '检查文件夹内图片宽高是否为 4 的倍数，支持扩大画布批量补齐而不拉伸原图。', cat: 'image', icon: 'crop' },
-  { file: 'slice.html', name: '图片九宫格', desc: '上传图片后调整切割线，将四角分块靠拢合并，预览并下载合并后的 PNG。', cat: 'image', icon: 'crop' },
   { file: 'sprite-player.html', name: '序列图播放器', desc: '拖入雪碧图并设置行列数，按帧循环播放，支持帧率、正反放、分帧网格与单帧导出。', cat: 'image', icon: 'film' },
   { file: 'image-grayscale.html', name: '图片批量置灰', desc: '选择文件夹或拖入图片，批量转为灰度并调节置灰程度，输出文件名加 _gray 后缀，支持逐张下载或打包 ZIP。', cat: 'image', icon: 'png' },
   { file: 'atlas-splitter.html', name: '图集切分', desc: '上传图集 / 雪碧图，按指定行列均匀切分，或智能识别透明与空白间隙拆出子图；支持去透明边、PNG / WebP / JPEG 输出，逐张下载或打包 ZIP。', cat: 'image', icon: 'grid' },
@@ -823,6 +822,7 @@ const BUILTIN = [
   { file: 'image-color-adjust.html', name: '图片批量调色', desc: '选择文件夹或拖入图片，批量调整亮度（明暗）、对比度与饱和度，滑杆即时预览，输出文件名加 _adjust 后缀，支持逐张下载或打包 ZIP。', cat: 'image', icon: 'sliders' },
   { file: 'color-extractor.html', name: '图片主色提取', desc: '选择文件夹或多张图片，批量提取主色板（HEX / RGB / HSL），按像素占比排序，支持全局配色聚合与 CSV / JSON / TXT 导出。', cat: 'image', icon: 'palette' },
   { file: 'pixelate.html', name: '图片像素化', desc: '选择文件夹或拖入图片，批量转成像素风格，可调像素块大小与调色板颜色数，输出文件名加 _pixel 后缀，支持逐张下载或打包 ZIP。', cat: 'image', icon: 'pixel' },
+  { file: 'ico-generator.html', name: 'ICO 生成与解析', desc: '双分页：生成页上传图片批量缩放打包为 .ico；解析页载入 .ico 逐条拆出内含图片预览并导出 PNG。', cat: 'image', icon: 'ico' },
   { file: 'json-tool.html', name: 'JSON工具', desc: '格式化、压缩、着色、Unicode 互转、JSON / XML 互转、实体编解码与两段 JSON 对比。', cat: 'text', icon: 'braces' },
   { file: 'text-encoder.html', name: '文本编码工具', desc: 'Base64、URL、HTML 实体、Unicode 转义、Hex、Binary、Base32、JSON 转义、ROT13、摩斯密码的编码与解码。', cat: 'text', icon: 'code' },
   { file: 'markdown-editor.html', name: 'Markdown 编辑器', desc: '左侧编辑右侧实时预览，支持常用格式工具栏、导入导出 .md、复制 Markdown 或 HTML。', cat: 'text', icon: 'doc' },
