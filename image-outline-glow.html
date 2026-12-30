@@ -133,7 +133,7 @@
   }
   .slider-row { display: flex; align-items: center; gap: 10px; }
   input[type="range"] { width: 130px; }
-  .field.disabled { opacity: .45; pointer-events: none; }
+  .field.disabled, .slider-row.disabled { opacity: .45; pointer-events: none; }
 
   /* ===== 灵品工具箱 · 统一视觉规范 ===== */
   :root{
@@ -668,8 +668,17 @@
       </div>
       <div class="field" id="outlineColorGroup">
         <label>描边颜色</label>
-        <div class="slider-row">
+        <div class="seg" id="outlineColorMode" style="min-width:0;">
+          <button type="button" data-mode="auto" class="active" title="自动取图片轮廓最外层颜色">自动取色</button>
+          <button type="button" data-mode="custom" title="使用指定颜色">自定义</button>
+        </div>
+        <div class="slider-row" id="outlineColorPickRow">
           <input type="color" id="outlineColor" value="#000000">
+        </div>
+        <div class="slider-row" id="outlineTintRow">
+          <span class="file-info" title="在自动取到的轮廓色基础上加深 / 提亮">明度</span>
+          <input type="range" id="outlineTint" min="-60" max="60" step="1" value="0" aria-label="自动取色的明度修正">
+          <span class="file-info" id="outlineTintVal">0</span>
         </div>
       </div>
     </div>
@@ -731,7 +740,7 @@
       </label>
       <span class="status" id="status"></span>
     </div>
-    <div class="hint">提示：导入后自动按当前参数处理。画布会按描边宽度与发光范围自动向外扩展，原图不拉伸、不裁切；「保持原格式」下 GIF、BMP、HEIC 等浏览器无法原样编码的格式会回退为 PNG。下载文件名在原名称后追加对应后缀（<code>_outline</code> / <code>_glow</code> / <code>_outline_glow</code>）。</div>
+    <div class="hint">提示：导入后自动按当前参数处理。描边颜色可选「自动取色」——自动识别图片轮廓最外层一圈的颜色，并可在其基础上通过「明度」滑杆加深或提亮；也可切到「自定义」使用指定颜色。画布会按描边宽度与发光范围自动向外扩展，原图不拉伸、不裁切；「保持原格式」下 GIF、BMP、HEIC 等浏览器无法原样编码的格式会回退为 PNG。下载文件名在原名称后追加对应后缀（<code>_outline</code> / <code>_glow</code> / <code>_outline_glow</code>）。</div>
   </div>
 
   <div class="card">
@@ -994,6 +1003,30 @@
   }
   $('mode').addEventListener('change', () => { syncModeUI(); if (imageItems.length) process(); });
   $('outlineWidth').addEventListener('input', () => { $('outlineWidthVal').textContent = $('outlineWidth').value + 'px'; });
+  $('outlineTint').addEventListener('input', () => {
+    $('outlineTintVal').textContent = $('outlineTint').value;
+  });
+  // 描边颜色模式：自动取轮廓色 / 自定义
+  let outlineColorMode = 'auto';
+  function syncOutlineColorUI() {
+    const auto = outlineColorMode === 'auto';
+    $('outlineColorPickRow').classList.toggle('disabled', auto);
+    $('outlineColor').disabled = auto;
+    $('outlineTintRow').classList.toggle('disabled', !auto);
+    $('outlineTint').disabled = !auto;
+    document.querySelectorAll('#outlineColorMode button').forEach((b) =>
+      b.classList.toggle('active', b.dataset.mode === outlineColorMode));
+  }
+  $('outlineColorMode').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-mode]');
+    if (!b) return;
+    outlineColorMode = b.dataset.mode;
+    syncOutlineColorUI();
+    if (imageItems.length) process();
+  });
+  $('outlineColor').addEventListener('input', () => { if (imageItems.length) process(); });
+  $('outlineTint').addEventListener('input', () => { if (imageItems.length) process(); });
+  syncOutlineColorUI();
   $('glowRadius').addEventListener('input', () => { $('glowRadiusVal').textContent = $('glowRadius').value + 'px'; });
   $('glowOpacity').addEventListener('input', () => { $('glowOpacityVal').textContent = $('glowOpacity').value + '%'; });
   $('quality').addEventListener('input', () => { $('qualityVal').textContent = $('quality').value + '%'; });
@@ -1076,6 +1109,60 @@
     return new Promise((resolve) => canvas.toBlob(resolve, mime, q));
   }
 
+  // 从轮廓最外层内侧一圈不透明像素采样主色（按透明度加权平均）；
+  // 返回 [r,g,b]，采样不足时回退黑色。
+  function sampleEdgeColor(srcData, alpha, w, h, dIn) {
+    let rs = 0, gs = 0, bs = 0, ws = 0;
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        const si = y * w + x;
+        if (alpha[si] !== 1) continue;
+        // 距透明边缘 1~2px 以内即轮廓最外层一圈
+        if (dIn[si] > 2 || dIn[si] < 0.5) continue;
+        const ai = srcData[si * 4 + 3] / 255;
+        if (ai < 0.3) continue;
+        rs += srcData[si * 4] * ai;
+        gs += srcData[si * 4 + 1] * ai;
+        bs += srcData[si * 4 + 2] * ai;
+        ws += ai;
+      }
+    }
+    if (ws < 1) return [0, 0, 0];
+    return [rs / ws, gs / ws, bs / ws];
+  }
+
+  // 在某 RGB 基础上按 delta（-60~60，负为加深、正为提亮）调整明度，返回 [r,g,b]
+  function adjustLuminance(rgb, delta) {
+    const hsl = rgbToHslLocal(rgb[0], rgb[1], rgb[2]);
+    const l = Math.max(6, Math.min(92, hsl[2] + delta));
+    return hslToRgbLocal(hsl[0], hsl[1], l);
+  }
+  function rgbToHslLocal(r, g, b) {
+    r /= 255; g /= 255; b /= 255;
+    const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn;
+    let h = 0, s = 0, l = (mx + mn) / 2;
+    if (d) {
+      s = d / (1 - Math.abs(2 * l - 1));
+      if (mx === r) h = ((g - b) / d) % 6;
+      else if (mx === g) h = (b - r) / d + 2;
+      else h = (r - g) / d + 4;
+      h *= 60; if (h < 0) h += 360;
+    }
+    return [h, s * 100, l * 100];
+  }
+  function hslToRgbLocal(h, s, l) {
+    s /= 100; l /= 100;
+    const c = (1 - Math.abs(2 * l - 1)) * s, x = c * (1 - Math.abs((h / 60) % 2 - 1)), m = l - c / 2;
+    let r = 0, g = 0, b = 0;
+    if (h < 60) { r = c; g = x; }
+    else if (h < 120) { r = x; g = c; }
+    else if (h < 180) { g = c; b = x; }
+    else if (h < 240) { g = x; b = c; }
+    else if (h < 300) { r = x; b = c; }
+    else { r = c; b = x; }
+    return [(r + m) * 255, (g + m) * 255, (b + m) * 255];
+  }
+
   function clearResults() {
     for (const r of results) {
       try { URL.revokeObjectURL(r.url); } catch (_) {}
@@ -1140,9 +1227,16 @@
     // 生成描边离屏层：环带填充实心描边色，外缘 1px 抗锯齿
     let outlineLayer = null;
     if (outlineW > 0) {
-      const [or_, og, ob] = hexToRgb($('outlineColor').value);
       const dOut = chamferDistance(alpha, w0, h0, 1); // 透明像素到最近不透明像素的距离
       const dIn = chamferDistance(alpha, w0, h0, 0);  // 不透明像素到最近透明像素的距离
+      let or_, og, ob;
+      if (outlineColorMode === 'auto') {
+        const base = sampleEdgeColor(srcData, alpha, w0, h0, dIn);
+        const tint = Math.max(-60, Math.min(60, parseInt($('outlineTint').value, 10) || 0));
+        [or_, og, ob] = adjustLuminance(base, tint).map((v) => Math.round(v));
+      } else {
+        [or_, og, ob] = hexToRgb($('outlineColor').value);
+      }
       const half = position === 'center' ? outlineW / 2 : outlineW;
 
       const oCanvas = document.createElement('canvas');
@@ -1195,6 +1289,7 @@
     $('processBtn').disabled = true;
 
     let skipped = 0;
+    const skipReasons = [];
     try {
       for (let i = 0; i < imageItems.length; i++) {
         const item = imageItems[i];
@@ -1215,13 +1310,17 @@
         } catch (err) {
           skipped++;
           console.warn(err && err.message);
+          const msg = (err && err.message) || String(err);
+          if (skipReasons.length < 3) skipReasons.push(`${item.name}：${msg}`);
         }
       }
       const modeDesc = $('mode').value === 'outline' ? '描边' : $('mode').value === 'glow' ? '外发光' : '描边 + 外发光';
       const fmtDesc = $('format').value === 'orig' ? '保持原格式' : $('format').value.toUpperCase();
       $('resultInfo').textContent = `共 ${results.length} 张（${fmtDesc}，${modeDesc}）` +
         (skipped ? `，跳过 ${skipped} 张` : '');
-      setStatus(`处理完成：${results.length} 张` + (skipped ? `，跳过 ${skipped} 张无法处理的图片` : ''));
+      let statusMsg = `处理完成：${results.length} 张` + (skipped ? `，跳过 ${skipped} 张无法处理的图片` : '');
+      if (skipReasons.length) statusMsg += `（${skipReasons.join('；')}）`;
+      setStatus(statusMsg, skipped > 0 && results.length === 0);
       $('zipBtn').disabled = results.length === 0;
       $('downloadAllBtn').disabled = results.length === 0;
     } finally {
