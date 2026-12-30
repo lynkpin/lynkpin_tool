@@ -140,28 +140,51 @@
     color: var(--muted); background: var(--card); border: 1px dashed var(--border);
     border-radius: var(--radius);
   }
-  footer {
-    margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--border);
-    display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  .site-foot {
+    margin-top: 28px; padding-top: 24px; border-top: 1px solid var(--border);
+    font-size: 13px; color: var(--text-2);
+  }
+  .foot-grid { display: grid; grid-template-columns: 1.5fr 1fr 1fr; gap: 34px; }
+  .foot-brand .brand-row { display: inline-flex; align-items: center; gap: 9px; }
+  .foot-brand .brand-row .foot-logo { height: 30px; width: auto; display: block; }
+  .foot-brand .brand-row .brand-text b { display: block; color: var(--text); font-size: 14px; line-height: 1.2; }
+  .foot-brand .brand-row .brand-text small { display: block; color: var(--muted); font-size: 10.5px; letter-spacing: 1.5px; }
+  .foot-brand .logo-dark { display: none; }
+  :root[data-theme="dark"] .foot-brand .logo-light { display: none; }
+  :root[data-theme="dark"] .foot-brand .logo-dark { display: block; }
+  .foot-brand p { margin-top: 12px; font-size: 12.5px; color: var(--muted); max-width: 360px; line-height: 1.7; }
+  .foot-col h4 { font-size: 12px; letter-spacing: 2.5px; color: var(--text); margin-bottom: 12px; text-transform: uppercase; }
+  .foot-col a, .foot-col p { display: block; font-size: 12.5px; color: var(--text-2); margin-bottom: 7px; text-decoration: none; transition: color .2s; }
+  .foot-col a:hover { color: var(--primary-text); }
+  .foot-bottom {
+    margin-top: 26px; padding-top: 16px; border-top: 1px solid var(--line);
+    display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap;
     font-size: 12px; color: var(--muted);
   }
-  footer a { color: var(--primary-text); text-decoration: none; }
-  footer a:hover { text-decoration: underline; }
-  .site-company-foot {
-    display: flex; flex-direction: column; align-items: center; gap: 8px;
-    width: 100%; margin-top: 4px; text-align: center;
+  .foot-bottom a { color: var(--muted); text-decoration: none; transition: color .2s; }
+  .foot-bottom a:hover { color: var(--primary-text); }
+  @media (max-width: 900px) {
+    .foot-grid { grid-template-columns: 1fr; gap: 26px; }
   }
-  .site-company-foot .company-logo { height: 34px; width: auto; display: block; }
-  .site-company-foot .company-name { color: var(--text-2); font-size: 12.5px; letter-spacing: .02em; }
-  .site-company-foot .logo-dark { display: none; }
-  :root[data-theme="dark"] .site-company-foot .logo-light { display: none; }
-  :root[data-theme="dark"] .site-company-foot .logo-dark { display: block; }
   .toast {
     position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%) translateY(12px);
     background: #1f2937; color: #fff; font-size: 13px; padding: 8px 16px;
     border-radius: 8px; opacity: 0; pointer-events: none; transition: all .2s;
   }
   .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  .back-top {
+    position: fixed; right: 24px; bottom: 28px; z-index: 60;
+    width: 42px; height: 42px; border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--panel); color: var(--primary-text);
+    border: 1px solid var(--border); box-shadow: var(--shadow);
+    cursor: pointer; opacity: 0; pointer-events: none; transform: translateY(10px);
+    transition: opacity .2s, transform .2s, background .2s, color .2s;
+  }
+  .back-top.show { opacity: 1; pointer-events: auto; transform: translateY(0); }
+  .back-top:hover { background: var(--primary-soft); color: var(--primary); }
+  .back-top svg { width: 20px; height: 20px; }
 
   /* ===== 灵品工具箱 · 统一视觉规范 ===== */
   :root{
@@ -187,6 +210,11 @@
   .site-brand{display:inline-flex;align-items:center;gap:7px;color:var(--primary-text);font-weight:600;text-decoration:none}
   .site-brand svg{width:16px;height:16px;flex:none}
   .site-brand:hover{color:var(--primary-text)}
+  .brand-logo{display:inline-flex;align-items:center;flex:none}
+  .brand-logo .company-logo{height:26px;width:auto;display:block}
+  :root[data-theme="dark"] .brand-logo .logo-light{display:none}
+  :root[data-theme="dark"] .brand-logo .logo-dark{display:block}
+  .brand-logo .logo-dark{display:none}
   .site-sep{opacity:.45}
   .site-crumb{color:var(--muted)}
   .site-home{margin-left:auto;color:var(--muted);text-decoration:none}
@@ -603,6 +631,10 @@
 </head>
 <body>
 <div class="site-bar site-bar-home">
+  <a class="brand-logo" href="index.html" title="灵品互娱信息科技有限公司">
+    <img class="company-logo logo-light" src="assets/company-logo-black.png" alt="LYNKPIN GAME 标志">
+    <img class="company-logo logo-dark" src="assets/company-logo-white.png" alt="LYNKPIN GAME 标志">
+  </a>
   <a class="site-brand" href="index.html" title="灵品工具箱首页">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M8 7V5a4 4 0 0 1 8 0v2"/></svg>
     <span>灵品工具箱</span>
@@ -633,19 +665,41 @@
 
   <main id="grid"></main>
 
-  <footer>
-    <span id="modeHint">内置清单模式 · 双击本文件即可使用</span>
-    <span><a href="https://lynkpin.github.io/web/" target="_blank" rel="noopener noreferrer">公司主页</a> · <a href="README.md" target="_blank" rel="noopener">查看 README 说明</a> · <a href="index.html">返回首页</a></span>
-    <div class="site-company-foot">
-      <a href="https://lynkpin.github.io/web/" target="_blank" rel="noopener noreferrer" aria-label="灵品互娱信息科技有限公司">
-        <img class="company-logo logo-light" src="assets/company-logo-black.png" alt="LYNKPIN GAME 标志">
-        <img class="company-logo logo-dark" src="assets/company-logo-white.png" alt="LYNKPIN GAME 标志">
-      </a>
-      <span class="company-name">灵品互娱信息科技有限公司</span>
+  <footer class="site-foot">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <a class="brand-row" href="https://lynkpin.github.io/web/" target="_blank" rel="noopener noreferrer">
+          <img class="foot-logo logo-light" src="assets/company-logo-black.png" alt="LYNKPIN GAME 标志">
+          <img class="foot-logo logo-dark" src="assets/company-logo-white.png" alt="LYNKPIN GAME 标志">
+          <span class="brand-text"><b>灵品互娱</b><small>LYNKPIN GAME</small></span>
+        </a>
+        <p>广州灵品互娱信息科技有限公司（Lynkpin Game）是一家专注独立游戏研发的公司，作品已上架 Steam 全球发行。</p>
+      </div>
+      <div class="foot-col">
+        <h4>作品</h4>
+        <a href="https://store.steampowered.com/app/3054610/" target="_blank" rel="noopener noreferrer">神器行者：重生</a>
+        <a href="https://store.steampowered.com/app/3714370/" target="_blank" rel="noopener noreferrer">萌宠不摸鱼：Lofi猫</a>
+        <a href="https://store.steampowered.com/app/4942150/" target="_blank" rel="noopener noreferrer">王牌餐车（即将推出）</a>
+      </div>
+      <div class="foot-col">
+        <h4>联系</h4>
+        <p>📍 广州市番禺区小谷围街明志街 1 号信息枢纽楼 3 楼</p>
+        <a href="mailto:lynkpingame@outlook.com">lynkpingame@outlook.com</a>
+        <a href="https://store.steampowered.com/curator/45260156/" target="_blank" rel="noopener noreferrer">Steam 开发者主页</a>
+        <a href="https://space.bilibili.com/477798708" target="_blank" rel="noopener noreferrer">哔哩哔哩官方账号</a>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2023–2026 广州灵品互娱信息科技有限公司 · Lynkpin Game · 保留所有权利</span>
+      <span>图片与游戏素材版权归广州灵品互娱信息科技有限公司 / Steam 商店页所有</span>
     </div>
   </footer>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<button class="back-top" id="backTop" type="button" title="回到顶部" aria-label="回到顶部">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>
+</button>
 
 <div class="settings-mask" id="settingsMask"></div>
 <aside class="settings-drawer" id="settingsDrawer" role="dialog" aria-modal="true" aria-labelledby="settingsTitle" aria-hidden="true" inert>
@@ -761,7 +815,7 @@ const BUILTIN = [
   { file: 'atlas-splitter.html', name: '图集切分', desc: '上传图集 / 雪碧图，按指定行列均匀切分，或智能识别透明与空白间隙拆出子图；支持去透明边、PNG / WebP / JPEG 输出，逐张下载或打包 ZIP。', cat: 'image', icon: 'grid' },
   { file: 'image-resize.html', name: '图片批量缩放', desc: '选择文件夹或拖入图片，批量缩放到指定宽高（拉伸 / 留白 / 居中裁切三种方式），保持源文件名，支持逐张下载或打包 ZIP。', cat: 'image', icon: 'resize' },
   { file: 'image-outline-glow.html', name: '图片描边发光', desc: '选择文件夹或拖入图片，批量为图片添加描边与外发光（外侧 / 居中 / 内侧描边，发光范围与强度可调），自动扩大画布，支持逐张下载或打包 ZIP。', cat: 'image', icon: 'outline' },
-  { file: 'gif-editor.html', name: 'GIF编辑器', desc: '载入 GIF 动图逐帧管理：抽帧隔帧取样、删除或勾选帧、合并相似帧、反转帧序、裁剪帧范围，调整帧率与尺寸、调色板量化，导出新 GIF 或将帧抽成 PNG 打包 ZIP。', cat: 'image', icon: 'film' },
+  { file: 'gif-editor.html', name: 'GIF编辑器', desc: '载入 GIF 动图或视频文件（MP4/WebM/MOV）自动抽帧，逐帧管理：隔帧取样、删除或勾选帧、合并相似帧、反转帧序、裁剪帧范围，调整帧率与尺寸、调色板量化，导出新 GIF 或将帧抽成 PNG 打包 ZIP。', cat: 'image', icon: 'film' },
   { file: 'image-color-adjust.html', name: '图片批量调色', desc: '选择文件夹或拖入图片，批量调整亮度（明暗）、对比度与饱和度，滑杆即时预览，输出文件名加 _adjust 后缀，支持逐张下载或打包 ZIP。', cat: 'image', icon: 'sliders' },
   { file: 'color-extractor.html', name: '图片主色提取', desc: '选择文件夹或多张图片，批量提取主色板（HEX / RGB / HSL），按像素占比排序，支持全局配色聚合与 CSV / JSON / TXT 导出。', cat: 'image', icon: 'palette' },
   { file: 'pixelate.html', name: '图片像素化', desc: '选择文件夹或拖入图片，批量转成像素风格，可调像素块大小与调色板颜色数，输出文件名加 _pixel 后缀，支持逐张下载或打包 ZIP。', cat: 'image', icon: 'pixel' },
@@ -996,7 +1050,6 @@ async function discover() {
       });
       added++;
     }
-    $('modeHint').textContent = `目录同步模式 · 共发现 ${tools.length} 个页面${added ? `（含 ${added} 个新增）` : ''}`;
     renderChips();
     renderGrid();
   } catch { /* file:// 或目录列表不可用时保持内置清单 */ }
@@ -1005,6 +1058,15 @@ async function discover() {
 renderChips();
 renderGrid();
 discover();
+
+// 回到顶部：滚动超过一屏显示，点击平滑回到顶部
+(function () {
+  const btn = $('backTop');
+  const toggle = () => btn.classList.toggle('show', window.scrollY > 320);
+  window.addEventListener('scroll', toggle, { passive: true });
+  toggle();
+  btn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+})();
 </script>
 </body>
 </html>

@@ -569,23 +569,34 @@
 </div>
 <div class="wrap">
   <h1>GIF编辑器</h1>
-  <div class="subtitle">载入 GIF 动图，逐帧预览与管理：抽帧（隔帧取样）、删除/勾选帧、合并相似帧、调整帧率与尺寸、裁剪帧范围，导出为新的 GIF 或将帧抽成 PNG。所有解析与编码均在浏览器本地完成，图片不会上传。</div>
+  <div class="subtitle">载入 GIF 动图或视频文件（MP4 / WebM / MOV 等），自动抽帧后逐帧预览与管理：抽帧（隔帧取样）、删除/勾选帧、合并相似帧、调整帧率与尺寸、裁剪帧范围，导出为新的 GIF 或将帧抽成 PNG。所有解析、抽帧与编码均在浏览器本地完成，文件不会上传。</div>
 
   <div class="card">
     <div class="row">
       <div class="field">
-        <label>GIF 文件</label>
+        <label>GIF / 视频文件</label>
         <div class="picker">
-          <button class="btn secondary" id="pickBtn" type="button">选择 GIF</button>
+          <button class="btn secondary" id="pickBtn" type="button">选择 GIF 或视频</button>
           <span class="file-info" id="fileInfo">尚未选择</span>
         </div>
-        <input type="file" id="gifInput" accept="image/gif,.gif" hidden>
+        <input type="file" id="gifInput" accept="image/gif,.gif,video/mp4,.mp4,video/webm,.webm,video/quicktime,.mov,video/x-matroska,.mkv,video/x-msvideo,.avi" hidden>
+      </div>
+      <div class="field">
+        <label>视频抽帧（每秒帧数）</label>
+        <select id="videoFps" style="min-width:120px;">
+          <option value="5">5 fps（流畅度低、体积小）</option>
+          <option value="8">8 fps</option>
+          <option value="10" selected>10 fps（均衡）</option>
+          <option value="12">12 fps</option>
+          <option value="15">15 fps（流畅度高）</option>
+          <option value="20">20 fps（最流畅）</option>
+        </select>
       </div>
       <div class="field" style="margin-left:auto;">
         <button class="btn secondary" id="clearBtn" type="button">清除</button>
       </div>
     </div>
-    <div class="dropzone" id="dropzone">或将 .gif 文件拖拽到页面任意位置</div>
+    <div class="dropzone" id="dropzone">或将 GIF / 视频文件拖拽到页面任意位置</div>
     <div class="stat-line" id="infoLine"></div>
   </div>
 
@@ -1350,9 +1361,19 @@
   }
 
   // ---------- 载入 ----------
+  const GIF_RE = /\.gif$/i;
+  const VIDEO_EXT_RE = /\.(mp4|webm|mov|mkv|avi|m4v|ogv|ts|m2ts)$/i;
+  function isGifFile(f){ return f.type === 'image/gif' || GIF_RE.test(f.name); }
+  function isVideoFile(f){ return (f.type || '').indexOf('video/') === 0 || VIDEO_EXT_RE.test(f.name); }
+
   function ingestFile(file){
     if (!file) return;
-    if (!/\.gif$/i.test(file.name) && file.type !== 'image/gif') { toast('请选择 .gif 文件'); return; }
+    if (isGifFile(file)) ingestGif(file);
+    else if (isVideoFile(file)) ingestVideo(file);
+    else { toast('请选择 GIF 动图或视频文件（MP4 / WebM / MOV 等）'); }
+  }
+
+  function ingestGif(file){
     setStatus('正在解析 GIF…');
     file.arrayBuffer().then((buf) => {
       let parsed;
@@ -1365,20 +1386,85 @@
       const comp = compositeFrames({ ...parsed, raw: parsed.raw.slice(0, MAX_FRAMES) });
       baseFrames = comp.snapshots.map((rgba, i) => ({ rgba, w: W, h: H, delayCs: comp.delays[i] || 10 }));
       gifMeta = { width: W, height: H, loop: parsed.loop };
-      resetWork();
-      $('editorCard').hidden = false;
-      $('opsCard').hidden = false;
-      $('exportCard').hidden = false;
-      $('fileInfo').innerHTML = '已载入 <strong>' + escapeHtml(file.name) + '</strong>（' + (file.size / 1024).toFixed(1) + ' KB）';
-      $('outWidth').value = 0; $('outHeight').value = 0;
-      $('trimStart').value = 0; $('trimEnd').value = Math.max(0, workFrames.length - 1);
-      stopPlay();
-      updateInfo();
-      buildStrip();
-      refreshScrub();
-      showFrame(0);
+      finishLoad(file, 'GIF');
       setStatus('解析完成，共 ' + baseFrames.length + ' 帧');
     }).catch((e) => setStatus('读取失败：' + e.message, true));
+  }
+
+  // 视频抽帧：按所选帧率逐帧 seek 到 canvas，复用与 GIF 一致的帧模型
+  function seekVideo(video, t){
+    return new Promise((resolve) => {
+      let done = false;
+      const onSeeked = () => { if (done) return; done = true; video.removeEventListener('seeked', onSeeked); resolve(); };
+      video.addEventListener('seeked', onSeeked);
+      video.currentTime = t;
+      setTimeout(() => { if (!done) { done = true; video.removeEventListener('seeked', onSeeked); resolve(); } }, 1500);
+    });
+  }
+
+  function ingestVideo(file){
+    const fps = Math.max(1, Math.min(30, parseInt($('videoFps').value, 10) || 10));
+    setStatus('正在加载视频…');
+    const url = URL.createObjectURL(file);
+    const video = document.createElement('video');
+    video.muted = true;
+    video.playsInline = true;
+    video.preload = 'auto';
+    video.src = url;
+
+    const cleanup = () => { URL.revokeObjectURL(url); if (video.parentNode) video.remove(); };
+    const fail = (msg) => { cleanup(); setStatus(msg, true); };
+
+    video.addEventListener('error', () => fail('视频解码失败：浏览器无法播放该文件，请尝试 MP4（H.264）或 WebM 格式。'), { once: true });
+
+    video.addEventListener('loadedmetadata', () => {
+      (async () => {
+        try {
+          const duration = video.duration;
+          const W = video.videoWidth, H = video.videoHeight;
+          if (!Number.isFinite(duration) || duration <= 0) { fail('无法读取视频时长，文件可能已损坏。'); return; }
+          if (!W || !H) { fail('无法读取视频尺寸。'); return; }
+          if (W * H > MAX_PIXELS) { fail('尺寸过大，单帧像素超过 ' + MAX_PIXELS + '，请先缩小原视频。'); return; }
+          let n = Math.round(duration * fps);
+          n = Math.max(1, Math.min(MAX_FRAMES, n));
+          const delayCs = Math.max(2, Math.round(100 / fps));
+          const canvas = document.createElement('canvas'); canvas.width = W; canvas.height = H;
+          const ctx = canvas.getContext('2d');
+          const frames = [];
+          const last = Math.max(0, duration - 0.001);
+          for (let i = 0; i < n; i++) {
+            const t = n === 1 ? 0 : Math.min(last, duration * i / (n - 1));
+            await seekVideo(video, t);
+            ctx.drawImage(video, 0, 0, W, H);
+            const rgba = ctx.getImageData(0, 0, W, H).data;
+            frames.push({ rgba, w: W, h: H, delayCs });
+            setStatus('抽帧中… ' + (i + 1) + ' / ' + n);
+          }
+          cleanup();
+          baseFrames = frames;
+          gifMeta = { width: W, height: H, loop: 'infinite' };
+          finishLoad(file, '视频 · ' + duration.toFixed(2) + ' 秒 · ' + fps + ' fps');
+          setStatus('抽帧完成，共 ' + baseFrames.length + ' 帧');
+        } catch (e) {
+          fail('处理失败：' + e.message);
+        }
+      })();
+    }, { once: true });
+  }
+
+  function finishLoad(file, extra){
+    resetWork();
+    $('editorCard').hidden = false;
+    $('opsCard').hidden = false;
+    $('exportCard').hidden = false;
+    $('fileInfo').innerHTML = '已载入 <strong>' + escapeHtml(file.name) + '</strong>（' + (file.size / 1024).toFixed(1) + ' KB）' + (extra ? ' · ' + extra : '');
+    $('outWidth').value = 0; $('outHeight').value = 0;
+    $('trimStart').value = 0; $('trimEnd').value = Math.max(0, workFrames.length - 1);
+    stopPlay();
+    updateInfo();
+    buildStrip();
+    refreshScrub();
+    showFrame(0);
   }
 
   function resetWork(){
@@ -1516,7 +1602,7 @@
       try {
         const bytes = encodeGif(list.map(f => ({ rgba: f.rgba, w: f.w, h: f.h, delayCs: f.delayCs })), opt.W, opt.H, opt);
         const blob = new Blob([bytes], { type: 'image/gif' });
-        const base = (fileBaseName || 'gif').replace(/\.gif$/i, '');
+        const base = (fileBaseName || 'gif').replace(/\.[^.]+$/, '');
         downloadBlob(blob, base + '_edited.gif');
         toast('导出完成：' + (bytes.length / 1024).toFixed(1) + ' KB');
       } catch (e) {
@@ -1548,7 +1634,7 @@
           if (i % 8 === 0) toast('抽帧中… ' + (i + 1) + '/' + list.length);
         }
         const zip = makeZip(entries);
-        downloadBlob(new Blob([zip], { type: 'application/zip' }), (fileBaseName || 'gif').replace(/\.gif$/i, '') + '_frames.zip');
+        downloadBlob(new Blob([zip], { type: 'application/zip' }), (fileBaseName || 'gif').replace(/\.[^.]+$/, '') + '_frames.zip');
         toast('已导出 ' + entries.length + ' 张 PNG（' + (zip.length / 1024).toFixed(1) + ' KB）');
       } catch (e) {
         toast('导出失败：' + e.message);
@@ -1601,9 +1687,9 @@
   window.addEventListener('drop', (e) => {
     e.preventDefault(); dragDepth = 0; dz.classList.remove('dragover');
     const files = e.dataTransfer ? Array.from(e.dataTransfer.files || []) : [];
-    const gif = files.find((f) => /\.gif$/i.test(f.name) || f.type === 'image/gif');
-    if (gif) { fileBaseName = gif.name; ingestFile(gif); }
-    else toast('请拖入 .gif 文件');
+    const target = files.find(isGifFile) || files.find(isVideoFile);
+    if (target) { fileBaseName = target.name; ingestFile(target); }
+    else toast('请拖入 GIF 动图或视频文件（MP4 / WebM / MOV 等）');
   });
 
   window.addEventListener('keydown', (e) => {
