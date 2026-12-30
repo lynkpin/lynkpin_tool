@@ -102,6 +102,19 @@
   }
   .preview-item .meta .name { color: var(--muted); word-break: break-all; }
   .preview-item .meta .dl { flex: none; }
+  /* 灯箱内 原图 / 结果 左右对比 */
+  .lb-compare { display: flex; align-items: center; gap: 24px; transform-origin: center center; }
+  .lb-pane { display: flex; flex-direction: column; align-items: center; gap: 10px; position: relative; }
+  .lb-pane-label {
+    position: absolute; top: -2px; left: 50%; transform: translateX(-50%); z-index: 1;
+    padding: 3px 10px; border-radius: 6px; background: rgba(15,20,32,.72);
+    color: #fff; font-size: 12px; line-height: 1.5; white-space: nowrap;
+  }
+  .lb-pane img {
+    display: block; box-shadow: 0 12px 44px rgba(0,0,0,.5); max-width: none; height: auto;
+    background: repeating-conic-gradient(#dfe6ee 0% 25%, #ffffff 0% 50%) 0 0 / 20px 20px;
+  }
+  @media (max-width: 900px) { .lb-compare { flex-direction: column; } }
   .hint { font-size: 12px; color: var(--muted); margin-top: 10px; }
   .dropzone {
     margin-top: 16px;
@@ -744,7 +757,16 @@
   </div>
   <div class="lb-stage" id="lbStage">
     <button class="lb-nav lb-prev" id="lbNavPrev" type="button" aria-label="上一张">‹</button>
-    <img id="lbImg" alt="描边发光预览">
+    <div class="lb-compare" id="lbCompare">
+      <div class="lb-pane">
+        <span class="lb-pane-label">原图</span>
+        <img id="lbImgOrig" alt="原图">
+      </div>
+      <div class="lb-pane">
+        <span class="lb-pane-label">结果</span>
+        <img id="lbImg" alt="描边发光预览">
+      </div>
+    </div>
     <button class="lb-nav lb-next" id="lbNavNext" type="button" aria-label="下一张">›</button>
   </div>
   <div class="lb-hint">滚轮缩放 · 拖拽平移 · ← → 切换 · Esc 或点击空白处关闭</div>
@@ -1055,7 +1077,10 @@
   }
 
   function clearResults() {
-    for (const r of results) { try { URL.revokeObjectURL(r.url); } catch (_) {} }
+    for (const r of results) {
+      try { URL.revokeObjectURL(r.url); } catch (_) {}
+      if (r.origUrl) { try { URL.revokeObjectURL(r.origUrl); } catch (_) {} }
+    }
     results = [];
     $('preview').innerHTML = '';
     $('resultInfo').textContent = '';
@@ -1128,9 +1153,9 @@
           const si = y * w0 + x;
           let band = 0;
           if (alpha[si] === 0) {
-            if (position !== 'inside' && dOut[si] <= half) band = Math.max(0, 1 - dOut[si] / half);
+            if (position !== 'inside' && dOut[si] <= half) band = 1;
           } else {
-            if (position !== 'outside' && dIn[si] <= half) band = Math.max(0, 1 - dIn[si] / half);
+            if (position !== 'outside' && dIn[si] <= half) band = 1;
           }
           if (band > 0) {
             const di = ((y + pad) * W + (x + pad)) * 4;
@@ -1166,7 +1191,16 @@
         const item = imageItems[i];
         setStatus(`正在处理 ${i + 1}/${imageItems.length}：${item.name}`);
         try {
-          const res = await processOne(item);
+          const origUrl = URL.createObjectURL(item.file);
+          let res;
+          try {
+            res = await processOne(item);
+          } catch (procErr) {
+            try { URL.revokeObjectURL(origUrl); } catch (_) {}
+            throw procErr;
+          }
+          res.origUrl = origUrl;
+          res.origName = item.name;
           results.push(res);
           renderResult(res, results.length - 1);
         } catch (err) {
@@ -1192,7 +1226,7 @@
 
     const thumb = document.createElement('div');
     thumb.className = 'thumb';
-    thumb.title = '点击放大预览';
+    thumb.title = '点击放大预览（原图 / 结果对比）';
     const img = document.createElement('img');
     img.src = res.url;
     img.alt = res.name;
@@ -1373,20 +1407,25 @@
   // ===== 结果点击放大预览 =====
   let lbIndex = 0, lbScale = 1, lbOffset = { x: 0, y: 0 }, lbDrag = null;
   function lbApply() {
-    const el = $('lbImg');
-    el.style.transform = `translate(${lbOffset.x}px, ${lbOffset.y}px) scale(${lbScale})`;
+    const box = $('lbCompare');
+    box.style.transform = `translate(${lbOffset.x}px, ${lbOffset.y}px) scale(${lbScale})`;
     const grid = (20 / lbScale).toFixed(2);
-    el.style.backgroundSize = `${grid}px ${grid}px`;
+    ['lbImgOrig', 'lbImg'].forEach((id) => {
+      const im = $(id);
+      if (im) im.style.backgroundSize = `${grid}px ${grid}px`;
+    });
     const res = results[lbIndex];
     if (res) $('lbMeta').textContent = `${res.width} × ${res.height} · ${Math.round(lbScale * 100)}%`;
   }
   function lbFit() {
-    const el = $('lbImg');
     const stage = $('lbStage');
     const availW = Math.max(40, stage.clientWidth - 120);
     const availH = Math.max(40, stage.clientHeight - 40);
-    const nw = el.naturalWidth || 1, nh = el.naturalHeight || 1;
-    lbScale = Math.min(availW / nw, availH / nh);
+    const o = $('lbImgOrig'), r = $('lbImg');
+    const nwO = o.naturalWidth || 1, nhO = o.naturalHeight || 1;
+    const nwR = r.naturalWidth || 1, nhR = r.naturalHeight || 1;
+    const natW = nwO + nwR + 24, natH = Math.max(nhO, nhR);
+    lbScale = Math.min(availW / natW, availH / natH);
     lbOffset = { x: 0, y: 0 };
     lbApply();
   }
@@ -1394,11 +1433,17 @@
     if (!results.length) return;
     lbIndex = Math.max(0, Math.min(results.length - 1, index));
     const res = results[lbIndex];
-    const el = $('lbImg');
+    const elOrig = $('lbImgOrig'), elRes = $('lbImg');
     const done = () => { $('lbTitle').textContent = `${res.name}（${lbIndex + 1}/${results.length}）`; lbFit(); };
-    el.onload = done;
-    el.src = res.url;
-    if (el.complete && el.naturalWidth) done();
+    const loaded = [false, false];
+    const check = () => { if (loaded[0] && loaded[1]) done(); };
+    elOrig.onload = () => { loaded[0] = true; check(); };
+    elRes.onload = () => { loaded[1] = true; check(); };
+    elOrig.src = res.origUrl || '';
+    elRes.src = res.url;
+    if (!res.origUrl) loaded[0] = true;
+    [elOrig, elRes].forEach((im, k) => { if (im.complete && im.naturalWidth) loaded[k] = true; });
+    check();
     $('lbPrev').disabled = $('lbNavPrev').disabled = lbIndex === 0;
     $('lbNext').disabled = $('lbNavNext').disabled = lbIndex === results.length - 1;
   }

@@ -69,6 +69,11 @@
   .status { font-size: 14px; color: var(--muted); }
   .status.error { color: #dc2626; }
   .hint { font-size: 12px; color: var(--muted); margin-top: 10px; }
+  .progress { margin-top: 14px; }
+  .progress-track { height: 8px; border-radius: 999px; background: var(--panel-2, #f1f5f9); border: 1px solid var(--border); overflow: hidden; }
+  .progress-fill { height: 100%; width: 0; background: var(--primary); border-radius: 999px; transition: width .15s ease; }
+  .progress-fill.is-error { background: var(--danger); }
+  .progress-label { font-size: 12px; color: var(--muted); margin-top: 6px; }
   .dropzone {
     margin-top: 16px;
     border: 2px dashed var(--primary);
@@ -597,6 +602,10 @@
       </div>
     </div>
     <div class="dropzone" id="dropzone">或将 GIF / 视频文件拖拽到页面任意位置</div>
+    <div class="progress" id="progressBox" hidden>
+      <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+      <div class="progress-label" id="progressLabel">正在解析…</div>
+    </div>
     <div class="stat-line" id="infoLine"></div>
   </div>
 
@@ -703,6 +712,16 @@
         <input type="number" id="outHeight" min="0" step="1" value="0" style="width:110px;">
       </div>
       <div class="field">
+        <label>画面缩放</label>
+        <select id="scalePreset">
+          <option value="100" selected>100%（原始）</option>
+          <option value="75">75%</option>
+          <option value="50">50%</option>
+          <option value="25">25%</option>
+          <option value="custom">自定义（按宽高）</option>
+        </select>
+      </div>
+      <div class="field">
         <label>每帧最大颜色数</label>
         <select id="maxColors">
           <option value="256">256（最高画质）</option>
@@ -728,9 +747,10 @@
     <div class="actions">
       <button class="btn" id="exportBtn" type="button">导出 GIF</button>
       <button class="btn secondary" id="exportPngBtn" type="button">抽帧导出 PNG（ZIP）</button>
+      <span class="status" id="sizeEstimate"></span>
       <span class="status" id="exportStatus"></span>
     </div>
-    <div class="hint">提示：GIF 重编码使用中位切分法调色板量化 + LZW 压缩，逐帧独立编码并保留透明像素。颜色数越少体积越小但画质下降。抽帧导出 PNG 会把当前保留的每一帧存为独立图片并打包为 ZIP。</div>
+    <div class="hint">提示：GIF 重编码使用中位切分法调色板量化 + LZW 压缩，逐帧独立编码并保留透明像素。缩小画面缩放比例、减少颜色数均可减小体积，但画质随之下降。抽帧导出 PNG 会把当前保留的每一帧存为独立图片并打包为 ZIP。</div>
   </div>
 </div>
 
@@ -1374,21 +1394,31 @@
   }
 
   function ingestGif(file){
-    setStatus('正在解析 GIF…');
+    showProgress('正在读取 GIF 文件…');
     file.arrayBuffer().then((buf) => {
-      let parsed;
-      try { parsed = parseGIF(buf); }
-      catch (e) { setStatus('解析失败：' + e.message, true); return; }
-      if (!parsed.raw.length) { setStatus('未找到任何帧（可能是静态图或格式异常）', true); return; }
-      if (parsed.raw.length > MAX_FRAMES) { setStatus('帧数过多（' + parsed.raw.length + '），仅处理前 ' + MAX_FRAMES + ' 帧', true); }
-      const { W, H } = { W: parsed.width, H: parsed.height };
-      if (W * H > MAX_PIXELS) { setStatus('尺寸过大，单帧像素超过 ' + MAX_PIXELS + '，请先缩小', true); return; }
-      const comp = compositeFrames({ ...parsed, raw: parsed.raw.slice(0, MAX_FRAMES) });
-      baseFrames = comp.snapshots.map((rgba, i) => ({ rgba, w: W, h: H, delayCs: comp.delays[i] || 10 }));
-      gifMeta = { width: W, height: H, loop: parsed.loop };
-      finishLoad(file, 'GIF');
-      setStatus('解析完成，共 ' + baseFrames.length + ' 帧');
-    }).catch((e) => setStatus('读取失败：' + e.message, true));
+      setProgress(0.3, '正在解析帧数据…');
+      setTimeout(() => {
+        try {
+          let parsed;
+          try { parsed = parseGIF(buf); }
+          catch (e) { failProgress('解析失败：' + e.message); return; }
+          if (!parsed.raw.length) { failProgress('未找到任何帧（可能是静态图或格式异常）'); return; }
+          if (parsed.raw.length > MAX_FRAMES) setProgress(0.7, '帧数较多，仅处理前 ' + MAX_FRAMES + ' 帧…');
+          const { W, H } = { W: parsed.width, H: parsed.height };
+          if (W * H > MAX_PIXELS) { failProgress('尺寸过大，单帧像素超过 ' + MAX_PIXELS + '，请先缩小'); return; }
+          setProgress(0.8, '正在合成帧…');
+          const comp = compositeFrames({ ...parsed, raw: parsed.raw.slice(0, MAX_FRAMES) });
+          baseFrames = comp.snapshots.map((rgba, i) => ({ rgba, w: W, h: H, delayCs: comp.delays[i] || 10 }));
+          gifMeta = { width: W, height: H, loop: parsed.loop };
+          finishLoad(file, 'GIF');
+          setProgress(1, '解析完成，共 ' + baseFrames.length + ' 帧');
+          setStatus('解析完成，共 ' + baseFrames.length + ' 帧');
+          setTimeout(hideProgress, 600);
+        } catch (e) {
+          failProgress('读取失败：' + e.message);
+        }
+      }, 30);
+    }).catch((e) => failProgress('读取失败：' + e.message));
   }
 
   // 视频抽帧：按所选帧率逐帧 seek 到 canvas，复用与 GIF 一致的帧模型
@@ -1404,7 +1434,7 @@
 
   function ingestVideo(file){
     const fps = Math.max(1, Math.min(30, parseInt($('videoFps').value, 10) || 10));
-    setStatus('正在加载视频…');
+    showProgress('正在加载视频…');
     const url = URL.createObjectURL(file);
     const video = document.createElement('video');
     video.muted = true;
@@ -1413,7 +1443,7 @@
     video.src = url;
 
     const cleanup = () => { URL.revokeObjectURL(url); if (video.parentNode) video.remove(); };
-    const fail = (msg) => { cleanup(); setStatus(msg, true); };
+    const fail = (msg) => { cleanup(); failProgress(msg); };
 
     video.addEventListener('error', () => fail('视频解码失败：浏览器无法播放该文件，请尝试 MP4（H.264）或 WebM 格式。'), { once: true });
 
@@ -1438,13 +1468,15 @@
             ctx.drawImage(video, 0, 0, W, H);
             const rgba = ctx.getImageData(0, 0, W, H).data;
             frames.push({ rgba, w: W, h: H, delayCs });
-            setStatus('抽帧中… ' + (i + 1) + ' / ' + n);
+            setProgress((i + 1) / n, '抽帧中… ' + (i + 1) + ' / ' + n);
           }
           cleanup();
           baseFrames = frames;
           gifMeta = { width: W, height: H, loop: 'infinite' };
           finishLoad(file, '视频 · ' + duration.toFixed(2) + ' 秒 · ' + fps + ' fps');
+          setProgress(1, '抽帧完成，共 ' + baseFrames.length + ' 帧');
           setStatus('抽帧完成，共 ' + baseFrames.length + ' 帧');
+          setTimeout(hideProgress, 600);
         } catch (e) {
           fail('处理失败：' + e.message);
         }
@@ -1459,12 +1491,14 @@
     $('exportCard').hidden = false;
     $('fileInfo').innerHTML = '已载入 <strong>' + escapeHtml(file.name) + '</strong>（' + (file.size / 1024).toFixed(1) + ' KB）' + (extra ? ' · ' + extra : '');
     $('outWidth').value = 0; $('outHeight').value = 0;
+    $('scalePreset').value = '100';
     $('trimStart').value = 0; $('trimEnd').value = Math.max(0, workFrames.length - 1);
     stopPlay();
     updateInfo();
     buildStrip();
     refreshScrub();
     showFrame(0);
+    scheduleEstimate();
   }
 
   function resetWork(){
@@ -1476,6 +1510,28 @@
   function escapeHtml(s){ return String(s).replace(/[&<>"]/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' }[c])); }
 
   function setStatus(msg, isErr){ const el = $('exportStatus'); if (el) el.textContent = msg; }
+
+  // ---------- 进度条 ----------
+  const progressBox = $('progressBox');
+  const progressFill = $('progressFill');
+  const progressLabel = $('progressLabel');
+  function showProgress(label){
+    progressBox.hidden = false;
+    progressFill.classList.remove('is-error');
+    setProgress(0, label);
+  }
+  function setProgress(ratio, label){
+    const r = Math.max(0, Math.min(1, ratio));
+    progressFill.style.width = (r * 100).toFixed(1) + '%';
+    if (label != null) progressLabel.textContent = label;
+  }
+  function failProgress(msg){
+    progressFill.classList.add('is-error');
+    progressFill.style.width = '100%';
+    progressLabel.textContent = msg;
+    setStatus(msg, true);
+  }
+  function hideProgress(){ progressBox.hidden = true; }
 
   // ---------- 操作：抽帧 / 去重 / 裁剪 / 帧率 ----------
   function applySampleStep(){
@@ -1571,6 +1627,7 @@
     selected = Math.min(selected, Math.max(0, activeFrames().length - 1));
     showFrame(selected);
     updateInfo();
+    scheduleEstimate();
     if (msg) toast(msg);
   }
 
@@ -1590,6 +1647,65 @@
     if (lm === 'once') loopCount = 1;
     else if (lm === 'custom') loopCount = Math.max(1, Math.min(65535, parseInt($('loopCount').value, 10) || 3));
     return { W: dw, H: dh, maxColors, loopCount };
+  }
+
+  // ---------- 体积预估（干跑量化 + LZW，不落地字节流） ----------
+  function formatSize(bytes){
+    if (!Number.isFinite(bytes) || bytes <= 0) return '-';
+    if (bytes < 1024) return Math.round(bytes) + ' B';
+    if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+    return (bytes / 1024 / 1024).toFixed(2) + ' MB';
+  }
+
+  function estimateGifBytes(){
+    const list = activeFrames();
+    if (!list.length) return 0;
+    const opt = readExportOptions();
+    // 全局头 13 字节 + NETSCAPE 循环块 19 字节
+    let total = 13 + 19;
+    for (const src of list) {
+      const scaled = applyScale(src.rgba, src.w, src.h, opt.W, opt.H);
+      const q = quantizeFrame(scaled.data, opt.W, opt.H, opt.maxColors);
+      const lzw = lzwEncode(q.indexStream, q.minCodeSize);
+      const palBytes = q.entries * 3;
+      const chunks = Math.ceil(lzw.length / 255);
+      // GCE 8 + 图像描述 10 + 调色板 + minCodeSize 1 + LZW 数据 + 子块长度字节 + 收尾块 1
+      total += 8 + 10 + palBytes + 1 + lzw.length + chunks + 1;
+    }
+    return total;
+  }
+
+  let estimateTimer = null;
+  function refreshEstimate(){
+    const el = $('sizeEstimate');
+    if (!el) return;
+    const list = activeFrames();
+    if (!list.length) { el.textContent = ''; return; }
+    let bytes = 0;
+    try { bytes = estimateGifBytes(); } catch (e) { el.textContent = ''; return; }
+    el.textContent = '预估约 ' + formatSize(bytes) + ' · ' + list.length + ' 帧';
+  }
+  function scheduleEstimate(){
+    if (estimateTimer) clearTimeout(estimateTimer);
+    estimateTimer = setTimeout(refreshEstimate, 120);
+  }
+
+  // 画面缩放：按原始尺寸等比换算输出宽高，写入宽高输入框
+  function applyScalePreset(){
+    const pct = parseInt($('scalePreset').value, 10);
+    if (!Number.isFinite(pct) || !gifMeta) return;
+    const W0 = gifMeta.width, H0 = gifMeta.height;
+    if (pct === 100) {
+      $('outWidth').value = 0; $('outHeight').value = 0;
+    $('scalePreset').value = '100';
+    } else {
+      $('outWidth').value = Math.max(1, Math.round(W0 * pct / 100));
+      $('outHeight').value = Math.max(1, Math.round(H0 * pct / 100));
+    }
+    scheduleEstimate();
+  }
+  function markCustomScale(){
+    if ($('scalePreset').value !== 'custom') $('scalePreset').value = 'custom';
   }
 
   function exportGif(){
@@ -1656,7 +1772,11 @@
     $('editorCard').hidden = true; $('opsCard').hidden = true; $('exportCard').hidden = true;
     $('infoLine').textContent = '';
     $('fileInfo').textContent = '尚未选择';
+    $('sizeEstimate').textContent = '';
     $('gifInput').value = '';
+    hideProgress();
+    progressFill.style.width = '0';
+    progressFill.classList.remove('is-error');
     setStatus('');
     stage.width = 1; stage.height = 1;
     $('frameStrip').innerHTML = '';
@@ -1671,6 +1791,13 @@
   $('applyUniformBtn').addEventListener('click', applyUniform);
   $('speed').addEventListener('input', () => { $('speedVal').textContent = '×' + (parseInt($('speed').value, 10) / 100).toFixed(2); });
   $('loopMode').addEventListener('change', () => { $('loopCountField').hidden = $('loopMode').value !== 'custom'; });
+  $('scalePreset').addEventListener('change', applyScalePreset);
+  $('outWidth').addEventListener('input', () => { markCustomScale(); scheduleEstimate(); });
+  $('outHeight').addEventListener('input', () => { markCustomScale(); scheduleEstimate(); });
+  $('outWidth').addEventListener('change', scheduleEstimate);
+  $('outHeight').addEventListener('change', scheduleEstimate);
+  $('maxColors').addEventListener('input', scheduleEstimate);
+  $('maxColors').addEventListener('change', scheduleEstimate);
   $('exportBtn').addEventListener('click', exportGif);
   $('exportPngBtn').addEventListener('click', exportPngs);
   $('playBtn').addEventListener('click', () => { playing ? stopPlay() : play(); });
