@@ -59,6 +59,7 @@
 | [gridcraft](https://github.com/storytold/gridcraft) | gridcraft | 纯 Rust 编写的高性能开源电子表格，含 500+ 函数、动态数组、LET/LAMBDA、条件格式、冻结表头、图表与数据透视，支持 xlsx/CSV/TSV 等格式，原生及 WebAssembly 运行。 |
 | [pdfcraft](https://github.com/storytold/pdfcraft) | pdfcraft | 纯 Rust 编写的开源 PDF 阅读与编辑工作台，可阅读、整理、合并、拆分与加密 PDF，内置扫描 OCR 与文字校对，支持多平台与 Web 端。 |
 | [vectorcraft](https://github.com/storytold/vectorcraft) | vectorcraft | 纯 Rust 编写的开源矢量绘图工具，钢笔与直接选择、贝塞尔锚点、路径运算、图层与智能参考线，支持 SVG / PDF / PNG 等导入导出，多线程高性能渲染。 |
+| [7zip](https://github.com/ip7z/7zip) | 7zip | 经典开源文件压缩管理器，高压缩比的 7z 格式支持 LZMA/LZMA2，兼容 ZIP、RAR、TAR、GZ 等常见格式，支持 AES-256 加密压缩包与分卷压缩。 |
 
 ## 使用方式
 
