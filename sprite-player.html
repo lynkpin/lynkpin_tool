@@ -44,7 +44,7 @@
 
   /* 拖放区 */
   .dropzone {
-    border: 2px dashed #b9c4cf;
+    border: 2px dashed var(--primary);
     border-radius: 12px;
     min-height: 180px;
     display: flex;
@@ -186,7 +186,7 @@
   header{padding:20px 20px 0}
   .wrap{max-width:1200px;margin:0 auto;padding:16px 20px 60px}
   .panel{border-radius:var(--radius);box-shadow:var(--shadow)}
-  .dropzone{border-color:#cbd5e1}
+  .dropzone{border-color:var(--primary)}
 
 
   /* ===== 灵品工具箱 · 主题系统 ===== */
@@ -221,7 +221,7 @@
   :root[data-theme="dark"] .site-bar{color:var(--muted)}
 
   :root[data-theme="dark"] .panel{background:var(--panel);border-color:var(--border)}
-  :root[data-theme="dark"] .dropzone{border-color:var(--border)}
+  :root[data-theme="dark"] .dropzone{border-color:var(--primary)}
   :root[data-theme="dark"] .field input[type="number"],:root[data-theme="dark"] .field select{background:var(--panel-2);border-color:var(--border);color:var(--text)}
   :root[data-theme="dark"] button{background:var(--panel-2);border-color:var(--border);color:var(--text)}
   :root[data-theme="dark"] button:hover{background:var(--hover);border-color:var(--primary)}
@@ -238,21 +238,23 @@
 </style>
 <script>
 (function(){
-  var KEY='lp-theme', ORDER=['light','dark','auto'];
+  var KEY='lp-theme';
   var mq=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)');
-  function getMode(){try{var v=localStorage.getItem(KEY);return ORDER.indexOf(v)>=0?v:'auto';}catch(e){return 'auto';}}
-  function resolve(m){return m==='auto'?(mq&&mq.matches?'dark':'light'):m;}
+  function getStored(){try{var v=localStorage.getItem(KEY);return v==='light'||v==='dark'?v:null;}catch(e){return null;}}
+  function setStored(v){try{localStorage.setItem(KEY,v);}catch(e){}}
+  function current(){return getStored()||(mq&&mq.matches?'dark':'light');}
   function apply(){
-    var mode=getMode();
-    document.documentElement.dataset.theme=resolve(mode);
+    var now=current();
+    if(getStored()!==now) setStored(now);
+    document.documentElement.dataset.theme=now;
     document.querySelectorAll('.theme-toggle').forEach(function(b){
-      var t='当前：'+{light:'浅色',dark:'深色',auto:'跟随系统'}[mode]+'（点击切换）';
+      var t='当前：'+(now==='dark'?'深色':'浅色')+'（点击切换'+(now==='dark'?'浅色':'深色')+'）';
       b.title=t; b.setAttribute('aria-label',t);
     });
   }
   function toggle(){
-    var next=ORDER[(ORDER.indexOf(getMode())+1)%ORDER.length];
-    try{localStorage.setItem(KEY,next);}catch(e){}
+    var next=current()==='dark'?'light':'dark';
+    setStored(next);
     apply();
   }
   document.addEventListener('DOMContentLoaded',function(){
@@ -260,7 +262,7 @@
     apply();
   });
   window.addEventListener('storage',function(e){if(e.key===KEY)apply();});
-  if(mq&&mq.addEventListener)mq.addEventListener('change',function(){if(getMode()==='auto')apply();});
+  if(mq&&mq.addEventListener)mq.addEventListener('change',function(){if(!getStored())apply();});
   apply();
 })();
 </script>
@@ -275,7 +277,7 @@
   <span class="site-crumb">序列图播放器</span>
   <a class="site-home" href="index.html">全部工具 ↗</a>
   <a class="site-company" href="https://lynkpin.github.io/web/" target="_blank" rel="noopener noreferrer">公司主页 ↗</a>
-  <button class="theme-toggle" type="button" title="切换主题（浅色 / 深色 / 跟随系统）" aria-label="切换主题"><svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg><span>主题</span></button>
+  <button class="theme-toggle" type="button" title="切换主题（浅色 / 深色）" aria-label="切换主题"><svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg><span>主题</span></button>
 </div>
 <header>
   <h1>序列图播放器</h1>

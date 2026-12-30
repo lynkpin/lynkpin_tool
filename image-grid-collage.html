@@ -83,8 +83,9 @@
     display: flex;
     flex-direction: column;
   }
+  /* 透明底预览统一使用高对比棋盘格，不随深色主题变暗，确保透明区域可辨识 */
   .preview-item .thumb {
-    background: repeating-conic-gradient(#f1f5f9 0% 25%, #fff 0% 50%) 0 0 / 20px 20px;
+    background: repeating-conic-gradient(#dfe6ee 0% 25%, #ffffff 0% 50%) 0 0 / 20px 20px;
     display: flex;
     justify-content: center;
     padding: 12px;
@@ -102,7 +103,7 @@
   .hint { font-size: 12px; color: var(--muted); margin-top: 10px; }
   .dropzone {
     margin-top: 16px;
-    border: 2px dashed var(--border);
+    border: 2px dashed var(--primary);
     border-radius: var(--radius);
     padding: 26px 18px;
     text-align: center;
@@ -192,9 +193,9 @@
   :root[data-theme="dark"] .btn.secondary{background:var(--panel-2);border-color:var(--border);color:var(--text)}
   :root[data-theme="dark"] .btn.secondary:hover{background:var(--hover)}
   :root[data-theme="dark"] .preview-item{background:var(--panel);border-color:var(--border)}
-  :root[data-theme="dark"] .preview-item .thumb{background:var(--panel-2)}
+  :root[data-theme="dark"] .preview-item .thumb{background:repeating-conic-gradient(#dfe6ee 0% 25%, #ffffff 0% 50%) 0 0 / 20px 20px}
   :root[data-theme="dark"] .preview-item .meta{border-color:var(--border)}
-  :root[data-theme="dark"] .dropzone{border-color:var(--border)}
+  :root[data-theme="dark"] .dropzone{border-color:var(--primary)}
   :root[data-theme="dark"] .dropzone.dragover{background:var(--primary-soft);color:var(--primary)}
   :root[data-theme="dark"] .card{background:var(--panel);border-color:var(--border)}
 
@@ -204,24 +205,74 @@
   .site-bar-home .site-company{margin-left:auto}
   .site-bar-home .theme-toggle{margin-left:0}
 
+  /* ===== 拼合结果点击放大预览 ===== */
+  .preview-item .thumb { position:relative; cursor:zoom-in; transition:box-shadow .15s; }
+  .preview-item .thumb:hover { box-shadow:inset 0 0 0 2px var(--primary); }
+  .thumb .zoom-tip {
+    position:absolute; right:12px; bottom:12px; padding:4px 9px; border-radius:6px;
+    background:rgba(15,20,32,.72); color:#fff; font-size:11px; line-height:1.4;
+    opacity:0; transition:opacity .15s; pointer-events:none;
+  }
+  .preview-item .thumb:hover .zoom-tip { opacity:1; }
+  .lightbox {
+    position:fixed; inset:0; z-index:9999; background:rgba(12,17,28,.9);
+    display:none; flex-direction:column; color:#e8edf7;
+  }
+  .lightbox.open { display:flex; }
+  .lb-bar {
+    display:flex; align-items:center; gap:10px; flex-wrap:wrap;
+    padding:12px 18px; background:rgba(0,0,0,.28);
+    border-bottom:1px solid rgba(255,255,255,.1);
+  }
+  .lb-title { font-size:14px; font-weight:600; }
+  .lb-meta { font-size:12px; opacity:.72; }
+  .lb-spacer { flex:1; }
+  .lb-btn {
+    height:32px; padding:0 12px; border:1px solid rgba(255,255,255,.22);
+    background:rgba(255,255,255,.08); color:#e8edf7; border-radius:8px;
+    font-size:13px; cursor:pointer; white-space:nowrap;
+  }
+  .lb-btn:hover:not(:disabled) { background:rgba(255,255,255,.18); }
+  .lb-btn:disabled { opacity:.35; cursor:not-allowed; }
+  .lb-stage {
+    flex:1; min-height:0; overflow:hidden; display:flex; align-items:center; justify-content:center;
+    position:relative; cursor:grab; touch-action:none; user-select:none;
+  }
+  .lb-stage.dragging { cursor:grabbing; }
+  .lb-stage canvas {
+    display:block; transform-origin:center center; box-shadow:0 12px 44px rgba(0,0,0,.5);
+    background:repeating-conic-gradient(#dfe6ee 0% 25%, #ffffff 0% 50%) 0 0 / 20px 20px;
+  }
+  .lb-nav {
+    position:absolute; top:50%; transform:translateY(-50%); z-index:1;
+    width:42px; height:42px; border-radius:50%; border:1px solid rgba(255,255,255,.22);
+    background:rgba(0,0,0,.45); color:#fff; font-size:24px; line-height:1; cursor:pointer;
+  }
+  .lb-nav:hover:not(:disabled) { background:rgba(0,0,0,.72); }
+  .lb-nav:disabled { opacity:.25; cursor:not-allowed; }
+  .lb-prev { left:18px; } .lb-next { right:18px; }
+  .lb-hint { padding:8px 18px; text-align:center; font-size:12px; opacity:.65; background:rgba(0,0,0,.28); }
+
 </style>
 <script>
 (function(){
-  var KEY='lp-theme', ORDER=['light','dark','auto'];
+  var KEY='lp-theme';
   var mq=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)');
-  function getMode(){try{var v=localStorage.getItem(KEY);return ORDER.indexOf(v)>=0?v:'auto';}catch(e){return 'auto';}}
-  function resolve(m){return m==='auto'?(mq&&mq.matches?'dark':'light'):m;}
+  function getStored(){try{var v=localStorage.getItem(KEY);return v==='light'||v==='dark'?v:null;}catch(e){return null;}}
+  function setStored(v){try{localStorage.setItem(KEY,v);}catch(e){}}
+  function current(){return getStored()||(mq&&mq.matches?'dark':'light');}
   function apply(){
-    var mode=getMode();
-    document.documentElement.dataset.theme=resolve(mode);
+    var now=current();
+    if(getStored()!==now) setStored(now);
+    document.documentElement.dataset.theme=now;
     document.querySelectorAll('.theme-toggle').forEach(function(b){
-      var t='当前：'+{light:'浅色',dark:'深色',auto:'跟随系统'}[mode]+'（点击切换）';
+      var t='当前：'+(now==='dark'?'深色':'浅色')+'（点击切换'+(now==='dark'?'浅色':'深色')+'）';
       b.title=t; b.setAttribute('aria-label',t);
     });
   }
   function toggle(){
-    var next=ORDER[(ORDER.indexOf(getMode())+1)%ORDER.length];
-    try{localStorage.setItem(KEY,next);}catch(e){}
+    var next=current()==='dark'?'light':'dark';
+    setStored(next);
     apply();
   }
   document.addEventListener('DOMContentLoaded',function(){
@@ -229,7 +280,7 @@
     apply();
   });
   window.addEventListener('storage',function(e){if(e.key===KEY)apply();});
-  if(mq&&mq.addEventListener)mq.addEventListener('change',function(){if(getMode()==='auto')apply();});
+  if(mq&&mq.addEventListener)mq.addEventListener('change',function(){if(!getStored())apply();});
   apply();
 })();
 </script>
@@ -244,7 +295,7 @@
   <span class="site-crumb">图片排列合并</span>
   <a class="site-home" href="index.html">全部工具 ↗</a>
   <a class="site-company" href="https://lynkpin.github.io/web/" target="_blank" rel="noopener noreferrer">公司主页 ↗</a>
-  <button class="theme-toggle" type="button" title="切换主题（浅色 / 深色 / 跟随系统）" aria-label="切换主题"><svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg><span>主题</span></button>
+  <button class="theme-toggle" type="button" title="切换主题（浅色 / 深色）" aria-label="切换主题"><svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg><span>主题</span></button>
 </div>
 <div class="wrap">
   <h1>图片排列合并</h1>
@@ -293,8 +344,13 @@
 
     <div class="row" style="margin-top:18px;">
       <div class="field">
-        <label>背景颜色</label>
-        <input type="color" id="bg" value="#ffffff">
+        <label>背景</label>
+        <div class="slider-row">
+          <input type="checkbox" id="transparentBg" checked style="width:16px;height:16px;cursor:pointer;">
+          <label for="transparentBg" style="color:var(--text);">透明底</label>
+          <input type="color" id="bg" value="#ffffff" disabled>
+          <span class="file-info" id="bgNote"></span>
+        </div>
       </div>
       <div class="field">
         <label>填充方式</label>
@@ -306,9 +362,9 @@
       <div class="field">
         <label>输出格式</label>
         <select id="format">
+          <option value="png" selected>PNG（支持透明）</option>
           <option value="jpeg">JPEG</option>
-          <option value="png">PNG</option>
-          <option value="webp">WebP</option>
+          <option value="webp">WebP（支持透明）</option>
         </select>
       </div>
       <div class="field">
@@ -325,7 +381,7 @@
       <button class="btn secondary" id="downloadAllBtn" type="button" disabled>下载全部</button>
       <span class="status" id="status"></span>
     </div>
-    <div class="hint">提示：导入文件夹后自动按当前参数拼合，调整参数后可再点「开始拼合」；图片按文件名自然顺序排列，每张拼合图容纳「列数 × 行数」张图片，剩余不足一张的图片单独生成最后一张拼合图。</div>
+    <div class="hint">提示：默认输出 PNG 透明底，导入文件夹后自动按当前参数拼合；调整参数后可再点「开始拼合」，点击拼合结果可放大预览；图片按文件名自然顺序排列，每张拼合图容纳「列数 × 行数」张图片，剩余不足一张的图片单独生成最后一张拼合图。</div>
   </div>
 
   <div class="card">
@@ -335,6 +391,26 @@
     </div>
     <div class="grid-preview" id="preview"></div>
   </div>
+</div>
+
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="拼合图放大预览">
+  <div class="lb-bar">
+    <span class="lb-title" id="lbTitle"></span>
+    <span class="lb-meta" id="lbMeta"></span>
+    <span class="lb-spacer"></span>
+    <button class="lb-btn" id="lbPrev" type="button">← 上一张</button>
+    <button class="lb-btn" id="lbNext" type="button">下一张 →</button>
+    <button class="lb-btn" id="lbFit" type="button">适应窗口</button>
+    <button class="lb-btn" id="lbActual" type="button">100%</button>
+    <button class="lb-btn" id="lbDownload" type="button">下载此图</button>
+    <button class="lb-btn" id="lbClose" type="button">关闭 ✕</button>
+  </div>
+  <div class="lb-stage" id="lbStage">
+    <button class="lb-nav lb-prev" id="lbNavPrev" type="button" aria-label="上一张">‹</button>
+    <canvas id="lbCanvas"></canvas>
+    <button class="lb-nav lb-next" id="lbNavNext" type="button" aria-label="下一张">›</button>
+  </div>
+  <div class="lb-hint">滚轮缩放 · 拖拽平移 · ← → 切换拼合图 · Esc 或点击空白处关闭</div>
 </div>
 
 <script>
@@ -602,6 +678,23 @@
     $('qualityVal').textContent = $('quality').value + '%';
   });
 
+  // 默认 PNG 透明底；JPEG 无 alpha 通道，自动回退为背景色填充
+  let transparentPref = true;
+  function syncBgUI() {
+    const isJpeg = $('format').value === 'jpeg';
+    const t = $('transparentBg');
+    t.disabled = isJpeg;
+    t.checked = !isJpeg && transparentPref;
+    $('bg').disabled = !isJpeg && t.checked;
+    $('bgNote').textContent = isJpeg ? 'JPEG 不支持透明' : '';
+  }
+  $('format').addEventListener('change', syncBgUI);
+  $('transparentBg').addEventListener('change', () => {
+    transparentPref = $('transparentBg').checked;
+    syncBgUI();
+  });
+  syncBgUI();
+
   function setStatus(msg, isError) {
     const el = $('status');
     el.textContent = msg;
@@ -639,6 +732,7 @@
       cellH: Math.max(40, parseInt($('cellH').value, 10) || 300),
       gap: Math.max(0, parseInt($('gap').value, 10) || 0),
       bg: $('bg').value,
+      transparent: $('format').value !== 'jpeg' && $('transparentBg').checked,
       fitMode: $('fitMode').value,
       format: $('format').value,
       quality: parseInt($('quality').value, 10) / 100,
@@ -654,6 +748,7 @@
     const per = opt.cols * opt.rows;
     const total = Math.ceil(imageFiles.length / per);
 
+    lbClose();
     composites = [];
     $('preview').innerHTML = '';
     $('resultInfo').textContent = '';
@@ -668,8 +763,10 @@
         canvas.width = opt.cols * opt.cellW + (opt.cols + 1) * opt.gap;
         canvas.height = opt.rows * opt.cellH + (opt.rows + 1) * opt.gap;
         const ctx = canvas.getContext('2d');
-        ctx.fillStyle = opt.bg;
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        if (!opt.transparent) {
+          ctx.fillStyle = opt.bg;
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+        }
 
         for (let i = 0; i < slice.length; i++) {
           setStatus(`正在处理第 ${b + 1}/${total} 张，图片 ${i + 1}/${slice.length}：${slice[i].name}`);
@@ -689,28 +786,37 @@
         const ext = opt.format === 'jpeg' ? 'jpg' : opt.format;
         const name = `拼合图_${String(b + 1).padStart(2, '0')}.${ext}`;
         composites.push({ canvas, name, format: opt.format, quality: opt.quality });
-        renderPreview(canvas, name, opt.format, opt.quality);
+        renderPreview(canvas, name, opt.format, opt.quality, b);
       }
 
       $('downloadAllBtn').disabled = composites.length === 0;
-      $('resultInfo').textContent = `共 ${composites.length} 张拼合图` + (skipped ? `（跳过 ${skipped} 张无法读取的图片）` : '');
+      const bgDesc = opt.format === 'jpeg' ? 'JPEG 实底' :
+        opt.transparent ? `${opt.format.toUpperCase()} 透明底` : `${opt.format.toUpperCase()} 实底`;
+      $('resultInfo').textContent = `共 ${composites.length} 张拼合图（${bgDesc}）` +
+        (skipped ? `，跳过 ${skipped} 张无法读取的图片` : '');
       setStatus(`拼合完成：${composites.length} 张`);
     } finally {
       $('composeBtn').disabled = false;
     }
   }
 
-  function renderPreview(canvas, name, format, quality) {
+  function renderPreview(canvas, name, format, quality, index) {
     const box = document.createElement('div');
     box.className = 'preview-item';
 
     const thumb = document.createElement('div');
     thumb.className = 'thumb';
+    thumb.title = '点击放大预览';
     const previewCanvas = document.createElement('canvas');
     previewCanvas.width = canvas.width;
     previewCanvas.height = canvas.height;
     previewCanvas.getContext('2d').drawImage(canvas, 0, 0);
     thumb.appendChild(previewCanvas);
+    const tip = document.createElement('span');
+    tip.className = 'zoom-tip';
+    tip.textContent = '点击放大';
+    thumb.appendChild(tip);
+    thumb.addEventListener('click', () => lbOpen(index));
 
     const meta = document.createElement('div');
     meta.className = 'meta';
@@ -755,6 +861,118 @@
       await downloadOne(canvas, name, format, quality);
       await new Promise((r) => setTimeout(r, 300));
     }
+  });
+
+  // ===== 拼合图点击放大预览 =====
+  let lbIndex = 0;
+  let lbScale = 1;
+  let lbOffset = { x: 0, y: 0 };
+  let lbDrag = null;
+
+  function lbApply() {
+    const c = $('lbCanvas');
+    c.style.transform = `translate(${lbOffset.x}px, ${lbOffset.y}px) scale(${lbScale})`;
+    // 反向抵消缩放，让透明棋盘格在放大/缩小时保持 20px 视觉尺寸
+    const grid = (20 / lbScale).toFixed(2);
+    c.style.backgroundSize = `${grid}px ${grid}px`;
+    $('lbMeta').textContent = `${c.width} × ${c.height} · ${Math.round(lbScale * 100)}%`;
+  }
+
+  function lbFit() {
+    const c = $('lbCanvas');
+    const stage = $('lbStage');
+    const availW = Math.max(40, stage.clientWidth - 120);
+    const availH = Math.max(40, stage.clientHeight - 40);
+    lbScale = Math.min(availW / Math.max(1, c.width), availH / Math.max(1, c.height));
+    lbOffset = { x: 0, y: 0 };
+    lbApply();
+  }
+
+  function lbShow(index) {
+    if (!composites.length) return;
+    lbIndex = Math.max(0, Math.min(composites.length - 1, index));
+    const item = composites[lbIndex];
+    const c = $('lbCanvas');
+    c.width = item.canvas.width;
+    c.height = item.canvas.height;
+    const ctx = c.getContext('2d');
+    ctx.clearRect(0, 0, c.width, c.height);
+    ctx.drawImage(item.canvas, 0, 0);
+    $('lbTitle').textContent = `${item.name}（${lbIndex + 1}/${composites.length}）`;
+    const atStart = lbIndex === 0;
+    const atEnd = lbIndex === composites.length - 1;
+    $('lbPrev').disabled = $('lbNavPrev').disabled = atStart;
+    $('lbNext').disabled = $('lbNavNext').disabled = atEnd;
+    lbFit();
+  }
+
+  function lbOpen(index) {
+    if (!composites.length) return;
+    $('lightbox').classList.add('open');
+    document.body.style.overflow = 'hidden';
+    lbShow(index);
+  }
+
+  function lbClose() {
+    const lb = $('lightbox');
+    if (!lb || !lb.classList.contains('open')) return;
+    lb.classList.remove('open');
+    document.body.style.overflow = '';
+    lbDrag = null;
+    $('lbStage').classList.remove('dragging');
+  }
+
+  function lbStep(delta) {
+    if (!composites.length) return;
+    lbShow(lbIndex + delta);
+  }
+
+  $('lbPrev').addEventListener('click', () => lbStep(-1));
+  $('lbNavPrev').addEventListener('click', () => lbStep(-1));
+  $('lbNext').addEventListener('click', () => lbStep(1));
+  $('lbNavNext').addEventListener('click', () => lbStep(1));
+  $('lbFit').addEventListener('click', lbFit);
+  $('lbActual').addEventListener('click', () => {
+    lbScale = 1; lbOffset = { x: 0, y: 0 }; lbApply();
+  });
+  $('lbDownload').addEventListener('click', () => {
+    const item = composites[lbIndex];
+    if (item) downloadOne(item.canvas, item.name, item.format, item.quality);
+  });
+  $('lbClose').addEventListener('click', lbClose);
+
+  const lbStage = $('lbStage');
+  lbStage.addEventListener('click', (e) => { if (e.target === lbStage) lbClose(); });
+  lbStage.addEventListener('wheel', (e) => {
+    if (!$('lightbox').classList.contains('open')) return;
+    e.preventDefault();
+    const factor = e.deltaY < 0 ? 1.15 : 1 / 1.15;
+    lbScale = Math.max(0.08, Math.min(8, lbScale * factor));
+    lbApply();
+  }, { passive: false });
+  lbStage.addEventListener('pointerdown', (e) => {
+    if (e.target && typeof e.target.closest === 'function' && e.target.closest('button')) return;
+    lbDrag = { x: e.clientX, y: e.clientY, ox: lbOffset.x, oy: lbOffset.y };
+    lbStage.classList.add('dragging');
+    try { lbStage.setPointerCapture(e.pointerId); } catch (_) {}
+  });
+  lbStage.addEventListener('pointermove', (e) => {
+    if (!lbDrag) return;
+    lbOffset = { x: lbDrag.ox + e.clientX - lbDrag.x, y: lbDrag.oy + e.clientY - lbDrag.y };
+    lbApply();
+  });
+  const lbEndDrag = () => { lbDrag = null; lbStage.classList.remove('dragging'); };
+  lbStage.addEventListener('pointerup', lbEndDrag);
+  lbStage.addEventListener('pointercancel', lbEndDrag);
+
+  document.addEventListener('keydown', (e) => {
+    if (!$('lightbox').classList.contains('open')) return;
+    if (e.key === 'Escape') lbClose();
+    else if (e.key === 'ArrowLeft') lbStep(-1);
+    else if (e.key === 'ArrowRight') lbStep(1);
+  });
+  window.addEventListener('resize', () => {
+    if ($('lightbox').classList.contains('open')) lbFit();
   });
 
   $('composeBtn').addEventListener('click', compose);
