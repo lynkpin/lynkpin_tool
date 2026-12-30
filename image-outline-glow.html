@@ -1135,19 +1135,21 @@
     sctx.drawImage(img, 0, 0);
     const srcData = sctx.getImageData(0, 0, w0, h0).data;
     const alpha = new Uint8Array(w0 * h0);
-    for (let i = 0; i < w0 * h0; i++) alpha[i] = srcData[i * 4 + 3] >= 128 ? 1 : 0;
+    for (let i = 0; i < w0 * h0; i++) alpha[i] = srcData[i * 4 + 3] >= 96 ? 1 : 0;
 
-    // 先把原图绘到主画布，再按位置叠加描边色带
-    ctx.drawImage(img, pad, pad, w0, h0);
-
+    // 生成描边离屏层：环带填充实心描边色，外缘 1px 抗锯齿
+    let outlineLayer = null;
     if (outlineW > 0) {
       const [or_, og, ob] = hexToRgb($('outlineColor').value);
       const dOut = chamferDistance(alpha, w0, h0, 1); // 透明像素到最近不透明像素的距离
       const dIn = chamferDistance(alpha, w0, h0, 0);  // 不透明像素到最近透明像素的距离
       const half = position === 'center' ? outlineW / 2 : outlineW;
 
-      const out = ctx.getImageData(0, 0, W, H);
-      const od = out.data;
+      const oCanvas = document.createElement('canvas');
+      oCanvas.width = W; oCanvas.height = H;
+      const octx = oCanvas.getContext('2d');
+      const oImg = octx.createImageData(W, H);
+      const od = oImg.data;
       for (let y = 0; y < h0; y++) {
         for (let x = 0; x < w0; x++) {
           const si = y * w0 + x;
@@ -1160,12 +1162,19 @@
           if (band > 0) {
             const di = ((y + pad) * W + (x + pad)) * 4;
             od[di] = or_; od[di + 1] = og; od[di + 2] = ob;
-            od[di + 3] = Math.max(od[di + 3], Math.round(255 * band));
+            od[di + 3] = Math.round(255 * band);
           }
         }
       }
-      ctx.putImageData(out, 0, 0);
+      octx.putImageData(oImg, 0, 0);
+      outlineLayer = oCanvas;
     }
+
+    // 合成顺序：外侧/居中描边垫在原图下方，原图在上层盖住描边内缘，使描边紧贴轮廓；
+    // 内侧描边叠在原图上方。
+    if (outlineLayer && position !== 'inside') ctx.drawImage(outlineLayer, 0, 0);
+    ctx.drawImage(img, pad, pad, w0, h0);
+    if (outlineLayer && position === 'inside') ctx.drawImage(outlineLayer, 0, 0);
 
     const out = resolveOutput(item.name);
     const blob = await canvasToBlob(canvas, out.mime, quality);
