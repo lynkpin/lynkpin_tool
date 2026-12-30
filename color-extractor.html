@@ -667,7 +667,7 @@
       <button class="btn secondary" id="exportTxtBtn" type="button" disabled>导出 TXT</button>
       <span class="status" id="status"></span>
     </div>
-    <div class="hint">提示：导入后自动按当前参数提取；调整参数后可再点「开始提取」。色板按像素占比从高到低排列，点击单个色块即可复制其 HEX；全局配色板为全部图片合并聚类后的整体主色。</div>
+    <div class="hint">提示：导入后自动按当前参数提取；调整参数后可再点「开始提取」。色板按像素占比从高到低排列，点击单个色块即可复制其 HEX；全局配色板为全部图片合并聚类后的整体主色，其颜色数量可在上方单独调整。</div>
   </div>
 
   <div class="card" id="globalCard" hidden>
@@ -676,6 +676,14 @@
       <div class="actions" style="margin-top:0;">
         <button class="mini-btn" id="copyGlobalHex" type="button">复制 HEX 列表</button>
         <button class="mini-btn" id="copyGlobalJson" type="button">复制 JSON</button>
+      </div>
+    </div>
+    <div class="row" style="margin:10px 0 4px;">
+      <div class="field">
+        <label>全局配色数量：<span id="globalCountVal" class="file-info">8</span></label>
+        <div class="slider-row" style="min-width:220px;">
+          <input type="range" id="globalCount" min="2" max="24" step="1" value="8" aria-label="全局配色数量">
+        </div>
       </div>
     </div>
     <div class="global-palette" id="globalPalette"></div>
@@ -715,6 +723,7 @@
   let imageItems = [];  // { file, relPath, name }
   let results = [];     // { file, relPath, name, width, height, url, colors:[{hex,rgb,hsl,pct}], pixels }
   let globalColors = [];
+  let globalPool = [];
   let dropDiag = null;
   let inputSeq = 0;
 
@@ -916,6 +925,8 @@
   window.addEventListener('drop', (e) => { e.preventDefault(); dragDepth = 0; dz.classList.remove('dragover'); handleDrop(e); });
 
   $('colorCount').addEventListener('input', () => { $('colorCountVal').textContent = $('colorCount').value; });
+  $('globalCount').addEventListener('input', () => { $('globalCountVal').textContent = $('globalCount').value; });
+  $('globalCount').addEventListener('change', recomputeGlobal);
 
   function setStatus(msg, isError) {
     const el = $('status');
@@ -1051,6 +1062,7 @@
   function readOptions() {
     return {
       colorCount: Math.max(2, Math.min(12, parseInt($('colorCount').value, 10) || 6)),
+      globalCount: Math.max(2, Math.min(24, parseInt($('globalCount').value, 10) || 8)),
       sampleSize: parseInt($('sampleSize').value, 10) || 48,
       ignoreAlpha: $('ignoreAlpha').checked,
       ignoreGray: $('ignoreGray').checked,
@@ -1062,6 +1074,7 @@
     for (const r of results) { try { URL.revokeObjectURL(r.url); } catch (_) {} }
     results = [];
     globalColors = [];
+    globalPool = [];
     $('preview').innerHTML = '';
     $('globalPalette').innerHTML = '';
     $('globalCard').hidden = true;
@@ -1111,8 +1124,9 @@
       }
 
       // 全局聚合
+      globalPool = pool;
       if (pool.length) {
-        const gClusters = kmeans(pool, opts.colorCount, 6);
+        const gClusters = kmeans(pool, opts.globalCount, 6);
         globalColors = gClusters.map(clusterToColor).sort((a, b) => b.pct - a.pct);
         renderGlobal();
       }
@@ -1208,7 +1222,17 @@
     if (!globalColors.length) return;
     $('globalCard').hidden = false;
     const box = $('globalPalette');
+    box.innerHTML = '';
     globalColors.forEach((c) => box.appendChild(chipEl(c, true)));
+  }
+
+  // 仅按当前「全局配色数量」重新聚类已采集的像素池，不重读图片
+  function recomputeGlobal() {
+    if (!globalPool.length) return;
+    const opts = readOptions();
+    const gClusters = kmeans(globalPool, opts.globalCount, 6);
+    globalColors = gClusters.map(clusterToColor).sort((a, b) => b.pct - a.pct);
+    renderGlobal();
   }
 
   // ===== 复制 / 导出 =====
