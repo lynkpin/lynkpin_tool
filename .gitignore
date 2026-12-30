@@ -50,3 +50,9 @@ build/
 *.flac
 *.svg
 *.zip
+
+# ===== 静态资源（开源项目图标缓存 + 公司品牌 logo），需纳入版本管理 =====
+!assets/**
+!assets/**/*.png
+!assets/**/*.svg
+!assets/**/*.ico

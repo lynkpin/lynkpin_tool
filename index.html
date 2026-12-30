@@ -147,6 +147,15 @@
   }
   footer a { color: var(--primary-text); text-decoration: none; }
   footer a:hover { text-decoration: underline; }
+  .site-company-foot {
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    width: 100%; margin-top: 4px; text-align: center;
+  }
+  .site-company-foot .company-logo { height: 34px; width: auto; display: block; }
+  .site-company-foot .company-name { color: var(--text-2); font-size: 12.5px; letter-spacing: .02em; }
+  .site-company-foot .logo-dark { display: none; }
+  :root[data-theme="dark"] .site-company-foot .logo-light { display: none; }
+  :root[data-theme="dark"] .site-company-foot .logo-dark { display: block; }
   .toast {
     position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%) translateY(12px);
     background: #1f2937; color: #fff; font-size: 13px; padding: 8px 16px;
@@ -627,6 +636,13 @@
   <footer>
     <span id="modeHint">内置清单模式 · 双击本文件即可使用</span>
     <span><a href="https://lynkpin.github.io/web/" target="_blank" rel="noopener noreferrer">公司主页</a> · <a href="README.md" target="_blank" rel="noopener">查看 README 说明</a> · <a href="index.html">返回首页</a></span>
+    <div class="site-company-foot">
+      <a href="https://lynkpin.github.io/web/" target="_blank" rel="noopener noreferrer" aria-label="灵品互娱信息科技有限公司">
+        <img class="company-logo logo-light" src="assets/company-logo-black.png" alt="LYNKPIN GAME 标志">
+        <img class="company-logo logo-dark" src="assets/company-logo-white.png" alt="LYNKPIN GAME 标志">
+      </a>
+      <span class="company-name">灵品互娱信息科技有限公司</span>
+    </div>
   </footer>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
