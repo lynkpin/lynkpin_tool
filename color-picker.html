@@ -25,8 +25,9 @@
   header h1{font-size:20px;margin-bottom:4px}
   header p{color:var(--muted);font-size:13px;margin-bottom:14px}
 
-  .main{display:flex;gap:16px;flex-wrap:wrap}
+  .main{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start}
   .col{flex:1 1 380px;min-width:320px;background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:16px}
+  .col-result{position:sticky;top:16px}
 
   /* ===== 左侧：选色面板 ===== */
   .sv-panel{
@@ -102,6 +103,14 @@
   .slider-row input[type=range]{width:100%;accent-color:var(--primary);cursor:pointer}
   .slider-row .num{font-size:13px;font-family:"Consolas",monospace;text-align:right}
 
+  /* 顶部大按钮：屏幕取色 */
+  .big-pick{
+    width:100%;min-height:56px;margin-bottom:16px;
+    border:1px solid var(--primary);background:var(--primary);color:var(--on-primary);
+    border-radius:10px;font-size:16px;font-weight:600;letter-spacing:.5px;cursor:pointer;transition:.15s;
+  }
+  .big-pick:hover{background:var(--primary-hover);border-color:var(--primary-hover)}
+  .big-pick:active{transform:scale(.99)}
   .actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
   .actions button{
     border:1px solid var(--border);background:#fff;color:var(--text);
@@ -114,15 +123,58 @@
   /* 色板 */
   .palette{margin-top:18px}
   .palette h3{font-size:13px;margin-bottom:10px;color:var(--text)}
-  .swatches{display:grid;grid-template-columns:repeat(12,1fr);gap:6px}
-  .swatches button{
-    aspect-ratio:1;border-radius:6px;border:1px solid rgba(0,0,0,.12);cursor:pointer;transition:.12s;
+  .palette .swatches{display:grid;grid-template-columns:repeat(12,1fr);gap:6px}
+  .palette .swatches button{
+    aspect-ratio:1;min-height:26px;border-radius:6px;border:1px solid rgba(0,0,0,.12);cursor:pointer;transition:.12s;
   }
-  .swatches button:hover{transform:scale(1.12);box-shadow:0 2px 6px rgba(0,0,0,.25)}
+  .palette .swatches button:hover{transform:scale(1.12);box-shadow:0 2px 6px rgba(0,0,0,.25)}
   .hint{color:var(--muted);font-size:12px;margin-top:12px}
 
+  /* ===== 双标签页（取色 / 调色盘） ===== */
+  .pane-tabs{
+    display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;margin-bottom:16px;
+    background:var(--panel-2);border:1px solid var(--border);border-radius:9px;
+  }
+  .pane-tabs button{
+    display:inline-flex;align-items:center;justify-content:center;gap:6px;height:32px;
+    border:1px solid transparent;background:transparent;color:var(--muted);
+    border-radius:6px;font-size:12.5px;cursor:pointer;transition:.15s;
+  }
+  .pane-tabs button svg{width:14px;height:14px}
+  .pane-tabs button:hover{color:var(--primary-text)}
+  .pane-tabs button.active{
+    background:var(--card);border-color:var(--border);color:var(--primary-text);
+    font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.06);
+  }
+  .pane{display:none;flex-direction:column}
+  .pane.active{display:flex}
+
+  /* 调色盘：著名配色组合 */
+  .scheme-list{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;align-items:start}
+  .scheme{
+    border:1px solid var(--border);border-radius:10px;padding:12px;background:var(--panel);
+  }
+  .scheme-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+  .scheme-name{font-size:13px;font-weight:600}
+  .scheme-copy{
+    border:1px solid var(--border);background:var(--panel-2);color:var(--muted);
+    padding:4px 10px;border-radius:6px;font-size:11.5px;cursor:pointer;transition:.15s;
+  }
+  .scheme-copy:hover{border-color:var(--primary);color:var(--primary-text)}
+  .scheme-copy.done{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
+  .scheme-colors{display:flex;flex-wrap:wrap;gap:10px}
+  .scheme-colors .chip-cell{
+    display:inline-flex;align-items:center;cursor:pointer;transition:.12s;
+  }
+  .scheme-colors .chip-cell .swatch{
+    width:22px;height:22px;border-radius:6px;border:1px solid rgba(0,0,0,.12);flex:none;
+  }
+  .scheme-colors .chip-cell:hover .swatch{transform:scale(1.08);box-shadow:0 2px 6px rgba(0,0,0,.25)}
+  .scheme-empty{color:var(--muted);font-size:12px;text-align:center;padding:20px 0}
+
   @media (max-width:760px){
-    .swatches{grid-template-columns:repeat(8,1fr)}
+    .palette .swatches{grid-template-columns:repeat(8,1fr)}
+    .scheme-list{grid-template-columns:1fr}
   }
 
   /* ===== 灵品工具箱 · 统一视觉规范 ===== */
@@ -203,6 +255,11 @@
   :root[data-theme="dark"] .copy-btn:hover,:root[data-theme="dark"] .actions button:hover{border-color:var(--primary);color:var(--primary-text)}
   :root[data-theme="dark"] .copy-btn.done,:root[data-theme="dark"] .actions button.primary{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
   :root[data-theme="dark"] .swatches button{border-color:var(--border)}
+  :root[data-theme="dark"] .pane-tabs{background:var(--panel-2);border-color:var(--border)}
+  :root[data-theme="dark"] .pane-tabs button.active{background:var(--panel);border-color:var(--border)}
+  :root[data-theme="dark"] .scheme{background:var(--panel);border-color:var(--border)}
+  :root[data-theme="dark"] .scheme-copy{background:var(--panel-2);border-color:var(--border);color:var(--text)}
+  :root[data-theme="dark"] .scheme-colors .chip-cell .swatch{border-color:var(--border)}
 
 
   .site-company{color:var(--muted);text-decoration:none;white-space:nowrap}
@@ -456,8 +513,8 @@
     var computed=getComputedStyle(document.documentElement).getPropertyValue('--primary').trim();
     var shown=/^#[0-9a-fA-F]{6}$/.test(computed)?computed:(settings.color||'#2563eb');
     document.getElementById('customColor').value=shown;
-    var hexInput=document.getElementById('hexInput');
-    if(document.activeElement!==hexInput)hexInput.value=shown.toUpperCase();
+    var hexColorInput=document.getElementById('hexColorInput');
+    if(document.activeElement!==hexColorInput)hexColorInput.value=shown.toUpperCase();
     document.getElementById('radiusRange').value=settings.radius;
     document.getElementById('radiusOutput').textContent=settings.radius+'px';
     document.getElementById('compactSwitch').setAttribute('aria-checked',settings.compact?'true':'false');
@@ -511,13 +568,13 @@
     document.getElementById('customColor').addEventListener('input',function(e){
       settings.color=e.target.value.toLowerCase();commit();
     });
-    document.getElementById('hexInput').addEventListener('input',function(e){
+    document.getElementById('hexColorInput').addEventListener('input',function(e){
       var v=e.target.value.trim();
       if(/^#?[0-9a-fA-F]{6}$/.test(v)){
         settings.color=(v[0]==='#'?v:'#'+v).toLowerCase();commit();
       }
     });
-    document.getElementById('hexInput').addEventListener('blur',function(e){
+    document.getElementById('hexColorInput').addEventListener('blur',function(e){
       e.target.value=(settings.color||'#2563eb').toUpperCase();
     });
     document.getElementById('radiusRange').addEventListener('input',function(e){
@@ -558,12 +615,23 @@
 <div class="wrap">
   <header>
     <h1>拾色器</h1>
-    <p>本地浏览器取色，数据不上传；支持 HSV 面板选色、RGB/HEX/HSL 互转、复制色值、历史与预设色板，Chrome/Edge 还可直接拾取屏幕颜色。</p>
+    <p>本地浏览器取色，数据不上传；HSV 面板选色，内置多套著名配色组合，RGB/HEX/HSL 互转、复制色值、历史与预设色板，Chrome/Edge 还可直接拾取屏幕颜色。</p>
   </header>
 
   <div class="main">
-    <!-- ===== 左列 ===== -->
+    <!-- ===== 左列：选色面板 / 调色盘 分页 ===== -->
     <div class="col">
+      <div class="pane-tabs" role="tablist" aria-label="拾色器标签页">
+        <button type="button" id="tabPicker" class="active" role="tab" aria-selected="true" aria-controls="panePicker">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8 5.8 21.3l2.4-7.4L2 9.4h7.6z"/></svg>取色
+        </button>
+        <button type="button" id="tabSchemes" role="tab" aria-selected="false" aria-controls="paneSchemes">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>调色盘
+        </button>
+      </div>
+
+      <!-- 分页：取色 -->
+      <div class="pane active" id="panePicker" role="tabpanel">
       <div class="sv-panel" id="svPanel">
         <div class="sv-handle" id="svHandle"></div>
       </div>
@@ -577,10 +645,18 @@
         <div class="bar-label"><span>不透明度 Alpha</span><span id="alphaVal">100%</span></div>
         <div class="alpha-bar" id="alphaBar"><div class="bar-handle" id="alphaHandle"></div></div>
       </div>
+      </div>
+
+      <!-- 分页：著名配色组合 -->
+      <div class="pane" id="paneSchemes" role="tabpanel">
+        <div class="scheme-list" id="schemeList"></div>
+        <p class="hint" style="margin-top:12px">点击色块选中该颜色；点击「复制」可复制整套配色的 HEX 列表。</p>
+      </div>
     </div>
 
-    <!-- ===== 右列 ===== -->
-    <div class="col">
+    <!-- ===== 右列：取色结果 ===== -->
+    <div class="col col-result">
+      <button class="big-pick" id="pickScreen" type="button">屏幕取色</button>
       <div class="preview">
         <div class="fill" id="previewFill"></div>
         <div class="hex" id="previewHex">#2563EB</div>
@@ -589,8 +665,13 @@
       <div class="value-list">
         <div class="value-row">
           <span class="tag">HEX</span>
-          <input id="hexInput" spellcheck="false">
+          <input id="hexInput" maxlength="7" spellcheck="false">
           <button class="copy-btn" data-copy="hex">复制</button>
+        </div>
+        <div class="value-row">
+          <span class="tag">HEXA</span>
+          <input id="hexaInput" maxlength="9" spellcheck="false">
+          <button class="copy-btn" data-copy="hexa">复制</button>
         </div>
         <div class="value-row">
           <span class="tag">RGB</span>
@@ -628,20 +709,19 @@
       </div>
 
       <div class="actions">
-        <button class="primary" id="pickScreen">🎯 屏幕取色</button>
         <button id="randomBtn">🎲 随机颜色</button>
         <button id="clearHistory">清空历史</button>
       </div>
 
       <div class="palette">
-        <h3>历史颜色</h3>
-        <div class="swatches" id="historyBox"></div>
-      </div>
-      <div class="palette">
         <h3>预设色板</h3>
         <div class="swatches" id="presetBox"></div>
       </div>
-      <p class="hint">提示：在 HEX 输入框直接输入 #rrggbb 或 #rgb 回车即可回填；点击任意色板可快速选中。</p>
+      <div class="palette">
+        <h3>历史颜色</h3>
+        <div class="swatches" id="historyBox"></div>
+      </div>
+      <p class="hint">提示：在 HEX / HEXA 输入框直接输入 #rrggbb、#rrggbbaa 或 #rgb 回车即可回填；点击任意色板可快速选中。</p>
     </div>
   </div>
 </div>
@@ -695,16 +775,43 @@ function rgbToHsl(r, g, b){
 }
 function toHex(n){ return n.toString(16).padStart(2, "0"); }
 function rgbToHex(r, g, b){ return "#" + toHex(r) + toHex(g) + toHex(b); }
+// 带 Alpha 的 8 位 HEX：#RRGGBBAA；Alpha=1 时仍补全两位，保持格式一致
+function rgbaToHex(r, g, b, a){
+  return "#" + toHex(r) + toHex(g) + toHex(b) + toHex(Math.round(a * 255));
+}
+// WCAG 相对亮度（0 黑 ~ 1 白）
+function relLuminance(r, g, b){
+  const f = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+  return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+}
+// 按底色亮度选可读前景：深底用白字，浅底用深字；透明色按与白/棋盘混合后判断
+function inkFor(r, g, b, a){
+  const blend = (br, bg, bb) => {
+    const rr = r * a + br * (1 - a), gg = g * a + bg * (1 - a), bb2 = b * a + bb * (1 - a);
+    return relLuminance(rr, gg, bb2);
+  };
+  const lum = blend(255, 255, 255); // 透明时按白底估算
+  return lum > 0.45 ? "#1f2937" : "#ffffff";
+}
 function parseHex(str){
   str = str.trim().replace(/^#/, "");
   if (/^[0-9a-fA-F]{3}$/.test(str)){
     str = str.split("").map(c => c + c).join("");
   }
+  let a = 1;
+  if (/^[0-9a-fA-F]{8}$/.test(str)){
+    a = parseInt(str.slice(6,8), 16) / 255;
+    str = str.slice(0,6);
+  } else if (/^[0-9a-fA-F]{4}$/.test(str)){
+    a = parseInt(str[3] + str[3], 16) / 255;
+    str = str.slice(0,3).split("").map(c => c + c).join("");
+  }
   if (!/^[0-9a-fA-F]{6}$/.test(str)) return null;
   return {
     r: parseInt(str.slice(0,2), 16),
     g: parseInt(str.slice(2,4), 16),
-    b: parseInt(str.slice(4,6), 16)
+    b: parseInt(str.slice(4,6), 16),
+    a
   };
 }
 
@@ -718,7 +825,7 @@ const els = {
   hueBar: $("hueBar"), hueHandle: $("hueHandle"), hueVal: $("hueVal"),
   alphaBar: $("alphaBar"), alphaHandle: $("alphaHandle"), alphaVal: $("alphaVal"),
   previewFill: $("previewFill"), previewHex: $("previewHex"),
-  hexInput: $("hexInput"), rgbInput: $("rgbInput"), hslInput: $("hslInput"), rgbaInput: $("rgbaInput"),
+  hexInput: $("hexInput"), hexaInput: $("hexaInput"), rgbInput: $("rgbInput"), hslInput: $("hslInput"), rgbaInput: $("rgbaInput"),
   rSlider: $("rSlider"), gSlider: $("gSlider"), bSlider: $("bSlider"),
   rNum: $("rNum"), gNum: $("gNum"), bNum: $("bNum"),
   historyBox: $("historyBox"), presetBox: $("presetBox")
@@ -731,6 +838,7 @@ function currentRgb(){ return hsvToRgb(state.h, state.s, state.v); }
 function render(){
   const { r, g, b } = currentRgb();
   const hex = rgbToHex(r, g, b).toUpperCase();
+  const hexa = rgbaToHex(r, g, b, state.a).toUpperCase();
   const hsl = rgbToHsl(r, g, b);
   const a = state.a;
 
@@ -751,9 +859,12 @@ function render(){
   // 预览与色值
   els.previewFill.style.background = `rgba(${r},${g},${b},${a})`;
   els.previewHex.textContent = hex;
-  els.previewHex.style.color = state.v > 55 ? "#fff" : "#2c3e50";
+  els.previewHex.style.color = inkFor(r, g, b, a);
+  els.previewHex.style.textShadow = inkFor(r, g, b, a) === "#ffffff"
+    ? "0 1px 3px rgba(0,0,0,.35)" : "none";
 
   els.hexInput.value = hex;
+  els.hexaInput.value = hexa;
   els.rgbInput.value = `rgb(${r}, ${g}, ${b})`;
   els.hslInput.value = `hsl(${hsl.h}, ${hsl.s}%, ${hsl.l}%)`;
   els.rgbaInput.value = `rgba(${r}, ${g}, ${b}, ${a.toFixed(2).replace(/0$/,"")})`;
@@ -820,14 +931,18 @@ bindDrag(els.alphaBar, pickAlpha);
 });
 
 /* ================= HEX 输入 ================= */
+function applyParsedHex(c){
+  if (!c) return false;
+  state.a = typeof c.a === "number" ? c.a : 1;
+  setFromRgb(c.r, c.g, c.b);
+  return true;
+}
 els.hexInput.addEventListener("keydown", e => {
   if (e.key !== "Enter") return;
-  const c = parseHex(els.hexInput.value);
-  if (c) setFromRgb(c.r, c.g, c.b);
+  if (applyParsedHex(parseHex(els.hexInput.value))) return;
 });
 els.hexInput.addEventListener("blur", () => {
-  const c = parseHex(els.hexInput.value);
-  if (c) setFromRgb(c.r, c.g, c.b); else render();
+  if (!applyParsedHex(parseHex(els.hexInput.value))) render();
 });
 
 /* ================= 复制 ================= */
@@ -851,7 +966,7 @@ function fallbackCopy(text, done){
 }
 document.querySelectorAll(".copy-btn").forEach(btn => {
   btn.addEventListener("click", () => {
-    const map = { hex: els.hexInput, rgb: els.rgbInput, hsl: els.hslInput, rgba: els.rgbaInput };
+    const map = { hex: els.hexInput, hexa: els.hexaInput, rgb: els.rgbInput, hsl: els.hslInput, rgba: els.rgbaInput };
     copyText(map[btn.dataset.copy].value, btn);
   });
 });
@@ -894,15 +1009,180 @@ function buildSwatches(box, colors, onClick){
     b.title = hex;
     b.addEventListener("click", () => {
       const c = parseHex(hex);
-      if (c) setFromRgb(c.r, c.g, c.b);
+      if (c) { state.a = typeof c.a === "number" ? c.a : 1; setFromRgb(c.r, c.g, c.b); }
       onClick && onClick();
     });
     box.appendChild(b);
   });
 }
+
+/* ================= 著名配色组合（调色盘标签页） ================= */
+const SCHEMES = [
+  { name: "Material Design · 经典蓝", colors: ["#0D47A1", "#1565C0", "#1976D2", "#1E88E5", "#2196F3", "#42A5F5", "#64B5F6", "#90CAF9", "#BBDEFB", "#E3F2FD"] },
+  { name: "Tailwind · 靛蓝", colors: ["#1E1B4B", "#312E81", "#3730A3", "#4338CA", "#4F46E5", "#6366F1", "#818CF8", "#A5B4FC", "#C7D2FE", "#EEF2FF"] },
+  { name: "Flat UI · 扁平", colors: ["#2C3E50", "#34495E", "#2ECC71", "#27AE60", "#F1C40F", "#F39C12", "#E74C3C", "#E67E22", "#BDC3C7", "#ECF0F1"] },
+  { name: "Nord · 北欧暗夜", colors: ["#2E3440", "#3B4252", "#434C5E", "#4C566A", "#88C0D0", "#81A1C1", "#A3BE8C", "#EBCB8B", "#D08770", "#E5E9F0"] },
+  { name: "Solarized · 护眼", colors: ["#002B36", "#073642", "#268BD2", "#2AA198", "#859900", "#B58900", "#CB4B16", "#DC322F", "#93A1A1", "#FDF6E3"] },
+  { name: "Pastel · 马卡龙", colors: ["#FFB7B2", "#FFDAC1", "#FFE5B4", "#E2F0CB", "#B5EAD7", "#C7CEEA", "#F8C8DC", "#D9C7F0", "#BDE0FE", "#FDE2E2"] },
+  { name: "Ocean · 海洋蓝绿", colors: ["#003B5C", "#0F4C5C", "#1B9AAA", "#48A9A6", "#5FBFBF", "#7BC8C0", "#B7E0DC", "#D4EDE6", "#F4F1DE", "#E8F4F2"] },
+  { name: "Sunset · 日落暖橙", colors: ["#371E6B", "#6B2D5C", "#D64545", "#F26B4C", "#F2814B", "#F5A25C", "#F5C26B", "#F7D794", "#F7E7CE", "#FFEEDD"] },
+  { name: "Forest · 森林墨绿", colors: ["#1B4332", "#14532D", "#2D6A4F", "#40916C", "#52B788", "#74C69D", "#95D5B2", "#B7E4C7", "#D8F3DC", "#EDF7F1"] },
+  { name: "Neon · 霓虹撞色", colors: ["#0F0F23", "#1A1A3E", "#FF2E63", "#FF5C8A", "#08D9D6", "#3DE0E0", "#A8FF3E", "#C6FF7A", "#FFD369", "#FFF3B0"] },
+  { name: "GitHub · 紫黑", colors: ["#0D1117", "#24292F", "#30363D", "#57606A", "#0969DA", "#1F6FEB", "#2DA44E", "#3FB950", "#8C959F", "#D1D9E0"] },
+  { name: "Dracula · 暗黑紫", colors: ["#282A36", "#383B4A", "#44475A", "#6272A4", "#BD93F9", "#D6ACFF", "#50FA7B", "#7DF9B1", "#F1FA8C", "#F8F8F2"] },
+  { name: "One Dark · 编辑器", colors: ["#282C34", "#2E333D", "#3E4451", "#565C68", "#61AFEF", "#76B7F0", "#98C379", "#B5D8A6", "#E5C07B", "#D19A66"] },
+  { name: "Monokai · 复古码", colors: ["#272822", "#3E3D32", "#49483E", "#75715E", "#F92672", "#FD971F", "#A6E22E", "#66D9EF", "#AE81FF", "#F8F8F2"] },
+  { name: "Catppuccin · 柔粉", colors: ["#1E1E2E", "#24273A", "#313244", "#45475A", "#CBA6F7", "#F5C2E7", "#A6E3A1", "#94E2D5", "#F9E2AF", "#CDD6F4"] },
+  { name: "Gruvbox · 暖调土", colors: ["#282828", "#3C3836", "#504945", "#665C54", "#FE8019", "#D65D0E", "#B8BB26", "#98971A", "#F9F5D7", "#EBDBB2"] },
+  { name: "Tokyo Night · 东京夜", colors: ["#1A1B26", "#1F2335", "#24283B", "#292E42", "#7AA2F7", "#7DCFFF", "#9ECE6A", "#B4F9B8", "#E0AF68", "#C0CAF5"] },
+  { name: "Cyberpunk · 赛博黄", colors: ["#0B0B1A", "#15152B", "#1A1A2E", "#2B2B4A", "#F0E68C", "#FFD319", "#FF0055", "#FF4D8D", "#00E5FF", "#7DE8FF"] },
+  { name: "Warm · 焦糖棕", colors: ["#3B2A18", "#4A3520", "#6B4A2E", "#8B5E3C", "#B57A4A", "#D9A066", "#E7BC8A", "#F2D398", "#FBE8C9", "#FDF3E3"] },
+  { name: "Berry · 莓果粉", colors: ["#3A1236", "#4A1942", "#6B235A", "#8E2D6F", "#B74492", "#D65DB1", "#E883C6", "#FF96C5", "#FFC0D9", "#FFD8E6"] },
+  { name: "Teal · 青碧", colors: ["#083D49", "#0F4C5C", "#156675", "#1B7F8E", "#3FA3B0", "#5FBFCA", "#8FD4DC", "#B8E6EA", "#DFF2F4", "#F2FBFC"] },
+  { name: "Sand · 沙漠金", colors: ["#4A3C18", "#5C4A1E", "#7D6326", "#A67C2E", "#C99A3C", "#E0B458", "#ECC980", "#F2DDA4", "#F7EBC8", "#FBF3DC"] },
+  { name: "Slate · 板岩灰", colors: ["#0F172A", "#1E293B", "#334155", "#475569", "#64748B", "#94A3B8", "#B6C2D1", "#CBD5E1", "#E2E8F0", "#F1F5F9"] },
+  { name: "Coral · 珊瑚红", colors: ["#5E1F1F", "#7A2E2E", "#9E3D3D", "#C14B4B", "#E0635C", "#F27C6A", "#F79C8D", "#FFB4A6", "#FFD2C9", "#FFE7E2"] },
+  { name: "Lavender · 薰衣草", colors: ["#2C2A46", "#3D3A5C", "#55507E", "#6E679E", "#8B82BC", "#A9A3D6", "#C3BEE7", "#D8D4F0", "#EAE8F8", "#F2F0FB"] },
+  { name: "Mint · 薄荷绿", colors: ["#0B3D20", "#14532D", "#1F6B3D", "#2E7D5B", "#4FA87C", "#6FBF97", "#95D6B3", "#B6E6CC", "#D6F1E1", "#ECF9F1"] },
+  { name: "Rose Gold · 玫瑰金", colors: ["#542833", "#6B3A46", "#8E525F", "#B76E79", "#CB8E94", "#D9A7A0", "#E5BCB5", "#EFCFC6", "#F7DED8", "#FBEDE8"] },
+  { name: "Rainbow · 彩虹", colors: ["#E63946", "#F26419", "#F4A261", "#E9C46A", "#8AB17D", "#2A9D8F", "#457B9D", "#5D5FA9", "#9B5DE5", "#F15BB5"] },
+  { name: "Aurora · 极光", colors: ["#062E22", "#0B3D2E", "#125A47", "#1D7874", "#2E9C86", "#45B7A8", "#6FD0BE", "#8FE3C9", "#BCEFDB", "#D9F7E8"] },
+  { name: "Monochrome · 黑白灰", colors: ["#111111", "#262626", "#3D3D3D", "#4B4B4B", "#6B6B6B", "#8C8C8C", "#AFAFAF", "#C9C9C9", "#E5E5E5", "#F5F5F5"] },
+  { name: "Red · 正红", colors: ["#4A0E0E", "#7A1A1A", "#A62424", "#C93030", "#E04444", "#EE5F5F", "#F27E7E", "#F7A0A0", "#FAC2C2", "#FDE7E7"] },
+  { name: "Crimson · 深红", colors: ["#3B0A14", "#6B1020", "#9B1830", "#C12238", "#DE3448", "#EC5462", "#F2747E", "#F79BA2", "#FAC0C4", "#FDE4E5"] },
+  { name: "Rose · 玫瑰红", colors: ["#4A1226", "#7A1F3D", "#A62D54", "#CC3E68", "#E8547C", "#F26F92", "#F78CA6", "#FAB0C4", "#FCD3DD", "#FDECF0"] },
+  { name: "Pink · 粉红", colors: ["#4A1230", "#7A1F4D", "#A62D68", "#CC3E82", "#E85496", "#F26FA8", "#F78CBA", "#FAB0CE", "#FCD3E0", "#FDECF3"] },
+  { name: "Magenta · 洋红", colors: ["#3D0B2E", "#6B1250", "#961870", "#BF2290", "#E034AC", "#EC54BC", "#F274C8", "#F79BD8", "#FAC0E4", "#FDE4F0"] },
+  { name: "Orange · 橙", colors: ["#4A1E08", "#7A3310", "#A64718", "#CC5E22", "#E87732", "#F28F48", "#F7A868", "#F7BE8C", "#FAD6B0", "#FDEEDD"] },
+  { name: "Tangerine · 橘橙", colors: ["#4A2408", "#7A3A10", "#A65218", "#CC6E22", "#E88A32", "#F2A048", "#F7B668", "#F7CB8C", "#FADFB0", "#FDEEDD"] },
+  { name: "Amber · 琥珀", colors: ["#4A3408", "#7A5610", "#A67618", "#CC9622", "#E8B332", "#F2C648", "#F7D468", "#F7E08C", "#FAEBB0", "#FDF6DD"] },
+  { name: "Gold · 金", colors: ["#3D2E08", "#6B4F10", "#966E18", "#BF8F22", "#DDAE32", "#ECBE48", "#F2CF68", "#F7DC8C", "#FAE9B0", "#FDF4DD"] },
+  { name: "Yellow · 黄", colors: ["#3D3A08", "#6B6610", "#968F18", "#BFB522", "#DDBE32", "#ECCD48", "#F2DB68", "#F7E68C", "#FAF0B0", "#FDF7DD"] },
+  { name: "Lemon · 柠檬黄", colors: ["#3A3D08", "#666B10", "#8F9618", "#B5BF22", "#BEDD32", "#CCEC48", "#D4F268", "#DEF78C", "#E9FAB0", "#F7FDB0"] },
+  { name: "Lime · 青柠", colors: ["#1E3D08", "#336B10", "#479618", "#5EBF22", "#77DD32", "#8FE848", "#A8F268", "#BEEF8C", "#D6EFB0", "#EDEDDD"] },
+  { name: "Green · 绿", colors: ["#0E3D14", "#1A6B24", "#249632", "#30BF40", "#44DD54", "#5FE86F", "#7EF28C", "#9BF7AC", "#C0FAC0", "#E4FDE7"] },
+  { name: "Emerald · 祖母绿", colors: ["#063D2E", "#106B4A", "#189668", "#22BF86", "#34DDA0", "#54ECB4", "#74F2C4", "#9BF7D4", "#C0FAE4", "#E4FDEF"] },
+  { name: "Jade · 翡翠玉", colors: ["#0A3D33", "#126B57", "#18967A", "#22BF99", "#34DDB8", "#54ECC9", "#74F2D4", "#9BF7E0", "#C0FAE8", "#E4FDF0"] },
+  { name: "Teal Deep · 深青", colors: ["#08333D", "#10566B", "#187696", "#2296BF", "#32B3DD", "#48C6EC", "#68D4F2", "#8CE0F7", "#B0EBFA", "#DDF6FD"] },
+  { name: "Cyan · 青", colors: ["#08303D", "#10526B", "#187296", "#2292BF", "#32B0DD", "#48C2EC", "#68D2F2", "#8CDEF7", "#B0EAFB", "#DDF6FD"] },
+  { name: "Sky · 天蓝", colors: ["#0E2E4A", "#1A4D7A", "#246CAA", "#308BD4", "#44A6EE", "#5FB6F2", "#7EC4F7", "#9BD1FA", "#C0DFFD", "#E4EEFD"] },
+  { name: "Blue · 蓝", colors: ["#0E1E4A", "#1A337A", "#2447AA", "#305ED4", "#4477EE", "#5F8CF2", "#7E9EF7", "#9BB0FA", "#C0CDFD", "#E4EEFD"] },
+  { name: "Indigo · 靛", colors: ["#160E4A", "#241A7A", "#3324AA", "#4330D4", "#5644EE", "#6B5FF2", "#857EF7", "#A09BFA", "#C4C0FD", "#E9E4FD"] },
+  { name: "Violet · 紫罗兰", colors: ["#240E4A", "#3D1A7A", "#5424AA", "#6C30D4", "#8244EE", "#975FF2", "#AB7EF7", "#BE9BFA", "#D6C0FD", "#EEE4FD"] },
+  { name: "Purple · 紫", colors: ["#2E0E4A", "#4D1A7A", "#6824AA", "#8230D4", "#9644EE", "#A85FF2", "#B87EF7", "#C79BFA", "#DCC0FD", "#F0E4FD"] },
+  { name: "Plum · 深梅", colors: ["#330E2E", "#571250", "#7A1870", "#9B2290", "#B834AC", "#C954BC", "#D474C8", "#DF9BD8", "#E8C0E4", "#F2E4F0"] },
+  { name: "Brown · 棕", colors: ["#2E1B0E", "#4D2E1A", "#683D24", "#824F30", "#965F44", "#A86F5F", "#B87E7E", "#C79B9B", "#DCC0C0", "#F0E4E4"] },
+  { name: "Coffee · 咖啡", colors: ["#241608", "#3D2610", "#573818", "#6E4722", "#825632", "#966848", "#AB7E68", "#BE9B8C", "#D4C0B0", "#EDEDE0"] },
+  { name: "Chocolate · 巧克力", colors: ["#1E1008", "#331D10", "#472A18", "#5E3822", "#734732", "#8A5A48", "#A37268", "#BB908C", "#D6B0B0", "#EDE0DD"] },
+  { name: "Sand · 沙岩", colors: ["#3D3218", "#574826", "#6E5C34", "#857146", "#9C8758", "#B29D6E", "#C7B288", "#DCC9A4", "#EFE0C2", "#F7F0DE"] },
+  { name: "Stone · 石灰", colors: ["#2E2E28", "#484840", "#5E5E52", "#757568", "#8C8C7E", "#A3A394", "#BABAA8", "#D1D1BC", "#E7E7D6", "#F5F5EE"] },
+  { name: "Charcoal · 炭黑", colors: ["#0A0A0A", "#171717", "#262626", "#3A3A3A", "#525252", "#6B6B6B", "#8C8C8C", "#AFAFAF", "#CFCFCF", "#EDEDED"] },
+  { name: "Slate Blue · 灰蓝", colors: ["#1E293B", "#2D3A50", "#3E4E68", "#526482", "#6B7C9C", "#8596B2", "#A0AFC6", "#BBC6D8", "#D6DEE8", "#EAF0F5"] },
+  { name: "Steel · 钢灰", colors: ["#1A2329", "#2A363F", "#3C4A54", "#52626D", "#6B7C86", "#85969E", "#A0AEB4", "#BBC6CC", "#D6DEE1", "#EAEFF1"] },
+  { name: "Mist · 雾灰", colors: ["#33383D", "#485056", "#5E6870", "#758089", "#8C98A0", "#A3B0B6", "#BABEC4", "#D1D5D8", "#E7E9EB", "#F5F6F7"] },
+  { name: "Peach · 蜜桃", colors: ["#4A2418", "#7A3D26", "#A65634", "#CC7046", "#E88A58", "#F2A070", "#F7B68C", "#F7CBA8", "#FADCC4", "#FDEEE8"] },
+  { name: "Apricot · 杏", colors: ["#4A2E10", "#7A4C1A", "#A66826", "#CC8434", "#E8A048", "#F2B660", "#F7C880", "#F7D9A0", "#FAE8C0", "#FDF4E0"] },
+  { name: "Olive · 橄榄", colors: ["#2E2E0E", "#4D4D1A", "#686824", "#828230", "#969644", "#A8A85F", "#B8B87E", "#C7C79B", "#DCDCC0", "#F0F0E4"] },
+  { name: "Moss · 苔藓", colors: ["#262E14", "#3D4D1A", "#546824", "#6C8230", "#7E9644", "#93A85F", "#A8B87E", "#BCC79B", "#D0DCC0", "#E4F0E4"] },
+  { name: "Fern · 蕨绿", colors: ["#143318", "#1F5226", "#2D6E34", "#3E8A46", "#52A258", "#6FB870", "#8FCB8C", "#AFDBA8", "#CDEAC4", "#E8F5E4"] },
+  { name: "Pine · 松绿", colors: ["#0E2E1E", "#184D33", "#246847", "#308258", "#44966C", "#5FA884", "#7EB89E", "#9BC7B4", "#C0DCD6", "#E4F0E8"] },
+  { name: "Teal Mint · 薄荷青", colors: ["#083D38", "#106B5E", "#189684", "#22BFA6", "#34DDC4", "#54ECD4", "#74F2DC", "#9BF7E4", "#C0FAEC", "#E4FDF5"] },
+  { name: "Aqua · 水蓝", colors: ["#08333D", "#10566B", "#187696", "#2296BF", "#32B3DD", "#48C6EC", "#68D4F2", "#8CE0F7", "#B0EBFA", "#DDF6FD"] },
+  { name: "Ice · 冰蓝", colors: ["#16334A", "#264D6B", "#36688A", "#4882A6", "#5E9CBE", "#78B4D4", "#96CBE6", "#B6DDF2", "#D6ECFA", "#EEF7FD"] },
+  { name: "Navy · 藏青", colors: ["#080E26", "#101A42", "#18265C", "#223478", "#304696", "#445CAE", "#5F76C4", "#8294D8", "#A8B4E8", "#D0D8F5"] },
+  { name: "Royal · 皇家蓝", colors: ["#0E164A", "#1A287A", "#2438AA", "#304BD4", "#4460EE", "#5F77F2", "#7E90F7", "#9BAAFA", "#C0C9FD", "#E4ECFD"] },
+  { name: "Cobalt · 钴蓝", colors: ["#0A1A4A", "#16307A", "#2246AA", "#305CD4", "#4474EE", "#5F8BF2", "#7EA2F7", "#9BB8FA", "#C0D0FD", "#E4EEFD"] },
+  { name: "Periwinkle · 长春花", colors: ["#262E5E", "#3D478A", "#545FA6", "#6C79C2", "#8292DA", "#97AAEC", "#ABBFF2", "#BFD0F7", "#D6E0FA", "#ECF0FD"] },
+  { name: "Lavender Gray · 灰紫", colors: ["#2E2E4A", "#45456B", "#5E5E8C", "#7575A8", "#8C8CC0", "#A3A3D4", "#BABAE4", "#D1D1F0", "#E7E7F5", "#F5F5FA"] },
+  { name: "Mauve · 藕紫", colors: ["#3D2633", "#5E3A4D", "#7D4F66", "#96667D", "#AB7D92", "#BC96A6", "#CCB0BA", "#DCC8CD", "#ECDADC", "#F7EDEE"] },
+  { name: "Dusty Rose · 灰玫瑰", colors: ["#3D2A2E", "#5E4248", "#7D5A60", "#967278", "#AB8B8E", "#BCA2A2", "#CCB8B6", "#DCCFCB", "#ECDFDC", "#F7EFEC"] },
+  { name: "Blush · 腮粉红", colors: ["#4A2E33", "#7A4750", "#A66068", "#CC7A80", "#E89092", "#F2A6A6", "#F7BCB8", "#F7D2CC", "#FAE4DD", "#FDEEEB"] },
+  { name: "Wine · 酒红", colors: ["#2E0A14", "#4D1222", "#681830", "#822240", "#96304E", "#A8445F", "#B85F78", "#C77E96", "#DCC0C8", "#F0E4E8"] },
+  { name: "Maroon · 栗红", colors: ["#26080E", "#3D0E18", "#571422", "#6E1E30", "#822A3E", "#963C50", "#AB5668", "#BE7684", "#D4A0AE", "#EDE0E4"] },
+  { name: "Bronze · 古铜", colors: ["#2E1A08", "#4D2E10", "#684018", "#825222", "#966432", "#A87848", "#B89068", "#C7A88C", "#DCC4B0", "#EDE4D8"] },
+  { name: "Copper · 铜", colors: ["#331808", "#572A10", "#763818", "#964A22", "#B25E32", "#C87648", "#D99068", "#E8AC8C", "#F2CCB0", "#F9E8DD"] },
+  { name: "Slate Green · 灰绿", colors: ["#1E2E26", "#334D3F", "#456854", "#588269", "#6C967D", "#84A890", "#9EB8A4", "#B8C7B8", "#D0DCD0", "#E4F0E4"] },
+  { name: "Deep Sea · 深海", colors: ["#061E2E", "#0C334D", "#124868", "#1A5E82", "#267496", "#3888A8", "#529CB8", "#70B0C8", "#96C8DC", "#C0E0EC"] },
+  { name: "Lagoon · 潟湖", colors: ["#083D3D", "#10666B", "#188896", "#22A6BF", "#32C0DD", "#48D0EC", "#68DCF2", "#8CE6F7", "#B0F0FA", "#DDF8FD"] },
+  { name: "Coral Reef · 珊瑚礁", colors: ["#3D1418", "#682228", "#8E3034", "#B24244", "#D15858", "#E87472", "#F28F8C", "#F7AAB0", "#FCD0D4", "#FDECEE"] },
+  { name: "Sunset Glow · 落霞", colors: ["#3D1433", "#68224D", "#8E3068", "#B24282", "#D15896", "#E874A8", "#F28FC0", "#F7AACF", "#FCD0E0", "#FDECEF"] },
+  { name: "Dusk · 暮色", colors: ["#1E1633", "#33264D", "#453868", "#584A82", "#6C5E96", "#8474A8", "#9E8CBE", "#B8A8D4", "#D0C4E8", "#E4E0F5"] },
+  { name: "Night Sky · 夜空", colors: ["#08081E", "#121233", "#1C1C47", "#28285C", "#363672", "#484888", "#5F5FA0", "#7E7EB8", "#A0A0D0", "#C8C8E8"] },
+  { name: "Space · 深空", colors: ["#060616", "#0E0E26", "#161636", "#202046", "#2C2C56", "#3A3A66", "#4E4E78", "#666688", "#888899", "#BBBBAA"] },
+  { name: "Parchment · 羊皮纸", colors: ["#3D3426", "#574A38", "#6E5E48", "#857258", "#9C8768", "#B29D7E", "#C7B298", "#DCC9B4", "#EFE0C2", "#F7F0DE"] },
+  { name: "Mono Warm · 暖灰", colors: ["#2E2824", "#453D38", "#5C524C", "#736760", "#8A7D76", "#A2948C", "#BAB0A8", "#D2C8C0", "#E9E0D8", "#F7F0EA"] },
+  { name: "Mono Cool · 冷灰", colors: ["#24282E", "#383D45", "#4C525C", "#606773", "#767E8A", "#8D95A2", "#A5ADB8", "#BFC6CD", "#D9DEE2", "#EFF1F3"] },
+  { name: "Pastel Blue · 浅蓝", colors: ["#3D5A80", "#5A7BA0", "#7898BC", "#96B2D4", "#B4CBE6", "#CDE0EF", "#DDEBF5", "#EAF2F8", "#F2F7FA", "#F9FBFC"] },
+  { name: "Pastel Green · 浅绿", colors: ["#3D8A66", "#5AA880", "#78BE98", "#96D2B0", "#B4E2C6", "#CDEDD9", "#DDF3E4", "#EAF8EF", "#F2FBF5", "#F9FDF9"] },
+  { name: "Pastel Yellow · 浅黄", colors: ["#B8963E", "#C9AE5E", "#D9C47E", "#E6D89E", "#F0E8BC", "#F6F0D6", "#F9F5E4", "#FBF9EE", "#FDFBF6", "#FDFDFB"] },
+  { name: "Pastel Red · 浅红", colors: ["#A84A4A", "#C06666", "#D48282", "#E69E9E", "#F2BABA", "#F8D2D2", "#FBE4E4", "#FDF0F0", "#FEF7F7", "#FDFCFC"] },
+  { name: "Pastel Purple · 浅紫", colors: ["#6B5A9E", "#8576B8", "#9E92CC", "#B8AEE0", "#CDC9EE", "#DDDCF5", "#EAE9F9", "#F2F2FB", "#F8F8FD", "#FCFCFE"] },
+  { name: "Tropical · 热带", colors: ["#0A4D3D", "#12806A", "#1AAE8E", "#2CD1B0", "#52E0C6", "#7CEBDA", "#A6F2E8", "#CCF7F0", "#EAFBF8", "#F5FDFC"] }
+];
+
+function buildSchemes(){
+  const list = $("schemeList");
+  list.innerHTML = "";
+  SCHEMES.forEach(scheme => {
+    const card = document.createElement("div");
+    card.className = "scheme";
+
+    const head = document.createElement("div");
+    head.className = "scheme-head";
+    const name = document.createElement("span");
+    name.className = "scheme-name";
+    name.textContent = scheme.name;
+    const copy = document.createElement("button");
+    copy.className = "scheme-copy";
+    copy.type = "button";
+    copy.textContent = "复制整套";
+    head.appendChild(name);
+    head.appendChild(copy);
+
+    const row = document.createElement("div");
+    row.className = "scheme-colors";
+    scheme.colors.forEach(hex => {
+      const cell = document.createElement("div");
+      cell.className = "chip-cell";
+      cell.title = hex;
+      const swatch = document.createElement("span");
+      swatch.className = "swatch";
+      swatch.style.background = hex;
+      cell.appendChild(swatch);
+      cell.addEventListener("click", () => {
+        const c = parseHex(hex);
+        if (c) { state.a = 1; setFromRgb(c.r, c.g, c.b); }
+        pushHistory();
+      });
+      row.appendChild(cell);
+    });
+
+    copy.addEventListener("click", () => {
+      copyText(scheme.colors.join(", "), copy);
+    });
+
+    card.appendChild(head);
+    card.appendChild(row);
+    list.appendChild(card);
+  });
+}
+
+/* ================= 右列标签页切换 ================= */
+const paneTabs = { pick: $("tabPicker"), schemes: $("tabSchemes") };
+function switchPane(which){
+  const toSchemes = which === "schemes";
+  $("panePicker").classList.toggle("active", !toSchemes);
+  $("paneSchemes").classList.toggle("active", toSchemes);
+  paneTabs.pick.classList.toggle("active", !toSchemes);
+  paneTabs.schemes.classList.toggle("active", toSchemes);
+  paneTabs.pick.setAttribute("aria-selected", String(!toSchemes));
+  paneTabs.schemes.setAttribute("aria-selected", String(toSchemes));
+}
+paneTabs.pick.addEventListener("click", () => switchPane("pick"));
+paneTabs.schemes.addEventListener("click", () => switchPane("schemes"));
 function pushHistory(){
-  const hex = els.hexInput.value;
-  history = [hex, ...history.filter(x => x !== hex)].slice(0, 24);
+  const hexa = els.hexaInput.value;
+  history = [hexa, ...history.filter(x => x !== hexa)].slice(0, 24);
   buildSwatches(els.historyBox, history);
 }
 $("clearHistory").addEventListener("click", () => { history = []; buildSwatches(els.historyBox, history); });
@@ -918,6 +1198,7 @@ buildSwatches(els.presetBox, PRESETS);
 let interacted = false;
 document.body.addEventListener("pointerdown", () => { interacted = true; }, { once: true });
 
+buildSchemes();
 render();
 </script>
 <div class="settings-mask" id="settingsMask"></div>
@@ -965,7 +1246,7 @@ render();
       </div>
       <div class="color-row">
         <input type="color" id="customColor" value="#2563eb" aria-label="自定义主题色取色器">
-        <input type="text" id="hexInput" value="#2563EB" maxlength="7" spellcheck="false" aria-label="自定义主题色 HEX 值">
+        <input type="text" id="hexColorInput" value="#2563EB" maxlength="7" spellcheck="false" aria-label="自定义主题色 HEX 值">
       </div>
     </div>
 

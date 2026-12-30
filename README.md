@@ -33,7 +33,7 @@
 | `json-tool.html` | JSON工具 | 解析校验、格式化、压缩成一行、压缩转义、JSON 着色视图、Unicode 中文互转、JSON / XML 互转、实体编码 / 解码、两段 JSON 对比。 |
 | `text-encoder.html` | 文本编码工具 | 对文本进行 Base64、Base64 URL、URL 百分号、HTML 实体、Unicode 转义、Hex、Binary、Base32、JSON 字符串、ROT13、摩斯密码的编码与解码；支持中文与 Emoji，实时转换、交换输入输出、全部编码一览与一键复制。 |
 | `markdown-editor.html` | Markdown 编辑器 | 左侧编辑、右侧实时预览，工具栏支持标题、加粗、斜体、删除线、代码、列表、编号、任务清单、引用等；可导入 / 导出 `.md`，复制 Markdown 或 HTML，内置示例文档。 |
-| `color-picker.html` | 拾色器 | HSV 面板选色，RGB / HEX / HSL 互转与复制，预设色板、历史颜色记录；Chrome / Edge 可直接拾取屏幕颜色。颜色数据仅保存在本地。 |
+| `color-picker.html` | 拾色器 | HSV 面板选色，「调色盘」标签页内置 Material、Tailwind、Nord、Solarized 等多套著名配色组合可一键取用，RGB / HEX / HSL 互转与复制，历史颜色记录；Chrome / Edge 可直接拾取屏幕颜色。颜色数据仅保存在本地。 |
 | `password-generator.html` | 密码生成器 | 按字符集与长度生成密码，可自定义排除字符（如易混淆的 `0 o O`），批量生成并保留本次生成记录。 |
 | `hash-tool.html` | 文件哈希计算器 | 拖入文件（支持多个），分块流式计算 MD5 / SHA-1 / SHA-256 / SHA-384 / SHA-512 / CRC32；支持算法勾选、大小写切换、粘贴预期哈希自动比对匹配、复制单项或全部、导出 TXT。 |
 
