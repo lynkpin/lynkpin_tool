@@ -103,6 +103,7 @@
   .cat-text  { background: #f0fdf4; color: #16a34a; }
   .cat-util  { background: #fff7ed; color: #ea580c; }
   .cat-other { background: #f5f3ff; color: #7c3aed; }
+  .cat-opensource { background: #eef2f7; color: #0f172a; }
   .card-title { font-size: 16px; font-weight: 600; margin: 0; }
   .card-desc { font-size: 13px; color: var(--muted); margin: 0 0 16px; flex: 1; }
   .card-foot {
@@ -233,6 +234,7 @@
   :root[data-theme="dark"] .cat-text{background:var(--ok-soft);color:var(--ok)}
   :root[data-theme="dark"] .cat-util{background:#3a2a1a;color:#fbbf24}
   :root[data-theme="dark"] .cat-other{background:#2a2045;color:#a78bfa}
+  :root[data-theme="dark"] .cat-opensource{background:#1e293b;color:#cbd5e1}
   :root[data-theme="dark"] .card-foot{border-color:var(--border)}
   :root[data-theme="dark"] .copy{background:var(--panel-2);border-color:var(--border);color:var(--muted)}
   :root[data-theme="dark"] .copy:hover{background:var(--primary-soft);border-color:var(--primary);color:var(--primary-text)}
@@ -717,14 +719,16 @@ const ICONS = {
   pixel: '<rect x="3" y="3" width="7" height="7" fill="currentColor" stroke="none"/><rect x="14" y="3" width="7" height="7" stroke="currentColor" stroke-width="2"/><rect x="3" y="14" width="7" height="7" stroke="currentColor" stroke-width="2"/><rect x="14" y="14" width="7" height="7" fill="currentColor" stroke="none"/>',
   sliders: '<line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/>',
   outline: '<rect x="4" y="4" width="16" height="16" rx="3"/><rect x="9" y="9" width="6" height="6" rx="1"/>',
-  generic: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/>'
+  generic: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/>',
+  github: '<path d="M12 2A10 10 0 0 0 2 12c0 4.42 2.87 8.17 6.84 9.5.5.09.66-.22.66-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.56-1.11-4.56-4.94 0-1.1.39-1.99 1.03-2.69-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02a9.56 9.56 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.69 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85V21c0 .27.16.58.67.48A10 10 0 0 0 22 12 10 10 0 0 0 12 2Z"/>'
 };
 
 const CATS = {
   image: { label: '图片处理', cls: 'cat-image', color: '#2563eb' },
   text:  { label: '文本与数据', cls: 'cat-text', color: '#16a34a' },
   util:  { label: '实用工具', cls: 'cat-util', color: '#ea580c' },
-  other: { label: '其他', cls: 'cat-other', color: '#7c3aed' }
+  other: { label: '其他', cls: 'cat-other', color: '#7c3aed' },
+  opensource: { label: '开源工具', cls: 'cat-opensource', color: '#0f172a' }
 };
 
 // 内置清单：确保 file:// 直接双击打开也能完整导航
@@ -749,7 +753,14 @@ const BUILTIN = [
   { file: 'markdown-editor.html', name: 'Markdown 编辑器', desc: '左侧编辑右侧实时预览，支持常用格式工具栏、导入导出 .md、复制 Markdown 或 HTML。', cat: 'text', icon: 'doc' },
   { file: 'hash-tool.html', name: '文件哈希计算器', desc: '计算文件的 MD5 / SHA-1 / SHA-256 / SHA-512 等摘要，支持批量拖入与预期值比对。', cat: 'text', icon: 'braces' },
   { file: 'color-picker.html', name: '拾色器', desc: 'HSV 面板选色，RGB / HEX / HSL 互转，预设色板与历史记录，Chromium 支持屏幕取色。', cat: 'util', icon: 'picker' },
-  { file: 'password-generator.html', name: '密码生成器', desc: '自定义字符集与长度，可排除易混淆字符，支持批量生成并保留本次记录。', cat: 'util', icon: 'key' }
+  { file: 'password-generator.html', name: '密码生成器', desc: '自定义字符集与长度，可排除易混淆字符，支持批量生成并保留本次记录。', cat: 'util', icon: 'key' },
+  // 以下为外部开源项目卡片，url 指向 GitHub 仓库，本地不包含对应页面
+  { url: 'https://github.com/Koimsurai/Arke', name: 'Arke', desc: 'Rust + GPUI 构建的 Windows 极速文件管理器，GPU 渲染、标签页与双栏对照，内置文件名索引与即时搜索，无遥测、无广告。', cat: 'opensource', icon: 'github' },
+  { url: 'https://github.com/Ray-lea/Argus', name: 'Argus', desc: '现代 Windows 任务管理器（Rust + GPUI），进程树与资源占用一览，CPU / 内存 / 磁盘 / 网络 / GPU 实时曲线，端口连接与硬件传感器监控。', cat: 'opensource', icon: 'github' },
+  { url: 'https://github.com/yuan278501381/Tools3000', name: 'Tools3000', desc: '纯原生 C++20 / Rust 的 Windows 一体化效率套件，含秒级文件与全文搜索、剪贴板、离线 OCR 翻译、截图贴图、快速预览、待办与窗口布局等，零 Electron。', cat: 'opensource', icon: 'github' },
+  { url: 'https://github.com/harry0703/MangoDisk', name: 'MangoDisk', desc: '跨 macOS / Windows / Linux 的磁盘清理与空间分析工具，重复文件清理、应用卸载、开机项管理与系统优化，安全优先、无广告。', cat: 'opensource', icon: 'github' },
+  { url: 'https://github.com/krezio/roomy', name: 'Roomy', desc: '面向 Windows 的磁盘空间清理工具，用通俗语言说明每项占用是什么、是否安全，一键清理缓存、临时文件与更新残留，附空间分布图。', cat: 'opensource', icon: 'github' },
+  { url: 'https://github.com/marktext/marktext', name: 'marktext', desc: '简洁优雅的跨平台 Markdown 编辑器，所见即所得实时预览，支持数学公式、表情符号、多种主题与打字机 / 专注模式，可导出 HTML 与 PDF。', cat: 'opensource', icon: 'github' }
 ];
 
 let tools = BUILTIN.slice();
@@ -784,12 +795,14 @@ function renderChips() {
 function cardHTML(t) {
   const cat = CATS[t.cat] || CATS.other;
   const svg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONS[t.icon] || ICONS.generic}</svg>`;
-  const href = encodeURI(t.file);
-  const active = favs.has(t.file);
+  // 外链条目用 url 作为唯一标识，本地工具用 file
+  const href = t.url ? t.url : encodeURI(t.file);
+  const key = t.url || t.file;
+  const active = favs.has(key);
   const star = `<svg viewBox="0 0 24 24" fill="${active ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01Z"/></svg>`;
   return `<div class="card">
-    <button class="fav card-fav ${active ? 'active' : ''}" type="button" data-fav="${esc(t.file)}" title="${active ? '取消收藏' : '收藏'}" aria-label="${active ? '取消收藏' : '收藏'} ${esc(t.name)}" aria-pressed="${active}">${star}</button>
-    <a class="card-link" href="${href}" target="_blank" rel="noopener">
+    <button class="fav card-fav ${active ? 'active' : ''}" type="button" data-fav="${esc(key)}" title="${active ? '取消收藏' : '收藏'}" aria-label="${active ? '取消收藏' : '收藏'} ${esc(t.name)}" aria-pressed="${active}">${star}</button>
+    <a class="card-link" href="${esc(href)}" target="_blank" rel="noopener">
       <div class="card-top">
         <div class="icon-box ${cat.cls}" aria-hidden="true">${svg}</div>
         <div class="card-title">${esc(t.name)}</div>
@@ -799,8 +812,8 @@ function cardHTML(t) {
     <div class="card-foot">
       <span class="tag">${cat.label}</span>
       <div class="actions">
-        <button class="copy" type="button" data-copy="${esc(t.file)}">复制链接</button>
-        <a class="open-hint" href="${href}" target="_blank" rel="noopener">打开 ↗</a>
+        <button class="copy" type="button" data-copy="${esc(href)}">复制链接</button>
+        <a class="open-hint" href="${esc(href)}" target="_blank" rel="noopener">打开 ↗</a>
       </div>
     </div>
   </div>`;
@@ -812,7 +825,7 @@ function renderGrid() {
     if (activeCat === 'fav' && !favs.has(t.file)) return false;
     if (activeCat !== 'all' && activeCat !== 'fav' && t.cat !== activeCat) return false;
     if (!q) return true;
-    return [t.name, t.file, t.desc, CATS[t.cat]?.label || ''].join(' ').toLowerCase().includes(q);
+    return [t.name, t.file, t.url, t.desc, CATS[t.cat]?.label || ''].join(' ').toLowerCase().includes(q);
   });
   $('countBadge').textContent = `${tools.length} 个工具`;
   if (!list.length) {
@@ -879,10 +892,11 @@ $('grid').addEventListener('click', async e => {
   if (!btn) return;
   e.preventDefault();
   e.stopPropagation();
-  const url = new URL(encodeURI(btn.dataset.copy), location.href).href;
+  const raw = btn.dataset.copy;
+  const url = /^https?:\/\//i.test(raw) ? raw : new URL(encodeURI(raw), location.href).href;
   try {
     await navigator.clipboard.writeText(url);
-    toast('已复制：' + btn.dataset.copy);
+    toast('已复制：' + raw);
   } catch {
     const ta = document.createElement('textarea');
     ta.value = url;
@@ -890,7 +904,7 @@ $('grid').addEventListener('click', async e => {
     ta.select();
     document.execCommand('copy');
     ta.remove();
-    toast('已复制：' + btn.dataset.copy);
+    toast('已复制：' + raw);
   }
 });
 
@@ -922,7 +936,7 @@ async function discover() {
       if (file.includes('/') || file.toLowerCase() === 'index.html') return;
       found.add(file);
     });
-    const known = new Set(tools.map(t => t.file.toLowerCase()));
+    const known = new Set(tools.filter(t => t.file).map(t => t.file.toLowerCase()));
     let added = 0;
     for (const file of found) {
       if (known.has(file.toLowerCase())) continue;

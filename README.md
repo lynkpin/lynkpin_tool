@@ -36,6 +36,17 @@
 | `password-generator.html` | 密码生成器 | 按字符集与长度生成密码，可自定义排除字符（如易混淆的 `0 o O`），批量生成并保留本次生成记录。 |
 | `hash-tool.html` | 文件哈希计算器 | 拖入文件（支持多个），分块流式计算 MD5 / SHA-1 / SHA-256 / SHA-384 / SHA-512 / CRC32；支持算法勾选、大小写切换、粘贴预期哈希自动比对匹配、复制单项或全部、导出 TXT。 |
 
+### 开源工具（外部项目，外链 GitHub 仓库）
+
+| 项目 | 名称 | 说明 |
+| --- | --- | --- |
+| [Arke](https://github.com/Koimsurai/Arke) | Arke | Rust + GPUI 构建的 Windows 极速文件管理器，GPU 渲染、标签页与双栏对照，内置文件名索引与即时搜索，无遥测、无广告。 |
+| [Argus](https://github.com/Ray-lea/Argus) | Argus | 现代 Windows 任务管理器（Rust + GPUI），进程树与资源占用一览，CPU / 内存 / 磁盘 / 网络 / GPU 实时曲线，端口连接与硬件传感器监控。 |
+| [Tools3000](https://github.com/yuan278501381/Tools3000) | Tools3000 | 纯原生 C++20 / Rust 的 Windows 一体化效率套件，含秒级文件与全文搜索、剪贴板、离线 OCR 翻译、截图贴图、快速预览、待办与窗口布局等，零 Electron。 |
+| [MangoDisk](https://github.com/harry0703/MangoDisk) | MangoDisk | 跨 macOS / Windows / Linux 的磁盘清理与空间分析工具，重复文件清理、应用卸载、开机项管理与系统优化，安全优先、无广告。 |
+| [Roomy](https://github.com/krezio/roomy) | Roomy | 面向 Windows 的磁盘空间清理工具，用通俗语言说明每项占用是什么、是否安全，一键清理缓存、临时文件与更新残留，附空间分布图。 |
+| [marktext](https://github.com/marktext/marktext) | marktext | 简洁优雅的跨平台 Markdown 编辑器，所见即所得实时预览，支持数学公式、表情符号、多种主题与打字机 / 专注模式，可导出 HTML 与 PDF。 |
+
 ## 使用方式
 
 ### 方式一：直接打开（推荐）
@@ -79,7 +90,9 @@ Tool/
 ├── hash-tool.html          # 文件哈希计算器（MD5 / SHA 系列 / CRC32）
 ├── color-picker.html       # 拾色器
 ├── password-generator.html # 密码生成器
-└── README.md               # 项目说明
+├── README.md               # 项目说明
+# 以下为首页「开源工具」分组的外部项目，仅在 index.html 内置清单中以 GitHub 外链卡片展示，本地无对应 HTML：
+#   Arke / Argus / Tools3000 / MangoDisk / Roomy / marktext（见 README「开源工具」小节链接）
 ```
 
 ## 浏览器兼容
