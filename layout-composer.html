@@ -32,7 +32,7 @@
   .card h2 { font-size: 14px; margin: 0 0 12px; }
   .export-mask{position:fixed;inset:0;z-index:90;background:rgba(15,20,32,.42);backdrop-filter:blur(2px);display:flex;align-items:center;justify-content:center;padding:24px;}
   .export-mask[hidden]{display:none;}
-  .export-dialog{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);width:min(760px,100%);max-height:86vh;overflow:auto;padding:20px;}
+  .export-dialog{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);width:min(1080px,100%);max-height:86vh;overflow:auto;padding:20px;}
   .export-dialog-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;gap:12px;}
   .export-dialog-head h2{font-size:14px;margin:0;}
   .export-close{flex:none;display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border:1px solid var(--border);background:var(--panel-2,#f1f5f9);color:var(--text-2);border-radius:8px;cursor:pointer;}
@@ -46,6 +46,9 @@
   .btn:hover { background: var(--primary-hover); }
   .btn.secondary { background: var(--panel-2, #f1f5f9); color: var(--text); border-color: var(--border); }
   .btn.secondary:hover { background: var(--hover); }
+  /* 主题色次级按钮：柔主题色底 + 主题色边框/文字，悬停转为实心主题色 */
+  .btn.secondary.accent { background: var(--primary-soft); color: var(--primary-text); border-color: var(--primary-border, var(--primary)); }
+  .btn.secondary.accent:hover { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
   .btn:disabled { opacity: .5; cursor: not-allowed; }
   .btn.sm { height: 30px; padding: 0 10px; font-size: 12px; }
   .field { display: flex; flex-direction: column; gap: 5px; }
@@ -87,6 +90,8 @@
   }
   :root[data-theme="dark"] .btn.secondary{background:var(--panel-2);border-color:var(--border);color:var(--text)}
   :root[data-theme="dark"] .btn.secondary:hover{background:var(--hover)}
+  :root[data-theme="dark"] .btn.secondary.accent{background:var(--primary-soft);border-color:var(--primary-border, var(--primary));color:var(--primary-text)}
+  :root[data-theme="dark"] .btn.secondary.accent:hover{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
   :root[data-theme="dark"] .card{background:var(--panel);border-color:var(--border)}
 
   .site-bar{
@@ -130,6 +135,8 @@
   .app.left-collapsed .col-left > *, .app.right-collapsed .col-right > * { display: none; }
   .card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
   .card-head h2 { margin: 0; }
+  .canvas-size { font-size: 12px; color: var(--muted); margin: -6px 0 12px; }
+  .canvas-size b { color: var(--text-2); font-weight: 600; }
   .col-toggle {
     width: 26px; height: 26px; flex: none; display: grid; place-items: center;
     border: 1px solid var(--border); background: var(--panel-2); color: var(--muted);
@@ -138,6 +145,10 @@
   .col-toggle:hover { background: var(--hover); color: var(--primary-text); border-color: var(--primary-border); }
   @media (max-width: 1100px) {
     .app { grid-template-columns: 1fr; height: auto; }
+  }
+  @media (max-width: 760px) {
+    .export-body { flex-direction: column; }
+    .export-side { flex: 1 1 auto; width: 100%; }
   }
   @media (max-width: 480px) {
     .size-list { grid-template-columns: 1fr; }
@@ -211,6 +222,9 @@
     color: var(--text); font: inherit; font-size: 13px; padding: 8px 12px; border-radius: 7px; cursor: pointer;
   }
   .ctx-item:hover { background: var(--hover); color: var(--primary-text); }
+  .ctx-item:disabled { opacity: .4; cursor: not-allowed; }
+  .ctx-item:disabled:hover { background: transparent; color: var(--text); }
+  .ctx-sep { height: 1px; margin: 3px 6px; background: var(--line); }
   .ctx-item.danger { color: var(--danger); }
   .ctx-item.danger:hover { background: var(--danger-soft); color: var(--danger); }
   .ctx-body { display: flex; gap: 12px; align-items: flex-start; }
@@ -312,8 +326,13 @@
   .preset-chip:hover { border-color: var(--primary); color: var(--primary-text); background: var(--primary-soft); }
   .preset-chip.active { border-color: var(--primary); color: var(--primary-text); background: var(--primary-soft); font-weight: 600; }
   .preset-group-label { font-size: 12px; font-weight: 600; color: var(--primary-text); margin: 12px 0 -2px; }
-  .export-options { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; margin-top: 14px; }
-  .actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 16px; }
+  .export-options { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; }
+  .export-body { display: flex; gap: 18px; align-items: flex-start; }
+  .export-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
+  .export-side { flex: 0 0 320px; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+  .export-main .actions, .export-main .export-preview, .export-side .export-options { margin-top: 0; }
+  .export-side .export-options { flex-direction: column; align-items: stretch; }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
   .status { font-size: 13px; color: var(--muted); }
   .status.error { color: var(--danger); }
 
@@ -659,6 +678,7 @@
           <h2>层级结构</h2>
           <button class="col-toggle" id="toggleLeft" type="button" title="收起层级面板">‹</button>
         </div>
+        <div class="canvas-size" id="canvasSizeLabel">画布 <b>1920 × 1080</b></div>
         <div class="tree" id="tree"></div>
         <div class="stage-hint" style="margin-top:10px;">拖拽节点到另一节点上可改为其子级；点击选中后在右侧调整参数。</div>
       </div>
@@ -671,8 +691,8 @@
         <button class="btn secondary sm" id="fitBtn" type="button" title="一键缩放并居中到画布，找回被拖动或缩小的画面">聚焦画布</button>
         <label class="check-row" title="拖动时对齐到画布边缘、中心及其他图片"><input type="checkbox" id="snapToggle" checked> 磁吸</label>
         <span class="stage-hint">点击图片选中；拖拽移动；右下角手柄缩放；顶部手柄旋转。</span>
-        <button class="btn secondary sm" id="saveProjectBtn" type="button" style="margin-left:auto;" title="将当前工程保存为 .psdx 项目文件，下次可打开继续编辑">保存项目</button>
-        <button class="btn secondary sm" id="openProjectBtn" type="button" title="打开 .psdx 项目文件继续编辑（也可直接把 .psdx 拖入窗口）">打开项目</button>
+        <button class="btn secondary accent sm" id="saveProjectBtn" type="button" style="margin-left:auto;" title="将当前工程保存为 .psdx 项目文件，下次可打开继续编辑">保存项目</button>
+        <button class="btn secondary accent sm" id="openProjectBtn" type="button" title="打开 .psdx 项目文件继续编辑（也可直接把 .psdx 拖入窗口）">打开项目</button>
         <button class="btn sm" id="exportTopBtn" type="button" title="打开导出设置并批量导出">导出</button>
         <button class="btn secondary sm" id="toggleRightBar" type="button">属性</button>
       </div>
@@ -682,6 +702,9 @@
         <div class="ctx-menu" id="ctxMenu" hidden>
           <div class="ctx-body">
             <div class="ctx-actions">
+              <button type="button" class="ctx-item" id="ctxLayerUp" title="向上调整一层，覆盖上方图片">上一层</button>
+              <button type="button" class="ctx-item" id="ctxLayerDown" title="向下调整一层，被下方图片覆盖">下一层</button>
+              <div class="ctx-sep"></div>
               <button type="button" class="ctx-item" id="ctxCopy">复制</button>
               <button type="button" class="ctx-item danger" id="ctxDelete">删除</button>
             </div>
@@ -734,71 +757,70 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
         </button>
       </div>
-      <div class="actions">
-        <button class="btn" id="exportAllBtn" type="button">批量导出（逐张下载）</button>
-        <button class="btn secondary" id="exportZipBtn" type="button">打包下载 ZIP</button>
-        <span class="status" id="exportStatus"></span>
-      </div>
-      <div class="size-list" id="sizeList"></div>
-      <div class="preset-row">
-        <button class="preset-chip" type="button" data-w="1920" data-h="1080">1920 × 1080</button>
-        <button class="preset-chip" type="button" data-w="750" data-h="300">750 × 300</button>
-        <button class="preset-chip" type="button" data-w="1080" data-h="1080">1080 × 1080</button>
-        <button class="preset-chip" type="button" data-w="800" data-h="600">800 × 600</button>
-        <button class="preset-chip" type="button" data-w="1200" data-h="628">1200 × 628</button>
-        <button class="preset-chip" type="button" id="addSizeBtn">+ 添加自定义尺寸</button>
-      </div>
-      <div class="preset-group-label">Steam 商店 / 库素材</div>
-      <div class="preset-row">
-        <button class="preset-chip" type="button" data-w="920" data-h="430" title="形象图片（商店页头图）">头图 920×430</button>
-        <button class="preset-chip" type="button" data-w="462" data-h="174" title="小宣传图（搜索 / 列表）">小宣传 462×174</button>
-        <button class="preset-chip" type="button" data-w="1232" data-h="706" title="主宣传图（首页轮播）">主宣传 1232×706</button>
-        <button class="preset-chip" type="button" data-w="748" data-h="896" title="竖向宣传图（特卖页）">竖宣传 748×896</button>
-        <button class="preset-chip" type="button" data-w="1438" data-h="810" title="页面背景（可选）">背景 1438×810</button>
-        <button class="preset-chip" type="button" data-w="600" data-h="900" title="库宣传图（库网格）">库宣传 600×900</button>
-        <button class="preset-chip" type="button" data-w="3840" data-h="1240" title="库主页大图">库主页 3840×1240</button>
-        <button class="preset-chip" type="button" data-w="184" data-h="184" title="应用图标">应用图标 184×184</button>
-        <button class="preset-chip" type="button" data-w="256" data-h="256" title="快捷方式图标">图标 256×256</button>
-        <button class="preset-chip" type="button" data-w="800" data-h="450" title="活动封面（16:9）">活动封面 800×450</button>
-      </div>
-      <div class="export-options">
-        <div class="field"><label>逻辑画布尺寸</label>
-          <div class="size-inline">
-            <input type="number" id="canvasW" min="16" max="8192" value="1920">
-            <span class="size-x">×</span>
-            <input type="number" id="canvasH" min="16" max="8192" value="1080">
+      <div class="export-body">
+        <div class="export-main">
+          <div class="size-list" id="sizeList"></div>
+          <div class="export-preview">
+            <h3>多尺寸预览</h3>
+            <div class="result-grid" id="preview"></div>
           </div>
         </div>
-        <div class="field"><label>输出格式</label>
-          <select id="format">
-            <option value="png" selected>PNG（支持透明）</option>
-            <option value="jpeg">JPEG</option>
-            <option value="webp">WebP（支持透明）</option>
-            <option value="psd">PSD（Photoshop 分层）</option>
-          </select>
+        <div class="export-side">
+          <div class="actions">
+            <button class="btn" id="exportAllBtn" type="button">批量导出（逐张下载）</button>
+            <button class="btn secondary" id="exportZipBtn" type="button">打包下载 ZIP</button>
+            <span class="status" id="exportStatus"></span>
+          </div>
+          <div class="preset-row">
+            <button class="preset-chip" type="button" data-w="1920" data-h="1080">1920 × 1080</button>
+            <button class="preset-chip" type="button" data-w="750" data-h="300">750 × 300</button>
+            <button class="preset-chip" type="button" data-w="1080" data-h="1080">1080 × 1080</button>
+            <button class="preset-chip" type="button" data-w="800" data-h="600">800 × 600</button>
+            <button class="preset-chip" type="button" data-w="1200" data-h="628">1200 × 628</button>
+            <button class="preset-chip" type="button" id="addSizeBtn">+ 添加自定义尺寸</button>
+          </div>
+          <div class="preset-group-label">Steam 商店 / 库素材</div>
+          <div class="preset-row">
+            <button class="preset-chip" type="button" data-w="920" data-h="430" title="形象图片（商店页头图）">头图 920×430</button>
+            <button class="preset-chip" type="button" data-w="462" data-h="174" title="小宣传图（搜索 / 列表）">小宣传 462×174</button>
+            <button class="preset-chip" type="button" data-w="1232" data-h="706" title="主宣传图（首页轮播）">主宣传 1232×706</button>
+            <button class="preset-chip" type="button" data-w="748" data-h="896" title="竖向宣传图（特卖页）">竖宣传 748×896</button>
+            <button class="preset-chip" type="button" data-w="1438" data-h="810" title="页面背景（可选）">背景 1438×810</button>
+            <button class="preset-chip" type="button" data-w="600" data-h="900" title="库宣传图（库网格）">库宣传 600×900</button>
+            <button class="preset-chip" type="button" data-w="3840" data-h="1240" title="库主页大图">库主页 3840×1240</button>
+            <button class="preset-chip" type="button" data-w="184" data-h="184" title="应用图标">应用图标 184×184</button>
+            <button class="preset-chip" type="button" data-w="256" data-h="256" title="快捷方式图标">图标 256×256</button>
+            <button class="preset-chip" type="button" data-w="800" data-h="450" title="活动封面（16:9）">活动封面 800×450</button>
+          </div>
+          <div class="export-options">
+            <div class="field"><label>输出格式</label>
+              <select id="format">
+                <option value="png" selected>PNG（支持透明）</option>
+                <option value="jpeg">JPEG</option>
+                <option value="webp">WebP（支持透明）</option>
+                <option value="psd">PSD（Photoshop 分层）</option>
+              </select>
+            </div>
+            <div class="field" id="qualityField"><label>画质 <span id="qualityVal">90%</span></label>
+              <input type="range" id="quality" min="10" max="100" value="90">
+            </div>
+            <div class="field" id="psdLayerField" hidden><label>PSD 图层</label>
+              <label class="check-row"><input type="checkbox" id="psdLayers" checked> 保留分层（每个图片一层）</label>
+            </div>
+            <div class="field"><label>适配方式</label>
+              <select id="fitMode">
+                <option value="adapt" selected>自适应贴边（按目标尺寸重排锚点与铺满适配，不变形）</option>
+                <option value="contain">等比适配（居中留边）</option>
+                <option value="fill">铺满拉伸（会变形）</option>
+              </select>
+            </div>
+            <div class="field"><label>背景</label>
+              <label class="check-row"><input type="checkbox" id="transparentBg" checked> 透明底</label>
+              <label class="check-row" id="bgColorRow" style="opacity:.4;"><input type="color" id="bgColor" value="#ffffff"> 背景色</label>
+            </div>
+          </div>
+          <div class="stage-hint" id="psdNote" hidden style="margin-top:8px;">PSD 预览显示合并效果；导出时按层级生成分层文件（保留中文图层名与透明度，旋转/缩放/宽高比适配烘焙到各图层像素）。</div>
         </div>
-        <div class="field" id="qualityField"><label>画质 <span id="qualityVal">90%</span></label>
-          <input type="range" id="quality" min="10" max="100" value="90">
-        </div>
-        <div class="field" id="psdLayerField" hidden><label>PSD 图层</label>
-          <label class="check-row"><input type="checkbox" id="psdLayers" checked> 保留分层（每个图片一层）</label>
-        </div>
-        <div class="field"><label>适配方式</label>
-          <select id="fitMode">
-            <option value="adapt" selected>自适应贴边（按目标尺寸重排锚点与铺满适配，不变形）</option>
-            <option value="contain">等比适配（居中留边）</option>
-            <option value="fill">铺满拉伸（会变形）</option>
-          </select>
-        </div>
-        <div class="field"><label>背景</label>
-          <label class="check-row"><input type="checkbox" id="transparentBg" checked> 透明底</label>
-          <label class="check-row" id="bgColorRow" style="opacity:.4;"><input type="color" id="bgColor" value="#ffffff"> 背景色</label>
-        </div>
-      </div>
-      <div class="stage-hint" id="psdNote" hidden style="margin-top:8px;">PSD 预览显示合并效果；导出时按层级生成分层文件（保留中文图层名与透明度，旋转/缩放/宽高比适配烘焙到各图层像素）。</div>
-      <div class="export-preview">
-        <h3>多尺寸预览</h3>
-        <div class="result-grid" id="preview"></div>
       </div>
     </div>
   </div>
@@ -1495,6 +1517,11 @@
     VIEW_W = w; VIEW_H = h;
   }
 
+  function updateCanvasSizeLabel() {
+    const el = $('canvasSizeLabel');
+    if (el) el.innerHTML = `画布 <b>${canvasW} × ${canvasH}</b>`;
+  }
+
   function render(recordWorld) {
     setupStage();
     animPrimary = getComputedStyle(document.documentElement).getPropertyValue('--primary').trim() || animPrimary;
@@ -1516,9 +1543,7 @@
     const empty = !nodes.some(n => n.type === 'image');
     const emptyEl = $('stageEmpty');
     if (emptyEl) emptyEl.hidden = !empty;
-    const cwEl = $('canvasW'), chEl = $('canvasH');
-    if (cwEl && document.activeElement !== cwEl) cwEl.value = canvasW;
-    if (chEl && document.activeElement !== chEl) chEl.value = canvasH;
+    updateCanvasSizeLabel();
     schedulePreview();
   }
 
@@ -1816,11 +1841,29 @@
       });
     });
   }
+  // 右键菜单「上一层 / 下一层」：与层级视图「上移 / 下移」同源（moveSibling 交换 order），
+  // 上一层 = order 增大（在画布上越靠前、后绘制），下一层 = order 减小（被下层图片覆盖）。
+  function syncCtxLayerBtns(node) {
+    const sibs = childrenOf(node.parentId);
+    const i = sibs.findIndex(s => s.id === node.id);
+    $('ctxLayerUp').disabled = i < 0 || i >= sibs.length - 1; // 已是同级最顶层
+    $('ctxLayerDown').disabled = i <= 0;                       // 已是同级最底层
+  }
+  function ctxMoveLayer(dir) {
+    if (!ctxTargetId) return;
+    const n = getNode(ctxTargetId);
+    if (!n) return;
+    moveSibling(n.id, dir);
+    syncCtxLayerBtns(n);
+  }
+  $('ctxLayerUp').addEventListener('click', () => ctxMoveLayer(1));
+  $('ctxLayerDown').addEventListener('click', () => ctxMoveLayer(-1));
   function showCtxMenu(node, clientX, clientY) {
     ctxTargetId = node.id;
     select(node.id);
     renderCtxAnchors(node);
     syncCtxFitter(node);
+    syncCtxLayerBtns(node);
     const wrap = $('stageWrap');
     const wr = wrap.getBoundingClientRect();
     ctxMenu.hidden = false;
@@ -1918,6 +1961,7 @@
       canvasX = nx; canvasY = ny;
       canvasW = Math.max(16, Math.round(nw));
       canvasH = Math.max(16, Math.round(nh));
+      updateCanvasSizeLabel();
       clampView();
       render();
       return;
@@ -2762,14 +2806,6 @@
   function escapeAttr(s) { return String(s).replace(/[&"]/g, c => ({ '&': '&amp;', '"': '&quot;' }[c])); }
 
   // ---------- 画布尺寸 / 背景 ----------
-  function readCanvasSize() {
-    canvasW = Math.max(16, parseInt($('canvasW').value, 10) || 1920);
-    canvasH = Math.max(16, parseInt($('canvasH').value, 10) || 1080);
-    fitView();
-    render();
-  }
-  $('canvasW').addEventListener('change', readCanvasSize);
-  $('canvasH').addEventListener('change', readCanvasSize);
   function syncBgUI() {
     const fmt = $('format').value;
     const isJpeg = fmt === 'jpeg', isPsd = fmt === 'psd';
@@ -2821,7 +2857,8 @@
   document.querySelectorAll('.preset-chip[data-w]').forEach(ch => {
     ch.addEventListener('click', () => {
       const w = +ch.dataset.w, h = +ch.dataset.h;
-      if (!sizeList.some(s => s.w === w && s.h === h)) sizeList.push({ w, h });
+      const idx = sizeList.findIndex(s => s.w === w && s.h === h);
+      if (idx >= 0) sizeList.splice(idx, 1); else sizeList.push({ w, h });
       renderSizeList();
     });
   });
@@ -3619,8 +3656,6 @@
     canvasY = num(savedCv.y, 0);
     canvasW = savedW;
     canvasH = savedH;
-    $('canvasW').value = canvasW;
-    $('canvasH').value = canvasH;
     const eo = data.exportOptions || {};
     if (Array.isArray(eo.sizeList) && eo.sizeList.length) {
       sizeList = eo.sizeList.map(s => ({ w: Math.max(16, Math.round(num(s && s.w, 16))), h: Math.max(16, Math.round(num(s && s.h, 16))) }));
