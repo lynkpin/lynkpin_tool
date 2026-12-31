@@ -1652,11 +1652,30 @@
     tip.hidden = false;
   }
   function hideTip() { $('handleTip').hidden = true; }
+  // 当前实际绘制顺序：父级先于子级，同父级按 order 升序；后绘制者视觉上位于上层
+  function renderOrderNodes() {
+    const list = [];
+    const visit = (parentId) => {
+      for (const n of childrenOf(parentId)) { list.push(n); visit(n.id); }
+    };
+    visit(null);
+    return list;
+  }
+  // 节点及其所有祖先均可见
+  function isNodeChainVisible(n) {
+    for (let cur = n; cur; cur = cur.parentId ? getNode(cur.parentId) : null) {
+      if (!cur.visible) return false;
+    }
+    return true;
+  }
   function hitTest(x, y, excludeId) {
-    const reversed = nodes.slice().reverse();
-    for (const n of reversed) {
-      if (n.type !== 'image' || !n.visible || !n._world) continue;
+    // 按实际绘制顺序倒序（最上层优先）命中，与层级视图调整后的叠放顺序保持一致
+    const order = renderOrderNodes();
+    for (let i = order.length - 1; i >= 0; i--) {
+      const n = order[i];
+      if (n.type !== 'image' || !n._world) continue;
       if (n.id === excludeId) continue;
+      if (!isNodeChainVisible(n)) continue;
       const t = n._world.transform.inverse();
       const pt = new DOMPoint(x, y).matrixTransform(t);
       const { w: hw, h: hh } = nodeBox(n);
