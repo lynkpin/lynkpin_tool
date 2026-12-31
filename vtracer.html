@@ -79,15 +79,8 @@
     gap:12px; text-align:center; padding:24px; min-height:0; min-width:0; transition:.15s;
   }
   .drop.hover{border-color:var(--accent);background:var(--primary-soft)}
-  .drop .t{font-size:14px;font-weight:600;color:var(--text)}
+  .drop .t{font-size:14px;font-weight:400;color:var(--muted)}
   .drop .s{color:var(--muted);font-size:12px}
-  .pick-btn{
-    margin-top:6px; border:1px solid var(--line); cursor:pointer;
-    background:var(--panel2); color:var(--text); font-size:14px; font-weight:600;
-    padding:11px 20px; border-radius:10px; transition:.15s;
-  }
-  .pick-btn:hover{border-color:var(--accent);background:var(--primary-soft)}
-  .pick-btn:active{transform:scale(.98)}
   /* file 控件用 <label> 包裹并视觉隐藏：label 点击会原生触发文件选择框，
      避免 hidden/display:none/opacity:0 导致 input.click() 在部分浏览器不弹窗 */
   .file-input{
@@ -227,8 +220,6 @@
   button:hover{background:var(--primary-hover)}
   button.secondary{background:var(--panel);color:var(--text);border-color:var(--border)}
   button.secondary:hover{background:var(--primary-soft);border-color:var(--primary);color:var(--primary-text)}
-  .pick-btn{border-radius:8px;background:var(--panel);color:var(--text);border:1px solid var(--border);padding:9px 16px;font-size:13px}
-  .pick-btn:hover{border-color:var(--primary);background:var(--primary-soft)}
   .drop.hover{border-color:var(--primary);background:var(--primary-soft)}
   .layer.orig,.layer.svg{background-image:conic-gradient(#e9edf2 0 25%,#ffffff 0 50%,#e9edf2 0 75%,#ffffff 0);background-size:18px 18px}
   .tag,.zoom-badge{background:rgba(255,255,255,.9);color:var(--text)}
@@ -774,9 +765,8 @@
   <!-- ===== 右侧：拖拽与对比 ===== -->
   <main class="stage">
     <div class="drop" id="drop">
-      <div class="t">把图片拖到这里，或点击下面按钮选择</div>
+      <div class="t">把图片拖到这里，或点击区域选择</div>
       <div class="s">支持 PNG / JPG / GIF / BMP / WebP · 可粘贴剪贴板图片 · 对比时滚轮缩放、拖拽平移查看细节</div>
-      <button type="button" id="pickBtn" class="pick-btn">📂 选择图片</button>
       <label class="file-input" aria-label="选择图片">
         <input type="file" id="fileInput" accept="image/*">
       </label>
@@ -1502,8 +1492,7 @@ async function convertImage(file, options) {
     }).observe($('compare'));
   }
 
-  // 点击空白区域或按钮都能打开文件选择；按钮独立触发，避免点击冒泡重复弹窗
-  $('pickBtn').addEventListener('click', e => { e.stopPropagation(); fileInput.click(); });
+  // 点击区域打开文件选择框
   drop.addEventListener('click', () => fileInput.click());
   fileInput.addEventListener('change', e => { loadFile(e.target.files[0]); fileInput.value = ''; });
   ['dragenter','dragover'].forEach(ev => drop.addEventListener(ev, e => {

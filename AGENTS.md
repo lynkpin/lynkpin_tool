@@ -166,7 +166,7 @@ button{font-family:inherit; border-radius:8px;}
 
 ## 5. 交互与体验细则
 
-- 拖放提示文本样式（全站统一）：单行提示 `.dropzone` 用 `font-size:14px; color:var(--muted); text-align:center;`；两行提示的主行 `.big`/`.t` 用 `font-size:14px; font-weight:600; color:var(--text)`，副行 `.small`/`.s` 用 `font-size:12px; color:var(--muted)`。不要在新页面自创其它字号/字色。
+- 拖放提示文本样式（全站统一）：主提示与副说明都用常规字重、`var(--muted)` 灰色、居中；主提示 `font-size:14px`，副说明 `.small`/`.s` `font-size:12px`。禁止把提示主行写成深色加粗或 `var(--text)`，也不要在 hover/悬浮态把提示文字改成 `var(--primary-text)` 蓝色（拖拽经过 `dragover` 的临时高亮除外）。新页面不要自创其它字号/字色/字重。
 - 键盘：`/` 聚焦搜索（首页）、`Esc` 关闭灯箱/抽屉并清空（首页）。抽屉打开时对背景设 `inert` 做焦点隔离，关闭后焦点返回原元素。
 - 结果预览：图片类结果提供点击放大灯箱（适应窗口 / 100% / 滚轮缩放 / 拖拽平移 / 多张切换 / 下载当前 / Esc 或点遮罩关闭；重跑时自动关闭）。灯箱为暗色查看器。
 - 输出默认遵循用户常用偏好：图片导出默认 **PNG + 透明底**（记忆为 `transparentPref`），切 JPEG 自动禁用透明并回退背景填充。批量下载提供「逐张下载」与零依赖手写 **ZIP（STORE + CRC32 + UTF-8 文件名标志）** 打包，包内沿用原文件名，可选保留子目录结构。

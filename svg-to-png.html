@@ -95,8 +95,7 @@
   /* 未转换时只铺源图：藏起分割条和左右标签，整块可点选区文件 */
   .cmp.solo { cursor: pointer; }
   .cmp.solo .cmp-handle, .cmp.solo .cmp-tag { display: none; }
-  .preview-box.is-empty { cursor: pointer; }
-  .preview-box.is-empty:hover .empty { color: var(--primary-text); }
+  .preview-box.is-empty { cursor: pointer; border: 2px dashed var(--primary); background: var(--panel); }
   /* 全页拖入 .svg 时的高亮提示 */
   .preview-box.dragover { outline: 2px dashed var(--primary); outline-offset: -2px; }
 
