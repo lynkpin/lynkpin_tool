@@ -12,7 +12,9 @@
     --radius:12px;
   }
   *{box-sizing:border-box}
+  /* 整页锁定视口高度：页面自身不产生滚动条，右侧画面区域永远完整可见 */
   html,body{margin:0;height:100%}
+  html{overflow:hidden}
   body{
     background:var(--bg); color:var(--text);
     font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",Roboto,Helvetica,Arial,sans-serif;
@@ -23,28 +25,34 @@
   }
   header h1{font-size:20px;margin:0;letter-spacing:.5px}
   header .sub{color:var(--muted);font-size:13px}
-  header .badge{
-    margin-left:auto; font-size:12px; color:var(--primary-text);
-    border:1px solid var(--line); background:var(--panel); padding:5px 10px; border-radius:999px;
-  }
   .layout{
-    flex:1; display:grid; grid-template-columns:320px 1fr; gap:16px;
-    padding:0 24px 24px; min-height:0;
+    flex:1; display:grid; grid-template-columns:320px minmax(0,1fr); gap:16px;
+    padding:0 24px 20px; min-height:0; min-width:0; overflow:hidden;
   }
   .panel{
     background:var(--panel); border:1px solid var(--line); border-radius:var(--radius);
-    padding:16px; display:flex; flex-direction:column; gap:14px; overflow:hidden; min-height:0;
+    padding:16px; display:flex; flex-direction:column; gap:14px;
+    overflow:hidden; min-height:0; min-width:0;
   }
-  /* 操作按钮固定在面板顶部，下方参数区独立滚动，下拉时按钮始终留在最上面 */
-  .panel-body{flex:1; min-height:0; overflow:auto; display:flex; flex-direction:column; gap:14px;}
+  /* 操作按钮固定在面板顶部，下方参数区可滚动但完全不显示滚动条（横向、纵向都不出现），
+     参数仍可用滚轮 / 触控板滚动查看；同时收紧内边距，让参数尽量一屏可见 */
+  .panel-body{
+    flex:1; min-height:0; min-width:0; overflow-y:auto; overflow-x:hidden;
+    overscroll-behavior:contain;
+    scrollbar-width:none; -ms-overflow-style:none;
+    display:flex; flex-direction:column; gap:12px;
+  }
+  .panel-body::-webkit-scrollbar{width:0; height:0; display:none}
+  .panel-body > *{min-width:0}
   .panel h2{font-size:13px;margin:0;color:var(--muted);text-transform:uppercase;letter-spacing:1px}
   .group{display:flex;flex-direction:column;gap:10px}
-  label{font-size:13px;color:var(--text);display:flex;flex-direction:column;gap:6px}
+  label{font-size:13px;color:var(--text);display:flex;flex-direction:column;gap:6px;min-width:0}
   label .row{display:flex;justify-content:space-between;align-items:center}
   label .val{color:var(--primary-text);font-variant-numeric:tabular-nums}
   select,input[type=range]{
-    width:100%; accent-color:var(--accent);
+    width:100%; max-width:100%; min-width:0; margin:0; accent-color:var(--accent);
   }
+  /* 下拉框的固有宽度由最长选项撑开，会顶出横向滚动条：这里强制不超过面板宽度 */
   select{
     background:var(--panel2); color:var(--text); border:1px solid var(--line);
     border-radius:8px; padding:8px 10px; font-size:13px;
@@ -65,14 +73,14 @@
   .hint{font-size:12px;color:var(--muted);line-height:1.6}
   .drop{
     position:relative;
-    flex:1; border:2px dashed var(--primary); border-radius:var(--radius);
+    flex:1 1 auto; border:2px dashed var(--primary); border-radius:var(--radius);
     background:var(--panel);
     display:flex; flex-direction:column; align-items:center; justify-content:center;
-    gap:12px; text-align:center; padding:24px; min-height:320px; transition:.15s;
+    gap:12px; text-align:center; padding:24px; min-height:0; min-width:0; transition:.15s;
   }
   .drop.hover{border-color:var(--accent);background:var(--primary-soft)}
-  .drop .t{font-size:16px;font-weight:600}
-  .drop .s{color:var(--muted);font-size:13px}
+  .drop .t{font-size:14px;font-weight:600;color:var(--text)}
+  .drop .s{color:var(--muted);font-size:12px}
   .pick-btn{
     margin-top:6px; border:1px solid var(--line); cursor:pointer;
     background:var(--panel2); color:var(--text); font-size:14px; font-weight:600;
@@ -87,10 +95,11 @@
     overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0;
   }
   .file-input input{position:absolute; inset:0; opacity:0; pointer-events:none;}
-  .stage{display:flex;flex-direction:column;gap:12px;min-height:0}
+  /* 右侧舞台铺满剩余空间且不溢出：无论如何缩放窗口，对比画布都完整留在视口内 */
+  .stage{display:flex;flex-direction:column;gap:12px;min-height:0;min-width:0;overflow:hidden}
   /* ===== 同一视口内的滑动分割对比：左 SVG / 右原图 ===== */
   .compare{
-    flex:1; position:relative; min-height:320px; border:1px solid var(--line);
+    flex:1 1 auto; position:relative; min-height:0; min-width:0; border:1px solid var(--line);
     border-radius:var(--radius); overflow:hidden; background:var(--panel);
     touch-action:none; user-select:none; --split:50%;
     --zoom:1; --vx:0px; --vy:0px; cursor:grab;
@@ -163,9 +172,12 @@
   [hidden]{display:none!important}
   .toast{color:var(--warn);font-size:12px}
   @media (max-width:980px){
-    .layout{grid-template-columns:1fr}
-    .panel{overflow:visible}
-    .panel-body{overflow:visible}
+    /* 窄屏改为上下排列，此时恢复页面正常滚动，参数与画面都可滚动查看 */
+    html,body{height:auto;overflow:auto}
+    .layout{grid-template-columns:minmax(0,1fr);overflow:visible}
+    .panel,.stage{overflow:visible}
+    .panel-body{overflow:visible;max-height:none}
+    .drop,.compare{flex:none;min-height:320px}
   }
 
   /* ===== 灵品工具箱 · 统一视觉规范 ===== */
@@ -190,6 +202,11 @@
   }
   .site-brand{display:inline-flex;align-items:center;gap:7px;color:var(--primary-text);font-weight:600;text-decoration:none}
   .site-brand svg{width:16px;height:16px;flex:none}
+  .brand-logo{display:inline-flex;align-items:center;flex:none}
+  .brand-logo .company-logo{height:26px;width:auto;display:block}
+  :root[data-theme="dark"] .brand-logo .logo-light{display:none}
+  :root[data-theme="dark"] .brand-logo .logo-dark{display:block}
+  .brand-logo .logo-dark{display:none}
   .site-brand:hover{color:var(--primary-text)}
   .site-sep{opacity:.45}
   .site-crumb{color:var(--muted)}
@@ -202,9 +219,9 @@
 
 
   :root{--panel2:#f8fafc;--accent2:#60a5fa;--ok:#16a34a;--warn:#d97706;--danger:#dc2626}
-  header{padding:20px 20px 0}
+  header{padding:12px 20px 0}
   header h1{letter-spacing:0}
-  .layout{max-width:1200px;width:100%;margin:0 auto;padding:16px 20px 40px}
+  .layout{max-width:1200px;width:100%;margin:0 auto;padding:12px 20px 16px}
   .panel,.drop,.compare{border-radius:var(--radius);box-shadow:var(--shadow)}
   button{border:1px solid transparent;background:var(--primary);color:var(--on-primary);padding:9px 14px;font-size:13px}
   button:hover{background:var(--primary-hover)}
@@ -599,7 +616,10 @@
 </head>
 <body>
 <div class="site-bar">
-  <a class="site-brand" href="index.html" title="灵品工具箱首页">
+    <a class="brand-logo" href="index.html" title="灵品互娱信息科技有限公司">
+    <img class="company-logo logo-light" src="assets/company-logo-black.png" alt="LYNKPIN GAME 标志">
+    <img class="company-logo logo-dark" src="assets/company-logo-white.png" alt="LYNKPIN GAME 标志">
+  </a>  <a class="site-brand" href="index.html" title="灵品工具箱首页">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M8 7V5a4 4 0 0 1 8 0v2"/></svg>
     <span>灵品工具箱</span>
   </a>
@@ -613,7 +633,6 @@
 <header>
   <h1>位图转矢量图</h1>
   <span class="sub">拖入图片即可在浏览器本地转换，基于 visioncortex VTracer（WebAssembly，Worker 后台运行）</span>
-  <span class="badge">开源 VTracer 1.0 引擎 · 浏览器本地运行</span>
 </header>
 
 <div class="layout">
@@ -1470,6 +1489,18 @@ async function convertImage(file, options) {
     if (typeof resetView === 'function') resetView();
   }
   window.addEventListener('resize', fitCanvas);
+  // 画面区域自身尺寸变化（窗口缩放、拖放区隐藏、布局切换）时重新等比适配，保证画面始终完整显示
+  if (window.ResizeObserver) {
+    let roLast = '';
+    new ResizeObserver(() => {
+      const cmp = $('compare');
+      if (cmp.hidden) return;
+      const key = cmp.clientWidth + 'x' + cmp.clientHeight;
+      if (key === roLast) return;
+      roLast = key;
+      fitCanvas();
+    }).observe($('compare'));
+  }
 
   // 点击空白区域或按钮都能打开文件选择；按钮独立触发，避免点击冒泡重复弹窗
   $('pickBtn').addEventListener('click', e => { e.stopPropagation(); fileInput.click(); });

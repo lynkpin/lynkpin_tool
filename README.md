@@ -112,6 +112,7 @@ Tool/
 # 以下为首页「开源工具」分组的外部项目，仅在 index.html 内置清单中以 GitHub 外链卡片展示，本地无对应 HTML：
 #   Arke / Argus / Tools3000 / MangoDisk / Roomy / marktext（见 README「开源工具」小节链接）
 # assets/oss/                 # 上述开源项目的官方 logo 缓存（svg/png，图片产物，已在 .gitignore 忽略）
+# assets/company-logo-*.png   # 站点品牌 LYNKPIN GAME 标志（浅色/深色两套，顶栏左侧使用）
 ```
 
 ## 浏览器兼容

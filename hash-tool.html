@@ -71,9 +71,9 @@
     font-size: 26px; font-weight: 700;
   }
   .dropzone.dragover .icon { background: #fff; }
-  .dropzone .big { font-size: 15px; font-weight: 600; color: var(--text); }
+  .dropzone .big { font-size: 14px; font-weight: 600; color: var(--text); }
   .dropzone.dragover .big { color: var(--primary-text); }
-  .dropzone .small { font-size: 12px; }
+  .dropzone .small { font-size: 12px; color: var(--muted); }
 
   /* 选项行 */
   .opts {
@@ -226,6 +226,11 @@
   }
   .site-brand{display:inline-flex;align-items:center;gap:7px;color:var(--primary-text);font-weight:600;text-decoration:none}
   .site-brand svg{width:16px;height:16px;flex:none}
+  .brand-logo{display:inline-flex;align-items:center;flex:none}
+  .brand-logo .company-logo{height:26px;width:auto;display:block}
+  :root[data-theme="dark"] .brand-logo .logo-light{display:none}
+  :root[data-theme="dark"] .brand-logo .logo-dark{display:block}
+  .brand-logo .logo-dark{display:none}
   .site-brand:hover{color:var(--primary-text)}
   .site-sep{opacity:.45}
   .site-crumb{color:var(--muted)}
@@ -632,7 +637,10 @@
 </head>
 <body>
 <div class="site-bar">
-  <a class="site-brand" href="index.html" title="灵品工具箱首页">
+    <a class="brand-logo" href="index.html" title="灵品互娱信息科技有限公司">
+    <img class="company-logo logo-light" src="assets/company-logo-black.png" alt="LYNKPIN GAME 标志">
+    <img class="company-logo logo-dark" src="assets/company-logo-white.png" alt="LYNKPIN GAME 标志">
+  </a>  <a class="site-brand" href="index.html" title="灵品工具箱首页">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M8 7V5a4 4 0 0 1 8 0v2"/></svg>
     <span>灵品工具箱</span>
   </a>

@@ -82,7 +82,33 @@ button{font-family:inherit; border-radius:8px;}
 
 ### 2.4 顶栏 `.site-bar`（品牌栏）
 
-`<body>` 起始放置，含：品牌（返回首页，内联 SVG 工具箱图标）+ 面包屑 + 「全部工具 ↗」+ 「公司主页 ↗」(`https://lynkpin.github.io/web/`，`target="_blank" rel="noopener noreferrer"`) + 主题切换按钮 `.theme-toggle`（太阳/月亮双 SVG，靠 `.icon-sun/.icon-moon` 切换显隐）+ 设置按钮 `#settingsBtn`。基准页 `image-grid-collage.html` 第 590–601 行可整段复制。
+`<body>` 起始放置，**从左到右固定顺序**如下，子页面必须与首页 `index.html` 完全一致：
+
+1. **品牌 logo 链接** `.brand-logo`（返回首页）：内嵌浅色/深色两套 LYNKPIN GAME 标志，禁止只放一套：
+
+```html
+<a class="brand-logo" href="index.html" title="灵品互娱信息科技有限公司">
+  <img class="company-logo logo-light" src="assets/company-logo-black.png" alt="LYNKPIN GAME 标志">
+  <img class="company-logo logo-dark" src="assets/company-logo-white.png" alt="LYNKPIN GAME 标志">
+</a>
+```
+
+2. **工具箱品牌链接** `.site-brand`（内联 SVG 工具箱图标 + `<span>灵品工具箱</span>`，返回首页）。
+3. 分隔符 `.site-sep`（`/`）+ 面包屑 `.site-crumb`（当前工具名，与 §1 名称一致）。
+4. 「全部工具 ↗」`.site-home` → 「公司主页 ↗」`.site-company`(`https://lynkpin.github.io/web/`，`target="_blank" rel="noopener noreferrer"`)。
+5. 主题切换按钮 `.theme-toggle`（太阳/月亮双 SVG，靠 `.icon-sun/.icon-moon` 切换显隐）+ 设置按钮 `#settingsBtn`。
+
+品牌 logo 配套 CSS（随主题切换显隐，高度 26px，宽度自适应）：
+
+```css
+.brand-logo{display:inline-flex;align-items:center;flex:none}
+.brand-logo .company-logo{height:26px;width:auto;display:block}
+:root[data-theme="dark"] .brand-logo .logo-light{display:none}
+:root[data-theme="dark"] .brand-logo .logo-dark{display:block}
+.brand-logo .logo-dark{display:none}
+```
+
+> 注意：`.brand-logo` 必须排在 `.site-brand` **之前**；logo 资源走相对路径 `assets/company-logo-*.png`，不要外链 CDN。基准页 `index.html` 顶栏与 `image-grid-collage.html` 可整段复制。
 
 ### 2.5 设置抽屉（外观设置）
 
@@ -140,6 +166,7 @@ button{font-family:inherit; border-radius:8px;}
 
 ## 5. 交互与体验细则
 
+- 拖放提示文本样式（全站统一）：单行提示 `.dropzone` 用 `font-size:14px; color:var(--muted); text-align:center;`；两行提示的主行 `.big`/`.t` 用 `font-size:14px; font-weight:600; color:var(--text)`，副行 `.small`/`.s` 用 `font-size:12px; color:var(--muted)`。不要在新页面自创其它字号/字色。
 - 键盘：`/` 聚焦搜索（首页）、`Esc` 关闭灯箱/抽屉并清空（首页）。抽屉打开时对背景设 `inert` 做焦点隔离，关闭后焦点返回原元素。
 - 结果预览：图片类结果提供点击放大灯箱（适应窗口 / 100% / 滚轮缩放 / 拖拽平移 / 多张切换 / 下载当前 / Esc 或点遮罩关闭；重跑时自动关闭）。灯箱为暗色查看器。
 - 输出默认遵循用户常用偏好：图片导出默认 **PNG + 透明底**（记忆为 `transparentPref`），切 JPEG 自动禁用透明并回退背景填充。批量下载提供「逐张下载」与零依赖手写 **ZIP（STORE + CRC32 + UTF-8 文件名标志）** 打包，包内沿用原文件名，可选保留子目录结构。
@@ -154,7 +181,7 @@ button{font-family:inherit; border-radius:8px;}
 2. **CSS 花括号平衡**：`{` 与 `}` 数量一致。
 3. **DOM 引用完整性**：脚本 `getElementById`/`querySelector` 引用的 id/class 在 HTML 中都存在（尤其 §2.5 的 ID 契约）。
 4. **HTML 标签平衡**：关键容器开闭配对。
-5. **主题一致性**：`lp-settings`/`lp-theme`、`.theme-toggle`、`.site-bar` 存在且与基准页逐字一致；无硬编码强调色。
+5. **主题一致性**：`lp-settings`/`lp-theme`、`.theme-toggle`、`.site-bar` 存在且与基准页逐字一致；顶栏含 `.brand-logo` 双色品牌标志（浅/深两套图都在）、顺序为 logo → `.site-brand` → 面包屑；无硬编码强调色。
 6. **功能冒烟**（图片/算法类）：优先用本机 Chrome headless 端到端跑一遍核心链路（如 `drawImage` 像素核对、导出下载、无 JS 报错），必要时截图核对深浅两态布局。
 7. **登记一致性**：`index.html` `BUILTIN` 条目、各页 `title/h1/面包屑`、`README.md` 三处名称/描述一致；导航条目与磁盘 HTML 一一对应。
 
@@ -170,7 +197,7 @@ button{font-family:inherit; border-radius:8px;}
 - [ ] `<title>` = `{中文名} · 灵品工具箱`；`.site-crumb`/`h1`/首页名/README 名一致
 - [ ] 复制 §2.1 设计令牌、§2.2 主题系统 CSS + 深色覆盖
 - [ ] 无硬编码强调色，全部走 `--primary/--on-primary/--primary-text/...`
-- [ ] `.site-bar` 顶栏（品牌 / 全部工具 / 公司主页 / 主题 / 设置）
+- [ ] `.site-bar` 顶栏（品牌 logo `.brand-logo` 双色标志 / 工具箱品牌 / 面包屑 / 全部工具 / 公司主页 / 主题 / 设置）
 - [ ] 设置抽屉 HTML + §2.5 DOM ID 齐全
 - [ ] 注入与基准页逐字一致的主题 IIFE
 - [ ] 文件类工具复用 §3 拖放同步快照模块

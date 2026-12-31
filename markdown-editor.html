@@ -48,7 +48,6 @@
   }
 
   *{box-sizing:border-box;margin:0;padding:0}
-  html,body{height:100%}
   body{
     font-family:"Segoe UI","PingFang SC","Microsoft YaHei",system-ui,-apple-system,sans-serif;
     background:var(--bg);color:var(--text);display:flex;flex-direction:column;
@@ -58,8 +57,8 @@
 
   /* ============ 顶栏 ============ */
   .topbar{
-    display:flex;align-items:center;gap:12px;padding:14px 20px 10px;
-    max-width:1440px;width:100%;margin:0 auto;
+    display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 20px 10px;
+    max-width:none;width:100%;margin:0 auto;
   }
   .topbar .title h1{font-size:19px;font-weight:700;letter-spacing:.2px}
   .topbar .title p{color:var(--muted);font-size:12.5px;margin-top:2px}
@@ -80,7 +79,7 @@
   .toolbar{
     display:flex;flex-wrap:wrap;align-items:center;gap:6px;
     background:var(--toolbar-bg);border:1px solid var(--border);border-radius:12px;
-    padding:8px 12px;margin:0 auto 12px;max-width:1400px;width:calc(100% - 40px);
+    padding:8px 12px;margin:0 auto 12px;max-width:none;width:calc(100% - 40px);
     box-shadow:var(--shadow);
   }
   .tool-group{display:flex;flex-wrap:wrap;gap:3px;align-items:center}
@@ -103,16 +102,18 @@
   }
   .mode-switch button.active{background:var(--primary);color:var(--on-primary)}
 
+  /* ============ 顶部吸顶区 ============ */
+  .top-sticky{position:sticky;top:0;z-index:60;background:var(--bg)}
+
   /* ============ 主区 ============ */
   .main{
-    flex:1;display:flex;gap:0;padding:0 20px;max-width:1440px;width:100%;margin:0 auto;
-    min-height:0;
+    display:flex;gap:0;padding:0 20px;max-width:none;width:100%;margin:0 auto;
   }
   .panel{
     flex:1;display:flex;background:var(--panel);border:1px solid var(--border);
-    border-radius:12px;overflow:hidden;box-shadow:var(--shadow);min-width:0;
+    border-radius:12px;overflow:clip;box-shadow:var(--shadow);min-width:0;
   }
-  .pane{display:flex;flex-direction:column;min-width:0;min-height:0}
+  .pane{display:flex;flex-direction:column;min-width:0}
   .pane-editor{flex:1 1 50%}
   .pane-preview{flex:1 1 50%;border-left:1px solid var(--border)}
 
@@ -130,27 +131,27 @@
   .pane-head .meta{color:var(--muted);font-size:11.5px}
 
   /* 编辑区：行号 + textarea */
-  .editor-wrap{flex:1;display:flex;min-height:0;position:relative}
+  .editor-wrap{display:flex;position:relative;align-items:flex-start}
   .gutter{
-    flex:0 0 46px;overflow:hidden;padding:14px 0;border-right:1px solid var(--border);
+    flex:0 0 46px;padding:14px 0;border-right:1px solid var(--border);
     background:var(--panel-2);user-select:none;text-align:right;
   }
   .gutter div{
-    padding-right:12px;font-family:"Consolas","SF Mono",monospace;font-size:13px;line-height:1.75;
+    padding-right:12px;font-family:"Consolas","SF Mono",monospace;font-size:13.5px;line-height:1.75;
     color:var(--muted);height:1.75em;
   }
   #editor{
-    flex:1;border:0;outline:0;resize:none;padding:14px 16px;min-width:0;
+    flex:1;width:100%;border:0;outline:0;resize:none;padding:14px 16px;min-width:0;
     font-family:"Consolas","SF Mono","Courier New",monospace;font-size:13.5px;line-height:1.75;
-    background:var(--panel);color:var(--text);tab-size:2;
+    background:var(--panel);color:var(--text);tab-size:2;height:auto;overflow-y:hidden;
   }
   #editor::placeholder{color:var(--muted)}
 
   /* 预览区 */
   #preview{
-    flex:1;overflow:auto;padding:18px 26px;font-size:14.5px;line-height:1.8;color:var(--text);position:relative;
+    overflow:visible;padding:18px 26px;font-size:14.5px;line-height:1.8;color:var(--text);position:relative;
   }
-  #preview h1,#preview h2,#preview h3,#preview h4,#preview h5,#preview h6{margin:18px 0 10px;line-height:1.35;font-weight:700;scroll-margin-top:12px}
+  #preview h1,#preview h2,#preview h3,#preview h4,#preview h5,#preview h6{margin:18px 0 10px;line-height:1.35;font-weight:700;scroll-margin-top:130px}
   #preview h1{font-size:1.7em;border-bottom:1px solid var(--border);padding-bottom:6px}
   #preview h2{font-size:1.45em;border-bottom:1px solid var(--border);padding-bottom:6px}
   #preview h3{font-size:1.25em}
@@ -183,10 +184,18 @@
 
   /* ============ 大纲 ============ */
   .outline{
-    flex:0 0 230px;border-left:1px solid var(--border);overflow:auto;background:var(--panel-2);
-    padding:12px 0;display:flex;flex-direction:column;
+    flex:0 0 230px;border-left:1px solid var(--border);background:var(--panel-2);
+    border-radius:0 11px 11px 0;display:flex;flex-direction:column;
   }
-  .outline-head{padding:4px 16px 10px;font-size:12px;color:var(--muted);letter-spacing:.5px}
+  /* 大纲内容跟着视口吸顶：页面滚到哪儿，它都留在顶部可视区 */
+  .outline-inner{
+    position:sticky;top:var(--outline-top, 132px);
+    display:flex;flex-direction:column;min-height:0;
+    max-height:calc(100vh - var(--outline-top, 132px) - 14px);
+    padding:12px 0;
+  }
+  .outline-head{padding:4px 16px 10px;font-size:12px;color:var(--muted);letter-spacing:.5px;flex:none}
+  #outlineList{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain}
   .outline-item{
     padding:6px 16px 6px 20px;font-size:13px;color:var(--text-2);cursor:pointer;
     border-left:2px solid transparent;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
@@ -201,14 +210,14 @@
   /* ============ 状态栏 ============ */
   .statusbar{
     display:flex;flex-wrap:wrap;gap:18px;padding:9px 22px;font-size:12.5px;color:var(--muted);
-    max-width:1440px;width:100%;margin:0 auto;
+    max-width:none;width:100%;margin:0 auto;
   }
   .statusbar b{color:var(--text-2);font-weight:600}
   .statusbar .saved{margin-left:auto}
 
   /* ============ 操作区 ============ */
   .actions{
-    display:flex;flex-wrap:wrap;gap:8px;padding:0 20px 18px;max-width:1440px;width:100%;margin:0 auto;
+    display:flex;flex-wrap:wrap;gap:8px;align-items:center;
   }
   .actions button{
     border:1px solid var(--border);background:var(--panel);color:var(--text-2);
@@ -248,7 +257,7 @@
     .topbar{padding:12px 12px 8px}
     .toolbar{margin:0 auto 10px;width:calc(100% - 24px)}
     .statusbar{padding:9px 12px}
-    .actions{padding:0 12px 14px}
+    .actions{width:100%;justify-content:flex-start}
     .doc-name{min-width:0;flex:1}
   }
 
@@ -282,6 +291,11 @@
   }
   .site-brand{display:inline-flex;align-items:center;gap:7px;color:var(--primary-text);font-weight:600;text-decoration:none}
   .site-brand svg{width:16px;height:16px;flex:none}
+  .brand-logo{display:inline-flex;align-items:center;flex:none}
+  .brand-logo .company-logo{height:26px;width:auto;display:block}
+  :root[data-theme="dark"] .brand-logo .logo-light{display:none}
+  :root[data-theme="dark"] .brand-logo .logo-dark{display:block}
+  .brand-logo .logo-dark{display:none}
   .site-brand:hover{color:var(--primary-text)}
   .site-sep{opacity:.45}
   .site-crumb{color:var(--muted)}
@@ -293,10 +307,10 @@
   button{font-family:inherit;border-radius:8px}
 
 
-  .topbar{max-width:1200px;padding:20px 20px 0}
+  .topbar{max-width:none;padding:20px 20px 0}
   .topbar .title h1{font-size:20px}
-  .toolbar{max-width:1160px;width:calc(100% - 40px)}
-  .main{max-width:1200px;padding:0 20px 40px}
+  .toolbar{max-width:none;width:calc(100% - 40px)}
+  .main{max-width:none;padding:0 20px 40px}
   .panel{border-radius:var(--radius);box-shadow:var(--shadow)}
 
 
@@ -678,8 +692,12 @@
 </script>
 </head>
 <body>
+<div class="top-sticky">
 <div class="site-bar">
-  <a class="site-brand" href="index.html" title="灵品工具箱首页">
+    <a class="brand-logo" href="index.html" title="灵品互娱信息科技有限公司">
+    <img class="company-logo logo-light" src="assets/company-logo-black.png" alt="LYNKPIN GAME 标志">
+    <img class="company-logo logo-dark" src="assets/company-logo-white.png" alt="LYNKPIN GAME 标志">
+  </a>  <a class="site-brand" href="index.html" title="灵品工具箱首页">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M8 7V5a4 4 0 0 1 8 0v2"/></svg>
     <span>灵品工具箱</span>
   </a>
@@ -698,6 +716,15 @@
   </div>
   <input class="doc-name" id="docName" type="text" placeholder="文档名称" maxlength="60">
   <div class="spacer"></div>
+  <div class="actions">
+    <button class="primary" id="btnExport">导出 .md</button>
+    <button class="blue" id="btnImport">导入 .md</button>
+    <button id="btnCopyMd">复制 Markdown</button>
+    <button id="btnCopyHtml">复制 HTML</button>
+    <button id="btnSample">示例文档</button>
+    <button class="danger" id="btnClear">清空</button>
+    <input type="file" id="fileInput" accept=".md,.markdown,.txt" hidden>
+  </div>
 </div>
 
 <!-- 工具栏 -->
@@ -739,6 +766,7 @@
     <button data-mode="preview">预览</button>
   </div>
 </div>
+</div>
 
 <!-- 主区 -->
 <div class="main">
@@ -765,8 +793,10 @@
     </section>
 
     <aside class="outline" id="outline">
-      <div class="outline-head">大纲</div>
-      <div id="outlineList"></div>
+      <div class="outline-inner">
+        <div class="outline-head">大纲</div>
+        <div id="outlineList"></div>
+      </div>
     </aside>
   </div>
 </div>
@@ -781,16 +811,7 @@
   <span class="saved" id="statSaved">尚未保存</span>
 </div>
 
-<!-- 操作区 -->
-<div class="actions">
-  <button class="primary" id="btnExport">导出 .md</button>
-  <button class="blue" id="btnImport">导入 .md</button>
-  <button id="btnCopyMd">复制 Markdown</button>
-  <button id="btnCopyHtml">复制 HTML</button>
-  <button id="btnSample">示例文档</button>
-  <button class="danger" id="btnClear">清空</button>
-  <input type="file" id="fileInput" accept=".md,.markdown,.txt" hidden>
-</div>
+<!-- 操作区已移至顶部 .topbar -->
 
 <div class="toast" id="toast"></div>
 
@@ -1043,7 +1064,14 @@ function render(){
   renderOutline();
   updateStats(src);
   renderGutter(src);
+  autoGrow();
   saveDraft();
+}
+
+/* 文本域随内容自动撑高，由整页滚动，不出现内部滚动条 */
+function autoGrow(){
+  editor.style.height = 'auto';
+  editor.style.height = editor.scrollHeight + 'px';
 }
 
 function scheduleRender(){
@@ -1058,7 +1086,6 @@ function renderGutter(src){
   let html = '';
   for(let k = 1; k <= n; k++) html += `<div>${k}</div>`;
   gutter.innerHTML = html;
-  gutter.scrollTop = editor.scrollTop;
 }
 
 /* ---------- 统计 ---------- */
@@ -1099,7 +1126,11 @@ outlineList.addEventListener('click', e => {
   const item = e.target.closest('.outline-item');
   if(!item) return;
   const el = preview.querySelector('#' + item.dataset.id);
-  if(el) preview.scrollTo({ top: el.offsetTop - 16, behavior: 'smooth' });
+  if(!el) return;
+  const header = document.querySelector('.top-sticky');
+  const offset = (header ? header.offsetHeight : 0) + 12;
+  const top = el.getBoundingClientRect().top + window.scrollY - offset;
+  window.scrollTo({ top, behavior: 'smooth' });
 });
 
 /* 预览滚动时高亮当前大纲 */
@@ -1114,7 +1145,7 @@ function setupOutlineObserver(){
           it.classList.toggle('active', it.dataset.id === id));
       }
     });
-  }, { root: preview, rootMargin: '0px 0px -80% 0px', threshold: 0 });
+  }, { root: null, rootMargin: '0px 0px -80% 0px', threshold: 0 });
   preview.querySelectorAll('h1,h2,h3,h4').forEach(h => outlineObserver.observe(h));
 }
 
@@ -1228,14 +1259,20 @@ editor.addEventListener('keydown', e => {
   if(e.key === 'Enter'){ handleEnter(e); return; }
 });
 
-/* 滚动联动：编辑 → 预览 */
-editor.addEventListener('scroll', () => {
-  gutter.scrollTop = editor.scrollTop;
-  const max = editor.scrollHeight - editor.clientHeight;
-  const ratio = max > 0 ? editor.scrollTop / max : 0;
-  const pMax = preview.scrollHeight - preview.clientHeight;
-  preview.scrollTop = ratio * pMax;
-});
+/* 窗口尺寸变化时重新撑高文本域，仍由整页滚动 */
+window.addEventListener('resize', () => { autoGrow(); syncOutlineTop(); });
+
+/* ---------- 大纲吸顶高度：跟随顶部吸顶区（顶栏+工具栏）实际高度 ---------- */
+function syncOutlineTop(){
+  const sticky = document.querySelector('.top-sticky');
+  const h = sticky ? Math.ceil(sticky.getBoundingClientRect().height) : 0;
+  document.documentElement.style.setProperty('--outline-top', (h + 12) + 'px');
+}
+syncOutlineTop();
+if(window.ResizeObserver){
+  const stickyEl = document.querySelector('.top-sticky');
+  if(stickyEl) new ResizeObserver(syncOutlineTop).observe(stickyEl);
+}
 
 /* ---------- 工具栏动作 ---------- */
 function insertLink(){

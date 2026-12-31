@@ -23,28 +23,18 @@
   header h1 { font-size: 20px; font-weight: 700; }
   header p { margin-top: 6px; font-size: 13px; color: var(--muted); line-height: 1.6; }
 
-  .wrap { display: flex; gap: 20px; padding: 12px 28px 28px; flex-wrap: wrap; align-items: flex-start; }
+  .wrap { display: flex; flex-direction: column; gap: 20px; padding: 12px 28px 28px; }
   .panel {
     background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
     padding: 16px; box-shadow: 0 1px 3px rgba(16,24,40,.06);
   }
   .panel h2 { font-size: 14px; font-weight: 600; margin-bottom: 12px; }
-  .src-panel { flex: 0 1 360px; min-width: 300px; }
-  .param-panel { flex: 0 1 320px; min-width: 280px; }
-  .out-panel { flex: 1 1 400px; min-width: 300px; }
-
-  .dropzone {
-    border: 2px dashed var(--primary); border-radius: 12px; min-height: 180px;
-    display: flex; align-items: center; justify-content: center; flex-direction: column;
-    gap: 10px; color: var(--muted); cursor: pointer; padding: 16px; text-align: center;
-    transition: border-color .15s, background .15s;
-  }
-  .dropzone.dragover { border-color: var(--accent); background: var(--accent-soft); color: var(--primary-text); }
-  .dropzone .big { font-size: 15px; font-weight: 600; }
-  .dropzone .small { font-size: 12px; }
+  /* 参数横向铺开，不再挤成一条窄栏 */
+  .param-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px 20px; }
+  .out-panel { flex: none; width: 100%; }
 
   .preview-box {
-    border: 1px solid var(--line); border-radius: 12px; min-height: 180px;
+    border: 1px solid var(--line); border-radius: 12px; min-height: clamp(240px, 34vh, 340px);
     background:
       linear-gradient(45deg, #e9edf1 25%, transparent 25%),
       linear-gradient(-45deg, #e9edf1 25%, transparent 25%),
@@ -53,23 +43,69 @@
     background-size: 16px 16px; background-position: 0 0, 0 8px, 8px -8px, -8px 0;
     display: flex; align-items: center; justify-content: center; padding: 12px;
   }
-  .preview-box svg, .preview-box img { max-width: 100%; max-height: 240px; width: auto; height: auto; display: block; }
-  .empty { color: var(--muted); font-size: 13px; text-align: center; padding: 20px; }
+  .preview-box svg, .preview-box img { max-width: 100%; max-height: 180px; width: auto; height: auto; display: block; }
+  .empty { color: var(--muted); font-size: 14px; text-align: center; padding: 20px; }
+  /* 结果区整宽显示，给足高度才能看清位图细节（有结果时才撑高） */
+  .out-panel .preview-box.has-cmp { min-height: clamp(360px, 60vh, 780px); }
 
-  .paste-area { margin-top: 12px; }
-  .paste-area textarea {
-    width: 100%; min-height: 90px; resize: vertical; border: 1px solid var(--line);
-    border-radius: 10px; padding: 10px; font-family: ui-monospace, Consolas, monospace;
-    font-size: 12px; color: var(--text);
+  /* ===== 转换前后滑动分割对比：左 源 SVG / 右 PNG 结果 ===== */
+  .cmp {
+    position: relative; flex: 1 1 100%; align-self: stretch; width: 100%;
+    min-height: 320px; overflow: hidden; border-radius: 10px;
+    touch-action: none; user-select: none; cursor: grab;
+    --split: 50%; --zoom: 1; --vx: 0px; --vy: 0px;
   }
-  .paste-area textarea:focus { outline: none; border-color: var(--accent); }
+  .cmp.grabbing { cursor: grabbing; }
+  .cmp-layer { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 14px; }
+  /* 两层共用同一个尺寸的画布盒，保证左右严格对齐、可逐像素对比 */
+  .cmp-canvas {
+    width: var(--cw, 100%); height: var(--ch, 100%); display: block;
+    transform: translate(var(--vx, 0px), var(--vy, 0px)) scale(var(--zoom, 1));
+    transform-origin: center center;
+  }
+  .cmp .cmp-canvas img, .cmp .cmp-canvas > div { width: 100%; height: 100%; display: block; max-width: none; max-height: none; }
+  .cmp .cmp-canvas img { object-fit: contain; }
+  .cmp .cmp-canvas svg { width: 100%; height: 100%; display: block; max-width: none; max-height: none; }
+  /* 顶层（源 SVG）按分割位置裁掉右半部分 */
+  .cmp-layer.top { clip-path: inset(0 calc(100% - var(--split, 50%)) 0 0); }
+  .cmp img, .cmp svg { -webkit-user-drag: none; user-drag: none; }
+  .cmp-handle {
+    position: absolute; top: 0; bottom: 0; left: var(--split, 50%); width: 2px;
+    background: var(--primary); transform: translateX(-1px); cursor: ew-resize; z-index: 5;
+  }
+  .cmp-handle:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+  .cmp-grip {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    width: 36px; height: 36px; border-radius: 50%; background: var(--primary);
+    border: 2px solid #fff; color: var(--on-primary); font-size: 13px; letter-spacing: 1px;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, .28);
+  }
+  .cmp-tag {
+    position: absolute; top: 8px; z-index: 4; font-size: 12px; padding: 3px 10px;
+    border-radius: 999px; background: var(--panel); border: 1px solid var(--line); color: var(--text);
+  }
+  .cmp-tag.l { left: 8px; }
+  .cmp-tag.r { right: 8px; }
+  .cmp-zoom {
+    position: absolute; right: 8px; bottom: 8px; z-index: 4; font-size: 12px; padding: 3px 9px;
+    border-radius: 999px; background: var(--panel); border: 1px solid var(--line);
+    color: var(--muted); font-variant-numeric: tabular-nums;
+  }
+  /* 未转换时只铺源图：藏起分割条和左右标签，整块可点选区文件 */
+  .cmp.solo { cursor: pointer; }
+  .cmp.solo .cmp-handle, .cmp.solo .cmp-tag { display: none; }
+  .preview-box.is-empty { cursor: pointer; }
+  .preview-box.is-empty:hover .empty { color: var(--primary-text); }
+  /* 全页拖入 .svg 时的高亮提示 */
+  .preview-box.dragover { outline: 2px dashed var(--primary); outline-offset: -2px; }
 
   .param { margin-bottom: 16px; }
   .param label { display: block; font-size: 13px; margin-bottom: 6px; }
   .param select, .param input[type=number], .param input[type=color] {
     font: inherit; border: 1px solid var(--line); border-radius: 9px; padding: 8px 10px; background: #fff;
   }
-  .param select { width: 100%; }
+  .param select, .param input[type=number] { width: 100%; }
   .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
   .row input[type=number] { width: 120px; }
   .hint { font-size: 11px; color: var(--muted); margin-top: 4px; line-height: 1.5; }
@@ -80,6 +116,7 @@
   .bg-options input[type=color] { width: 42px; height: 28px; border: 1px solid var(--line); border-radius: 6px; padding: 2px; background: #fff; }
 
   .toolbar { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+  .toolbar--top { margin-top: 0; margin-bottom: 12px; }
   button {
     font: inherit; border: 1px solid var(--line); background: #fff; color: var(--text);
     border-radius: 9px; padding: 8px 14px; cursor: pointer; font-size: 13px;
@@ -115,6 +152,11 @@
   }
   .site-brand{display:inline-flex;align-items:center;gap:7px;color:var(--primary-text);font-weight:600;text-decoration:none}
   .site-brand svg{width:16px;height:16px;flex:none}
+  .brand-logo{display:inline-flex;align-items:center;flex:none}
+  .brand-logo .company-logo{height:26px;width:auto;display:block}
+  :root[data-theme="dark"] .brand-logo .logo-light{display:none}
+  :root[data-theme="dark"] .brand-logo .logo-dark{display:block}
+  .brand-logo .logo-dark{display:none}
   .site-brand:hover{color:var(--primary-text)}
   .site-sep{opacity:.45}
   .site-crumb{color:var(--muted)}
@@ -129,7 +171,6 @@
   header{padding:20px 20px 0}
   .wrap{max-width:1200px;margin:0 auto;padding:16px 20px 60px}
   .panel{border-radius:var(--radius);box-shadow:var(--shadow)}
-  .dropzone{border-color:var(--primary)}
 
 
   /* ===== 灵品工具箱 · 主题系统 ===== */
@@ -164,8 +205,7 @@
   :root[data-theme="dark"] .site-bar{color:var(--muted)}
 
   :root[data-theme="dark"] .panel{background:var(--panel);border-color:var(--border)}
-  :root[data-theme="dark"] .dropzone{border-color:var(--primary)}
-  :root[data-theme="dark"] .param select,:root[data-theme="dark"] .param input,:root[data-theme="dark"] .paste-area textarea,:root[data-theme="dark"] .bg-options input[type=color]{background:var(--panel-2);border-color:var(--border);color:var(--text)}
+  :root[data-theme="dark"] .param select,:root[data-theme="dark"] .param input,:root[data-theme="dark"] .bg-options input[type=color]{background:var(--panel-2);border-color:var(--border);color:var(--text)}
   :root[data-theme="dark"] button{background:var(--panel-2);border-color:var(--border);color:var(--text)}
   :root[data-theme="dark"] button:hover{background:var(--hover);border-color:var(--primary)}
   :root[data-theme="dark"] button.primary{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
@@ -511,7 +551,10 @@
 </head>
 <body>
 <div class="site-bar">
-  <a class="site-brand" href="index.html" title="灵品工具箱首页">
+    <a class="brand-logo" href="index.html" title="灵品互娱信息科技有限公司">
+    <img class="company-logo logo-light" src="assets/company-logo-black.png" alt="LYNKPIN GAME 标志">
+    <img class="company-logo logo-dark" src="assets/company-logo-white.png" alt="LYNKPIN GAME 标志">
+  </a>  <a class="site-brand" href="index.html" title="灵品工具箱首页">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M8 7V5a4 4 0 0 1 8 0v2"/></svg>
     <span>灵品工具箱</span>
   </a>
@@ -524,82 +567,78 @@
 </div>
 <header>
   <h1>矢量图转位图</h1>
-  <p>拖入 SVG 文件或粘贴源码，按原始矢量轮廓在高分辨率画布上重新栅格化，支持放大倍数、自定义宽度与背景色，导出无损 PNG。整个过程在浏览器本地完成。</p>
+  <p>把 .svg 文件拖到页面里（或直接 Ctrl+V 粘贴 SVG 源码），会立刻自动转成 PNG 并显示在下方大框里；再要调整放大倍数、宽度或背景色时，改完点一次转换即可。拖动分割条可左右滑动对比矢量原图与位图效果，滚轮缩放能放大查看边缘细节。整个过程在浏览器本地完成。</p>
 </header>
 
 <div class="wrap">
-  <!-- 源 SVG -->
-  <section class="panel src-panel">
-    <h2>源 SVG</h2>
-    <div id="dropzone" class="dropzone">
-      <div class="big">点击选择 或 直接把 .svg 文件拖到这里</div>
-      <div class="small">也可以在下方粘贴 SVG 源码后点「载入源码」</div>
-    </div>
-    <div class="preview-box" id="srcPreview" style="margin-top:12px; display:none;">
-      <span id="srcEmpty" class="empty">SVG 预览</span>
-    </div>
-    <div class="paste-area">
-      <textarea id="pasteInput" placeholder="粘贴 &lt;svg ...&gt; ... &lt;/svg&gt; 源码"></textarea>
-      <div class="toolbar">
-        <button id="loadPasteBtn">载入源码</button>
-      </div>
-    </div>
-  </section>
-
-  <!-- 参数 -->
+  <!-- 导出参数 -->
   <section class="panel param-panel">
     <h2>导出参数</h2>
+    <div class="param-grid">
+      <div class="param">
+        <label>放大倍数（按 SVG 原始尺寸）</label>
+        <select id="scale">
+          <option value="1" selected>1×（原始尺寸）</option>
+          <option value="2">2×（高清）</option>
+          <option value="3">3×（超高清）</option>
+          <option value="4">4×（极清）</option>
+          <option value="5">5×（超高分辨率）</option>
+        </select>
+        <div class="hint">矢量图放大不会失真；倍数越高 PNG 像素越大、文件越大。</div>
+      </div>
 
-    <div class="param">
-      <label>放大倍数（按 SVG 原始尺寸）</label>
-      <select id="scale">
-        <option value="1">1×（原始尺寸）</option>
-        <option value="2" selected>2×（高清）</option>
-        <option value="3">3×（超高清）</option>
-        <option value="4">4×（极清）</option>
-        <option value="5">5×（超高分辨率）</option>
-      </select>
-      <div class="hint">矢量图放大不会失真；倍数越高 PNG 像素越大、文件越大。</div>
-    </div>
-
-    <div class="param">
-      <label>自定义导出宽度（像素，填写后覆盖倍数）</label>
-      <div class="row">
+      <div class="param">
+        <label>自定义导出宽度（像素，填写后覆盖倍数）</label>
         <input type="number" id="customWidth" min="1" step="1" placeholder="留空则用倍数">
-        <span class="hint">最大单边限制 8000px</span>
+        <div class="hint">最大单边限制 8000px</div>
       </div>
-    </div>
 
-    <div class="param">
-      <label>背景色</label>
-      <div class="bg-options">
-        <label><input type="radio" name="bg" value="transparent" checked> 透明背景（保留 Alpha 通道）</label>
-        <label><input type="radio" name="bg" value="white"> 白色背景</label>
-        <label><input type="radio" name="bg" value="custom"> 自定义颜色
-          <input type="color" id="customColor" value="#ffffff">
-        </label>
+      <div class="param">
+        <label>背景色</label>
+        <div class="bg-options">
+          <label><input type="radio" name="bg" value="transparent" checked> 透明背景（保留 Alpha 通道）</label>
+          <label><input type="radio" name="bg" value="white"> 白色背景</label>
+          <label><input type="radio" name="bg" value="custom"> 自定义颜色
+            <input type="color" id="customColor" value="#ffffff">
+          </label>
+        </div>
       </div>
-    </div>
 
-    <div class="param">
-      <label>边缘平滑</label>
-      <div class="hint">已启用最高质量抗锯齿（imageSmoothingQuality: high），保证曲线与文字边缘平滑。</div>
+      <div class="param">
+        <label>边缘平滑</label>
+        <div class="hint">已启用最高质量抗锯齿（imageSmoothingQuality: high），保证曲线与文字边缘平滑。</div>
+      </div>
     </div>
   </section>
 
-  <!-- 结果 -->
+  <!-- 下半区：整宽的大结果框 -->
   <section class="panel out-panel">
-    <h2>PNG 结果</h2>
-    <div class="preview-box">
-      <span id="resultEmpty" class="empty">等待加载 SVG…</span>
-      <img id="resultImg" alt="PNG 结果" style="display:none;">
-    </div>
-    <div class="meta" id="meta"></div>
-    <div class="status" id="status"></div>
-    <div class="toolbar">
+    <div class="toolbar toolbar--top">
       <button id="convertBtn" class="primary" disabled>转成高清 PNG</button>
       <button id="downloadBtn" disabled>下载 PNG</button>
     </div>
+    <div class="preview-box is-empty" id="cmpBox">
+      <span id="resultEmpty" class="empty">把 .svg 文件拖到这里，或点击选择文件（也可 Ctrl+V 粘贴 SVG 源码）</span>
+      <div class="cmp" id="cmp" hidden>
+        <!-- 底层：右侧 PNG 结果（完整显示） -->
+        <div class="cmp-layer">
+          <div class="cmp-canvas"><img id="resultImg" alt="PNG 结果" draggable="false" style="display:none;"></div>
+        </div>
+        <!-- 顶层：左侧源 SVG（裁剪宽度跟随分割条） -->
+        <div class="cmp-layer top">
+          <div class="cmp-canvas"><div id="cmpSvgBody"></div></div>
+        </div>
+        <span class="cmp-tag l">源 SVG</span>
+        <span class="cmp-tag r">PNG 结果</span>
+        <span class="cmp-zoom" id="cmpZoom">100%</span>
+        <!-- 竖直分割滑块 -->
+        <div class="cmp-handle" id="cmpHandle" role="separator" aria-label="拖动对比转换前后的渲染效果" tabindex="0">
+          <span class="cmp-grip">⟨⟩</span>
+        </div>
+      </div>
+    </div>
+    <div class="meta" id="meta"></div>
+    <div class="status" id="status"></div>
   </section>
 </div>
 
@@ -611,12 +650,7 @@
 
   var MAX_SIDE = 8000;
 
-  var dropzone    = document.getElementById('dropzone');
   var fileInput   = document.getElementById('fileInput');
-  var srcPreview  = document.getElementById('srcPreview');
-  var srcEmpty    = document.getElementById('srcEmpty');
-  var pasteInput  = document.getElementById('pasteInput');
-  var loadPasteBtn= document.getElementById('loadPasteBtn');
   var convertBtn  = document.getElementById('convertBtn');
   var downloadBtn = document.getElementById('downloadBtn');
   var resultImg   = document.getElementById('resultImg');
@@ -626,6 +660,11 @@
   var scaleSel    = document.getElementById('scale');
   var customWidth = document.getElementById('customWidth');
   var customColor = document.getElementById('customColor');
+  var cmp         = document.getElementById('cmp');
+  var cmpBox      = document.getElementById('cmpBox');
+  var cmpHandle   = document.getElementById('cmpHandle');
+  var cmpSvgBody  = document.getElementById('cmpSvgBody');
+  var cmpZoomLbl  = document.getElementById('cmpZoom');
 
   var state = {
     svgText: '',
@@ -634,6 +673,8 @@
     pngBlob: null,
     pngUrl: null
   };
+
+  var convertSeq = 0; // 连续载入时只认最后一次转换结果
 
   /* ---------- 尺寸解析 ---------- */
 
@@ -664,24 +705,29 @@
 
   function loadSvgText(text) {
     text = (text || '').trim();
-    if (!text) { statusEl.textContent = '内容为空，请先提供 SVG 源码或文件。'; return; }
+    if (!text) { statusEl.textContent = '内容为空，请先拖入 SVG 文件或粘贴 SVG 源码。'; return; }
     try {
       var parsed = parseSvg(text);
       state.svgText = text;
       state.intrinsicW = parsed.w;
       state.intrinsicH = parsed.h;
 
-      // 源预览：补宽高属性避免内联 SVG 被压成 0×0
-      srcPreview.innerHTML = text;
-      var svgEl = srcPreview.querySelector('svg');
-      svgEl.setAttribute('width', parsed.w);
-      svgEl.setAttribute('height', parsed.h);
-      srcPreview.style.display = 'flex';
-      srcEmpty.style.display = 'none';
+      // 换了源图：上一张的 PNG 结果作废
+      if (state.pngUrl) { URL.revokeObjectURL(state.pngUrl); state.pngUrl = null; }
+      state.pngBlob = null;
+      resultImg.removeAttribute('src');
+      resultImg.style.display = 'none';
+      downloadBtn.disabled = true;
+      resultEmpty.style.display = 'none';
+      meta.textContent = '';
+
+      // 源图直接在下方大框里显示
+      showSource();
 
       convertBtn.disabled = false;
-      statusEl.textContent = '已载入 SVG（' + Math.round(parsed.w) + ' × ' + Math.round(parsed.h) + '），可设置参数后转换。';
-      meta.textContent = '';
+
+      // 载入即自动转换一次，省掉再点按钮
+      convert(true);
     } catch (err) {
       statusEl.textContent = '解析失败：' + (err && err.message ? err.message : err);
     }
@@ -697,30 +743,61 @@
     reader.readAsText(file, 'utf-8');
   }
 
-  dropzone.addEventListener('click', function () { fileInput.click(); });
   fileInput.addEventListener('change', function () {
     loadFile(fileInput.files[0]);
     fileInput.value = '';
   });
-  loadPasteBtn.addEventListener('click', function () { loadSvgText(pasteInput.value); });
 
-  ['dragover', 'dragenter'].forEach(function (ev) {
-    dropzone.addEventListener(ev, function (e) {
-      e.preventDefault(); e.stopPropagation();
-      dropzone.classList.add('dragover');
-    });
+  // 结果大框：没东西时点击打开文件选择；已有源图时点击也可重选（转换后点击则是拖拽平移）
+  cmpBox.addEventListener('click', function (e) {
+    if (e.target.closest('#cmpHandle')) return;
+    if (!state.pngBlob) fileInput.click();
   });
-  ['dragleave', 'drop'].forEach(function (ev) {
-    dropzone.addEventListener(ev, function (e) {
-      e.preventDefault(); e.stopPropagation();
-      dropzone.classList.remove('dragover');
-    });
+
+  // 整个页面都能接 .svg 拖放：拖进来直接在下方的结果大框里显示
+  var dragDepth = 0;
+  function isSvgFile(f) {
+    return !!f && (/\.svg$/i.test(f.name || '') || f.type === 'image/svg+xml');
+  }
+  window.addEventListener('dragenter', function (e) {
+    e.preventDefault();
+    dragDepth++;
+    cmpBox.classList.add('dragover');
   });
-  dropzone.addEventListener('drop', function (e) {
-    loadFile(e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]);
+  window.addEventListener('dragover', function (e) { e.preventDefault(); });
+  window.addEventListener('dragleave', function (e) {
+    e.preventDefault();
+    dragDepth = Math.max(0, dragDepth - 1);
+    if (!dragDepth) cmpBox.classList.remove('dragover');
   });
-  ['dragover', 'drop'].forEach(function (ev) {
-    window.addEventListener(ev, function (e) { e.preventDefault(); });
+  window.addEventListener('drop', function (e) {
+    e.preventDefault();
+    dragDepth = 0;
+    cmpBox.classList.remove('dragover');
+    var files = e.dataTransfer && e.dataTransfer.files;
+    if (!files || !files.length) {
+      statusEl.textContent = '没有读到文件，请把 .svg 文件从资源管理器拖进来。';
+      return;
+    }
+    var f = files[0];
+    if (!isSvgFile(f)) {
+      statusEl.textContent = '只支持 .svg 文件，当前拖入的是「' + (f.name || '未知文件') + '」。';
+      return;
+    }
+    loadFile(f);
+  });
+
+  // 也可以直接 Ctrl+V 粘贴 SVG 源码（或复制的 .svg 文件）
+  document.addEventListener('paste', function (e) {
+    var cd = e.clipboardData;
+    if (!cd) return;
+    var files = cd.files;
+    if (files && files.length && isSvgFile(files[0])) { loadFile(files[0]); return; }
+    var text = cd.getData && cd.getData('text/plain');
+    if (text && /<svg[\s>]/i.test(text)) {
+      e.preventDefault();
+      loadSvgText(text);
+    }
   });
 
   /* ---------- 参数读取 ---------- */
@@ -749,13 +826,160 @@
     return null; // 透明
   }
 
+  /* ---------- 转换前后滑动对比 ---------- */
+
+  var cmpZoomLv = 1, cmpPanX = 0, cmpPanY = 0;
+  var CMP_MIN_ZOOM = 0.5, CMP_MAX_ZOOM = 12;
+  var splitDragging = false, panning = false, panStart = null;
+
+  function cmpApplyView() {
+    cmp.style.setProperty('--zoom', cmpZoomLv);
+    cmp.style.setProperty('--vx', cmpPanX + 'px');
+    cmp.style.setProperty('--vy', cmpPanY + 'px');
+    cmpZoomLbl.textContent = Math.round(cmpZoomLv * 100) + '%';
+  }
+  function cmpResetView() { cmpZoomLv = 1; cmpPanX = 0; cmpPanY = 0; cmpApplyView(); }
+
+  // 两层共用同尺寸画布：按源 SVG 比例在对比区内等比缩放，保证左右逐像素对齐
+  function fitCmpCanvas() {
+    if (cmp.hidden || !state.intrinsicW || !state.intrinsicH) return;
+    var pad = 28; // 两侧 .cmp-layer padding 14px ×2
+    var availW = cmp.clientWidth - pad;
+    var availH = cmp.clientHeight - pad;
+    if (availW <= 0 || availH <= 0) return;
+    var s = Math.min(availW / state.intrinsicW, availH / state.intrinsicH);
+    cmp.style.setProperty('--cw', Math.max(1, Math.floor(state.intrinsicW * s)) + 'px');
+    cmp.style.setProperty('--ch', Math.max(1, Math.floor(state.intrinsicH * s)) + 'px');
+  }
+
+  function setSplitPct(pct) {
+    pct = Math.min(100, Math.max(0, pct));
+    cmp.style.setProperty('--split', pct + '%');
+  }
+  function setSplit(clientX) {
+    var rect = cmp.getBoundingClientRect();
+    if (!rect.width) return;
+    setSplitPct(((clientX - rect.left) / rect.width) * 100);
+  }
+
+  // 把 SVG 强制铺满共享画布盒，保证与右侧 PNG 严格对齐
+  function renderSource() {
+    cmpSvgBody.innerHTML = state.svgText;
+    var svgEl = cmpSvgBody.querySelector('svg');
+    if (svgEl) {
+      if (!svgEl.getAttribute('viewBox')) {
+        svgEl.setAttribute('viewBox', '0 0 ' + state.intrinsicW + ' ' + state.intrinsicH);
+      }
+      svgEl.setAttribute('width', '100%');
+      svgEl.setAttribute('height', '100%');
+      svgEl.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+    }
+  }
+
+  // 只有源图、还没转换：整块铺满大框，藏起分割条
+  function showSource() {
+    renderSource();
+    cmp.hidden = false;
+    cmp.classList.add('solo');
+    cmpBox.classList.add('has-cmp');
+    cmpBox.classList.remove('is-empty');
+    fitCmpCanvas();
+    cmpResetView();
+    setSplitPct(100);
+  }
+
+  // 转换完成：切成左右滑动对比
+  function showCompare() {
+    renderSource();
+    cmp.hidden = false;
+    cmp.classList.remove('solo');
+    cmpBox.classList.add('has-cmp'); // 有结果时结果框撑到整屏大图尺寸
+    fitCmpCanvas();
+    cmpResetView();
+    setSplitPct(50);
+  }
+
+  cmpHandle.addEventListener('pointerdown', function (e) {
+    splitDragging = true;
+    e.preventDefault();
+    try { cmpHandle.setPointerCapture(e.pointerId); } catch (_) { /* 合成事件无活动指针时忽略 */ }
+    setSplit(e.clientX);
+  });
+  cmp.addEventListener('pointermove', function (e) {
+    if (panning) {
+      cmpPanX = panStart.x0 + (e.clientX - panStart.x);
+      cmpPanY = panStart.y0 + (e.clientY - panStart.y);
+      cmpApplyView();
+    } else if (splitDragging) {
+      setSplit(e.clientX);
+    }
+  });
+  function cmpPointerUp() { splitDragging = false; panning = false; cmp.classList.remove('grabbing'); }
+  cmp.addEventListener('pointerup', cmpPointerUp);
+  cmp.addEventListener('pointercancel', cmpPointerUp);
+
+  // 拖拽平移（按在分割条以外的区域）；只看源图时保留原生点击去选区文件
+  cmp.addEventListener('pointerdown', function (e) {
+    if (cmp.classList.contains('solo')) return;
+    if (e.target.closest('#cmpHandle') || e.button !== 0) return;
+    e.preventDefault();
+    panning = true;
+    panStart = { x: e.clientX, y: e.clientY, x0: cmpPanX, y0: cmpPanY };
+    try { cmp.setPointerCapture(e.pointerId); } catch (_) { /* 忽略 */ }
+    cmp.classList.add('grabbing');
+  });
+  // 屏蔽浏览器原生图片/矢量图拖拽，避免与平移手势抢事件
+  cmp.addEventListener('dragstart', function (e) { e.preventDefault(); });
+
+  // 滚轮以光标为中心缩放，方便放大看边缘与文字的栅格化差异
+  cmp.addEventListener('wheel', function (e) {
+    e.preventDefault();
+    var rect = cmp.getBoundingClientRect();
+    var px = e.clientX - rect.left, py = e.clientY - rect.top;
+    var cx = rect.width / 2, cy = rect.height / 2;
+    var factor = Math.exp(-e.deltaY * 0.0015);
+    var nz = Math.min(CMP_MAX_ZOOM, Math.max(CMP_MIN_ZOOM, cmpZoomLv * factor));
+    var ratio = nz / cmpZoomLv;
+    cmpPanX = px - cx - ratio * (px - cx - cmpPanX);
+    cmpPanY = py - cy - ratio * (py - cy - cmpPanY);
+    cmpZoomLv = nz;
+    cmpApplyView();
+  }, { passive: false });
+
+  // 双击空白处复位缩放与平移；双击分割条把分割线居中
+  cmp.addEventListener('dblclick', function (e) {
+    if (!e.target.closest('#cmpHandle')) cmpResetView();
+  });
+  cmpHandle.addEventListener('dblclick', function () { setSplitPct(50); });
+  // 键盘左右键微调分割位置（聚焦分割条时）
+  cmpHandle.addEventListener('keydown', function (e) {
+    var cur = parseFloat(cmp.style.getPropertyValue('--split')) || 50;
+    if (e.key === 'ArrowLeft') { setSplitPct(cur - 5); e.preventDefault(); }
+    if (e.key === 'ArrowRight') { setSplitPct(cur + 5); e.preventDefault(); }
+  });
+
+  window.addEventListener('resize', fitCmpCanvas);
+  if (window.ResizeObserver) {
+    var cmRoLast = '';
+    new ResizeObserver(function () {
+      if (cmp.hidden) return;
+      var key = cmp.clientWidth + 'x' + cmp.clientHeight;
+      if (key === cmRoLast) return;
+      cmRoLast = key;
+      fitCmpCanvas();
+    }).observe(cmp);
+  }
+
   /* ---------- 转换 ---------- */
 
-  function convert() {
+  function convert(auto) {
     if (!state.svgText) return;
+    var mySeq = ++convertSeq;
     convertBtn.disabled = true;
     downloadBtn.disabled = true;
-    statusEl.textContent = '正在高清渲染…';
+    statusEl.textContent = auto
+      ? '已载入 SVG（' + Math.round(state.intrinsicW) + ' × ' + Math.round(state.intrinsicH) + '），正在自动转换…'
+      : '正在高清渲染…';
 
     var size = readTargetSize();
     var bg = readBackground();
@@ -765,6 +989,7 @@
     var img = new Image();
 
     img.onload = function () {
+      if (mySeq !== convertSeq) { URL.revokeObjectURL(url); return; }
       try {
         var canvas = document.createElement('canvas');
         canvas.width = size.w;
@@ -784,6 +1009,7 @@
 
         canvas.toBlob(function (pngBlob) {
           URL.revokeObjectURL(url);
+          if (mySeq !== convertSeq) return; // 已被更新的转换取代
           if (!pngBlob) {
             statusEl.textContent = '导出失败：画布可能被外部图片跨域污染，请移除 SVG 中的外链图片后重试。';
             convertBtn.disabled = false;
@@ -796,11 +1022,12 @@
           resultImg.src = state.pngUrl;
           resultImg.style.display = 'block';
           resultEmpty.style.display = 'none';
+          showCompare();
 
           var kb = (pngBlob.size / 1024).toFixed(1);
           meta.innerHTML = '导出尺寸：' + size.w + ' × ' + size.h + ' px ｜ 文件大小：' + kb + ' KB' +
             ' ｜ 背景：' + (bg || '透明');
-          statusEl.textContent = '转换完成，可下载 PNG；调整参数后可重新转换。';
+          statusEl.textContent = '转换完成，可下载 PNG；拖动分割条对比前后差异，滚轮可缩放查看边缘细节。';
           downloadBtn.disabled = false;
           convertBtn.disabled = false;
         }, 'image/png');
@@ -813,6 +1040,7 @@
 
     img.onerror = function () {
       URL.revokeObjectURL(url);
+      if (mySeq !== convertSeq) return;
       statusEl.textContent = 'SVG 加载失败：源码可能包含浏览器无法解析的内容或外部依赖。';
       convertBtn.disabled = false;
     };
@@ -820,7 +1048,7 @@
     img.src = url;
   }
 
-  convertBtn.addEventListener('click', convert);
+  convertBtn.addEventListener('click', function () { convert(false); });
 
   downloadBtn.addEventListener('click', function () {
     if (!state.pngBlob) return;

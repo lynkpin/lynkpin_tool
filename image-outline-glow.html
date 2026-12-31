@@ -131,9 +131,11 @@
     background: var(--primary-soft);
     color: var(--primary-text);
   }
-  .slider-row { display: flex; align-items: center; gap: 10px; }
+  .slider-row { display: flex; align-items: center; gap: 10px; min-height: 38px; }
   input[type="range"] { width: 130px; }
   .field.disabled, .slider-row.disabled { opacity: .45; pointer-events: none; }
+  /* 双选段控（只有 2 个选项）等分两列，避免沿用三列网格时右侧留出空列 */
+  .seg.seg-2 { grid-template-columns: repeat(2, 1fr); }
 
   /* ===== 灵品工具箱 · 统一视觉规范 ===== */
   :root{
@@ -157,6 +159,11 @@
   }
   .site-brand{display:inline-flex;align-items:center;gap:7px;color:var(--primary-text);font-weight:600;text-decoration:none}
   .site-brand svg{width:16px;height:16px;flex:none}
+  .brand-logo{display:inline-flex;align-items:center;flex:none}
+  .brand-logo .company-logo{height:26px;width:auto;display:block}
+  :root[data-theme="dark"] .brand-logo .logo-light{display:none}
+  :root[data-theme="dark"] .brand-logo .logo-dark{display:block}
+  .brand-logo .logo-dark{display:none}
   .site-brand:hover{color:var(--primary-text)}
   .site-sep{opacity:.45}
   .site-crumb{color:var(--muted)}
@@ -607,7 +614,10 @@
 </head>
 <body>
 <div class="site-bar">
-  <a class="site-brand" href="index.html" title="灵品工具箱首页">
+    <a class="brand-logo" href="index.html" title="灵品互娱信息科技有限公司">
+    <img class="company-logo logo-light" src="assets/company-logo-black.png" alt="LYNKPIN GAME 标志">
+    <img class="company-logo logo-dark" src="assets/company-logo-white.png" alt="LYNKPIN GAME 标志">
+  </a>  <a class="site-brand" href="index.html" title="灵品工具箱首页">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M8 7V5a4 4 0 0 1 8 0v2"/></svg>
     <span>灵品工具箱</span>
   </a>
@@ -668,15 +678,19 @@
       </div>
       <div class="field" id="outlineColorGroup">
         <label>描边颜色</label>
-        <div class="seg" id="outlineColorMode" style="min-width:0;">
-          <button type="button" data-mode="auto" class="active" title="自动取图片轮廓最外层颜色">自动取色</button>
-          <button type="button" data-mode="custom" title="使用指定颜色">自定义</button>
+        <div class="slider-row">
+          <div class="seg seg-2" id="outlineColorMode">
+            <button type="button" data-mode="auto" class="active" title="自动取图片轮廓最外层颜色">自动取色</button>
+            <button type="button" data-mode="custom" title="使用指定颜色">自定义</button>
+          </div>
+          <div class="slider-row disabled" id="outlineColorPickRow">
+            <input type="color" id="outlineColor" value="#000000" disabled>
+          </div>
         </div>
-        <div class="slider-row" id="outlineColorPickRow">
-          <input type="color" id="outlineColor" value="#000000">
-        </div>
+      </div>
+      <div class="field" id="outlineTintGroup">
+        <label title="在自动取到的轮廓色基础上加深 / 提亮">明度</label>
         <div class="slider-row" id="outlineTintRow">
-          <span class="file-info" title="在自动取到的轮廓色基础上加深 / 提亮">明度</span>
           <input type="range" id="outlineTint" min="-60" max="60" step="1" value="0" aria-label="自动取色的明度修正">
           <span class="file-info" id="outlineTintVal">0</span>
         </div>
@@ -999,6 +1013,8 @@
   window.addEventListener('drop', (e) => { e.preventDefault(); dragDepth = 0; dz.classList.remove('dragover'); handleDrop(e); });
 
   // ===== 参数控件联动 =====
+  // 描边颜色模式：自动取轮廓色 / 自定义（先声明，供下方联动函数共用）
+  let outlineColorMode = 'auto';
   function syncModeUI() {
     const mode = $('mode').value;
     const hasOutline = mode !== 'glow';
@@ -1007,23 +1023,25 @@
       $(id).classList.toggle('disabled', !hasOutline));
     ['glowRadiusGroup', 'glowColorGroup', 'glowOpacityGroup'].forEach((id) =>
       $(id).classList.toggle('disabled', !hasGlow));
+    syncOutlineColorUI();
+  }
+  function syncOutlineColorUI() {
+    const auto = outlineColorMode === 'auto';
+    const hasOutline = $('mode').value !== 'glow';
+    $('outlineColorPickRow').classList.toggle('disabled', auto);
+    $('outlineColor').disabled = auto;
+    $('outlineTintRow').classList.toggle('disabled', !auto);
+    $('outlineTint').disabled = !auto;
+    // 明度只在「自动取色 + 当前生效描边」时才可用，否则整块置灰
+    $('outlineTintGroup').classList.toggle('disabled', !auto || !hasOutline);
+    document.querySelectorAll('#outlineColorMode button').forEach((b) =>
+      b.classList.toggle('active', b.dataset.mode === outlineColorMode));
   }
   $('mode').addEventListener('change', () => { syncModeUI(); if (imageItems.length) process(); });
   $('outlineWidth').addEventListener('input', () => { $('outlineWidthVal').textContent = $('outlineWidth').value + 'px'; });
   $('outlineTint').addEventListener('input', () => {
     $('outlineTintVal').textContent = $('outlineTint').value;
   });
-  // 描边颜色模式：自动取轮廓色 / 自定义
-  let outlineColorMode = 'auto';
-  function syncOutlineColorUI() {
-    const auto = outlineColorMode === 'auto';
-    $('outlineColorPickRow').classList.toggle('disabled', auto);
-    $('outlineColor').disabled = auto;
-    $('outlineTintRow').classList.toggle('disabled', !auto);
-    $('outlineTint').disabled = !auto;
-    document.querySelectorAll('#outlineColorMode button').forEach((b) =>
-      b.classList.toggle('active', b.dataset.mode === outlineColorMode));
-  }
   $('outlineColorMode').addEventListener('click', (e) => {
     const b = e.target.closest('button[data-mode]');
     if (!b) return;
@@ -1033,7 +1051,6 @@
   });
   $('outlineColor').addEventListener('input', () => { if (imageItems.length) process(); });
   $('outlineTint').addEventListener('input', () => { if (imageItems.length) process(); });
-  syncOutlineColorUI();
   $('glowRadius').addEventListener('input', () => { $('glowRadiusVal').textContent = $('glowRadius').value + 'px'; });
   $('glowOpacity').addEventListener('input', () => { $('glowOpacityVal').textContent = $('glowOpacity').value + '%'; });
   $('quality').addEventListener('input', () => { $('qualityVal').textContent = $('quality').value + '%'; });
