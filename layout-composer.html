@@ -119,8 +119,9 @@
   .settings-btn svg{width:15px;height:15px}
 
   /* ===== 三栏工作区 ===== */
-  .app { display: grid; grid-template-columns: 216px minmax(0,1fr) 264px; gap: 16px; align-items: start; }
+  .app { display: grid; grid-template-columns: 216px minmax(0,1fr) 264px; gap: 16px; align-items: start; height: calc(100vh - 188px); }
   .col { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+  .col-stage { min-width: 0; }
   .app.left-collapsed { grid-template-columns: 0 minmax(0,1fr) 264px; }
   .app.right-collapsed { grid-template-columns: 216px minmax(0,1fr) 0; }
   .app.left-collapsed.right-collapsed { grid-template-columns: 0 minmax(0,1fr) 0; }
@@ -166,7 +167,7 @@
   .stage-wrap {
     position: relative; border: 1px solid var(--border); border-radius: var(--radius);
     background: var(--stage-bg);
-    min-height: 460px; display: flex; align-items: center; justify-content: center; overflow: hidden;
+    flex: 1; min-height: 420px; display: flex; align-items: center; justify-content: center; overflow: hidden;
     touch-action: none;
   }
   .stage-empty { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; color: var(--stage-text); pointer-events: none; }
@@ -177,7 +178,7 @@
   .stage-empty .actions { pointer-events: auto; margin-top: 0; }
   .stage-wrap.dragover { border-color: var(--primary); background: var(--primary-soft); }
   #stageCanvas {
-    display: block; max-width: 100%; max-height: 62vh; cursor: default;
+    display: block; width: 100%; height: 100%; max-width: none; max-height: none; cursor: default;
     background: transparent;
   }
   .handle-tip {
@@ -771,7 +772,7 @@
   let canvasW = 1920, canvasH = 1080;
   let canvasX = 0, canvasY = 0;
   // 视口（场景查看器）固定逻辑尺寸；view 为场景→视口变换
-  const VIEW_W = 1200, VIEW_H = 620;
+  let VIEW_W = 1200, VIEW_H = 620;
   let view = { zoom: 1, ox: 0, oy: 0 };
   let results = []; // { canvas, name, w, h, format, quality }
   let inputSeq = 0;
@@ -1210,9 +1211,12 @@
   }
 
   function setupStage() {
-    stage.width = VIEW_W;
-    stage.height = VIEW_H;
-    stage.style.aspectRatio = VIEW_W + ' / ' + VIEW_H;
+    const wrap = $('stageWrap');
+    const w = Math.max(320, wrap.clientWidth);
+    const h = Math.max(320, wrap.clientHeight);
+    if (stage.width !== w) stage.width = w;
+    if (stage.height !== h) stage.height = h;
+    VIEW_W = w; VIEW_H = h;
   }
 
   function render(recordWorld) {
@@ -1582,8 +1586,7 @@
       }
       if (h && HANDLE_CURSOR[h]) {
         stage.style.cursor = HANDLE_CURSOR[h];
-        const stretchTip = stretchX(node) || stretchY(node);
-        showTip(stretchTip ? '拖拽调整大小 · 拉伸锚点下宽高自由调整' : '拖拽调整大小 · 默认保持宽高比，按住 <kbd>Shift</kbd> 自由调整', e.clientX, e.clientY);
+        showTip('拖拽调整大小 · 默认保持宽高比，按住 <kbd>Shift</kbd> 自由调整', e.clientX, e.clientY);
         return;
       }
       if (node) {
@@ -1648,7 +1651,7 @@
       // 用拖拽起始时刻的初始变换反变换鼠标点，避免随当前缩放后的变换回环抖动
       const t = drag.origTransform.inverse();
       const pt = new DOMPoint(p.x, p.y).matrixTransform(t);
-      applyResize(n, drag.mode, pt, drag.orig, e.shiftKey);
+      applyResize(n, drag.mode, pt, drag.orig, e.shiftKey, true);
     } else if (drag.mode === 'rotate') {
       const pivot = new DOMPoint(0, 0).matrixTransform(n._world.transform);
       const ang = Math.atan2(p.y - pivot.y, p.x - pivot.x);
@@ -1695,7 +1698,9 @@
   // 按手柄方向（nw/n/ne/e/se/s/sw/w）调整元素矩形，固定对边；
   // 无论锚点是否为「拉伸」，都在同一父局部包围盒上计算，再由 applyRectToAnchor 反写，
   // 保证四角 / 四边拖拽表现完全一致。
-  function applyResize(n, mode, pt, orig, shiftKey) {
+  // ignoreStretch：拖拽缩放期间临时挂起锚点拉伸设置——比例规则按普通锚点处理（默认等比），
+  // 松手后锚点拉伸配置原样保留，继续用于随父级自适应。
+  function applyResize(n, mode, pt, orig, shiftKey, ignoreStretch) {
     const parent = n.parentId ? getNode(n.parentId) : null;
     const pr = parent ? { x: 0, y: 0, w: parent.size.w, h: parent.size.h }
                       : { x: canvasX, y: canvasY, w: canvasW, h: canvasH };
@@ -1709,8 +1714,10 @@
     if (mode.includes('n')) T = pt.y;
     let w = Math.max(10, R - L), h = Math.max(10, B - T);
     // 比例规则：普通锚点默认保持宽高比（按住 Shift 自由调整）；
-    // 拉伸锚点下图片按边距自由拉伸，不锁比例，与 Unity 拉伸行为一致。
-    const keepRatio = !shiftKey && !stretchX(n) && !stretchY(n);
+    // 拉伸锚点本会自由拉伸，但拖拽缩放期间通过 ignoreStretch 临时忽略该设置，
+    // 与普通锚点一致地默认等比，松开鼠标后再恢复锚点拉伸。
+    const stretchActive = !ignoreStretch && (stretchX(n) || stretchY(n));
+    const keepRatio = !shiftKey && !stretchActive;
     if (keepRatio) {
       const ratio = W0 / H0;
       const kx = w / W0, ky = h / H0;
@@ -2577,6 +2584,8 @@
   // 初始
   fitView();
   setupStage(); render(); refreshTree();
+  // 舞台容器尺寸变化（窗口缩放、侧栏收起/展开）时同步视口并重绘
+  new ResizeObserver(() => { setupStage(); clampView(); render(); }).observe($('stageWrap'));
   // 首次进入自动播放新手引导
   if (!localStorage.getItem('lp-tour-done')) requestAnimationFrame(startTour);
   // 切换深浅主题后重绘画布底板
