@@ -16,6 +16,7 @@
     --shadow: 0 1px 2px rgba(16,24,40,.04), 0 4px 14px rgba(16,24,40,.03);
   }
   * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
   body {
     margin: 0;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
@@ -136,7 +137,7 @@
   }
   .col-toggle:hover { background: var(--hover); color: var(--primary-text); border-color: var(--primary-border); }
   @media (max-width: 1100px) {
-    .app { grid-template-columns: 1fr; }
+    .app { grid-template-columns: 1fr; height: auto; }
   }
 
   /* 层级树 */
@@ -217,6 +218,8 @@
   /* 属性面板 */
   .inspector-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .inspector-grid .full { grid-column: 1 / -1; }
+  .inspector-grid .field, .anchor-raw .field { min-width: 0; }
+  .inspector-grid select, .anchor-raw select { width: 100%; min-width: 0; }
   .group-label {
     grid-column: 1 / -1; font-size: 12px; font-weight: 600; color: var(--primary-text);
     padding-top: 6px; border-top: 1px solid var(--line);
@@ -232,6 +235,20 @@
   .anchor-collapse.open .caret { transform: rotate(90deg); }
   .anchor-raw { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .anchor-raw[hidden] { display: none; }
+  .fitter-hint {
+    grid-column: 1 / -1; font-size: 11px; line-height: 1.55; color: var(--text-2);
+    background: var(--panel-2); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px;
+  }
+  .fitter-hint[hidden] { display: none; }
+  .fitter-quick { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; }
+  .screen-scale-fields { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding-top: 8px; border-top: 1px dashed var(--line); }
+  .screen-scale-fields[hidden] { display: none; }
+  .screen-row { display: flex; align-items: center; gap: 6px; min-width: 0; }
+  .screen-row input[type="number"] { flex: 1; min-width: 0; }
+  .screen-row .x { color: var(--muted); font-size: 12px; }
+  .screen-row .btn { flex: none; }
+  .inspector-grid input:disabled, .apreset button.ap-cell:disabled { opacity: .42; cursor: not-allowed; }
+  .t-fitter { color: var(--primary-text); font-size: 11px; flex: none; }
   .inspector-empty { color: var(--muted); font-size: 13px; padding: 16px 4px; }
   .seg-row { display: flex; flex-wrap: wrap; gap: 8px; }
   /* Unity 风格锚点预设面板（4 列 Left/Center/Right/Stretch × 4 行 Top/Middle/Bottom/Stretch） */
@@ -256,7 +273,7 @@
     box-shadow: 0 0 0 1px var(--primary);
   }
   .apreset button.ap-cell svg { width: 32px; height: 26px; display: block; }
-  .check-row { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+  .check-row { display: flex; flex-direction: row; align-items: center; gap: 8px; font-size: 13px; }
   .check-row input { width: 16px; height: 16px; accent-color: var(--primary); }
   .inspector-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
 
@@ -276,6 +293,7 @@
     border-radius: 999px; padding: 5px 12px; font-size: 12px; cursor: pointer;
   }
   .preset-chip:hover { border-color: var(--primary); color: var(--primary-text); background: var(--primary-soft); }
+  .preset-group-label { font-size: 12px; font-weight: 600; color: var(--primary-text); margin: 12px 0 -2px; }
   .export-options { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; margin-top: 14px; }
   .actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 16px; }
   .status { font-size: 13px; color: var(--muted); }
@@ -343,6 +361,10 @@
   .icon-btn { display: grid; place-items: center; width: 30px; height: 30px; border: 1px solid var(--border); background: var(--panel-2); color: var(--muted); border-radius: 8px; cursor: pointer; }
   .icon-btn:hover { border-color: var(--primary); color: var(--primary-text); background: var(--primary-soft); }
   .icon-btn svg { width: 15px; height: 15px; }
+  .icon-btn:disabled { opacity: .5; cursor: not-allowed; }
+  .icon-btn-tiny { width: 26px; height: 26px; border-radius: 7px; }
+  .icon-btn-tiny svg { width: 13px; height: 13px; }
+  .group-label-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
   .settings-body { flex: 1; overflow-y: auto; padding: 8px 20px 24px; }
   .setting-group { padding: 18px 0; border-bottom: 1px solid var(--border); }
   .setting-group:last-child { border-bottom: 0; }
@@ -609,7 +631,7 @@
 </div>
 <div class="wrap">
   <h1>画布层级排版</h1>
-  <div class="subtitle">拖入多张图片（支持文件夹父子层级），类似 Unity UGUI 调整 Position、Anchors、Pivot、缩放与旋转，可建立父子嵌套关系，并按 1920×1080、750×300 等多尺寸批量导出。所有处理均在浏览器本地完成，图片不会上传。</div>
+  <div class="subtitle">拖入多张图片（支持文件夹父子层级），类 Unity UGUI 调整 Position、Anchors、Pivot、画布自适应适配（适配方式：等比铺满 / 拉伸铺满 / 保持画面比例；对齐方式：居中、靠顶、靠底、靠左、靠右及四角）、缩放与旋转；启用适配后画布中仍可拖拽移动、拖拽四边 / 四角调整大小；可建立父子嵌套关系，并按 1920×1080、750×300 等多尺寸批量导出。所有处理均在浏览器本地完成，图片不会上传。</div>
 
   <div class="app" id="app">
     <!-- 层级结构列 -->
@@ -694,6 +716,19 @@
         <button class="preset-chip" type="button" data-w="1200" data-h="628">1200 × 628</button>
         <button class="preset-chip" type="button" id="addSizeBtn">+ 添加自定义尺寸</button>
       </div>
+      <div class="preset-group-label">Steam 商店 / 库素材</div>
+      <div class="preset-row">
+        <button class="preset-chip" type="button" data-w="920" data-h="430" title="形象图片（商店页头图）">头图 920×430</button>
+        <button class="preset-chip" type="button" data-w="462" data-h="174" title="小宣传图（搜索 / 列表）">小宣传 462×174</button>
+        <button class="preset-chip" type="button" data-w="1232" data-h="706" title="主宣传图（首页轮播）">主宣传 1232×706</button>
+        <button class="preset-chip" type="button" data-w="748" data-h="896" title="竖向宣传图（特卖页）">竖宣传 748×896</button>
+        <button class="preset-chip" type="button" data-w="1438" data-h="810" title="页面背景（可选）">背景 1438×810</button>
+        <button class="preset-chip" type="button" data-w="600" data-h="900" title="库宣传图（库网格）">库宣传 600×900</button>
+        <button class="preset-chip" type="button" data-w="3840" data-h="1240" title="库主页大图">库主页 3840×1240</button>
+        <button class="preset-chip" type="button" data-w="184" data-h="184" title="应用图标">应用图标 184×184</button>
+        <button class="preset-chip" type="button" data-w="256" data-h="256" title="快捷方式图标">图标 256×256</button>
+        <button class="preset-chip" type="button" data-w="800" data-h="450" title="活动封面（16:9）">活动封面 800×450</button>
+      </div>
       <div class="export-options">
         <div class="field"><label>逻辑画布尺寸</label>
           <div class="size-inline">
@@ -707,14 +742,18 @@
             <option value="png" selected>PNG（支持透明）</option>
             <option value="jpeg">JPEG</option>
             <option value="webp">WebP（支持透明）</option>
+            <option value="psd">PSD（Photoshop 分层）</option>
           </select>
         </div>
-        <div class="field"><label>画质 <span id="qualityVal">90%</span></label>
+        <div class="field" id="qualityField"><label>画质 <span id="qualityVal">90%</span></label>
           <input type="range" id="quality" min="10" max="100" value="90">
+        </div>
+        <div class="field" id="psdLayerField" hidden><label>PSD 图层</label>
+          <label class="check-row"><input type="checkbox" id="psdLayers" checked> 保留分层（每个图片一层）</label>
         </div>
         <div class="field"><label>适配方式</label>
           <select id="fitMode">
-            <option value="adapt" selected>自适应贴边（等比不变形）</option>
+            <option value="adapt" selected>自适应贴边（按目标尺寸重排锚点与铺满适配，不变形）</option>
             <option value="contain">等比适配（居中留边）</option>
             <option value="fill">铺满拉伸（会变形）</option>
           </select>
@@ -724,6 +763,7 @@
           <label class="check-row" id="bgColorRow" style="opacity:.4;"><input type="color" id="bgColor" value="#ffffff"> 背景色</label>
         </div>
       </div>
+      <div class="stage-hint" id="psdNote" hidden style="margin-top:8px;">PSD 预览显示合并效果；导出时按层级生成分层文件（保留中文图层名与透明度，旋转/缩放/宽高比适配烘焙到各图层像素）。</div>
       <div class="export-preview">
         <h3>多尺寸预览</h3>
         <div class="result-grid" id="preview"></div>
@@ -767,6 +807,7 @@
   // ---------- 状态 ----------
   let nodes = [];
   let selectionId = null;
+  let hoverId = null;
   let uid = 1;
   // 画布（内容矩形）在无限场景中的位置与尺寸
   let canvasW = 1920, canvasH = 1080;
@@ -807,6 +848,7 @@
       size: { w: naturalW, h: naturalH },
       scale: { x: 1, y: 1 },
       rotation: 0, opacity: 1, visible: true,
+      fitter: { mode: 'none', ratio: clampRatio(naturalW / naturalH) },
       order: nodes.length, _world: null
     };
     nodes.push(n);
@@ -824,6 +866,7 @@
       size: { w: canvasW, h: canvasH },
       scale: { x: 1, y: 1 },
       rotation: 0, opacity: 1, visible: true,
+      fitter: { mode: 'none', ratio: 1 },
       order: nodes.length, _world: null
     };
     nodes.push(n);
@@ -1020,6 +1063,173 @@
   const stretchX = n => Math.abs(n.anchorMax.x - n.anchorMin.x) > STRETCH_EPS;
   const stretchY = n => Math.abs(n.anchorMax.y - n.anchorMin.y) > STRETCH_EPS;
 
+  // ---------- AspectRatioFitter（画布适配） ----------
+  // 两个维度：适配方式（怎么缩放）× 对齐方式（贴哪边/角），由两个下拉分别控制
+  const FITTER_TYPES = [
+    { value: 'cover', label: '保持宽高比铺满画布（自动宽控高 / 高控宽）' },
+    { value: 'stretch', label: '拉伸铺满画布（忽略宽高比）' },
+    { value: 'screen-scale', label: '保持画面比例（按参考画布等比缩放）' }
+  ];
+  const FITTER_ALIGNS = [
+    { value: 'center', label: '居中' },
+    { value: 'top', label: '靠顶（顶部居中）' },
+    { value: 'bottom', label: '靠底（底部居中）' },
+    { value: 'left', label: '靠左（左侧居中）' },
+    { value: 'right', label: '靠右（右侧居中）' },
+    { value: 'top-left', label: '靠左上' },
+    { value: 'top-right', label: '靠右上' },
+    { value: 'bottom-left', label: '靠左下' },
+    { value: 'bottom-right', label: '靠右下' }
+  ];
+  const FITTER_LABELS = Object.fromEntries(FITTER_TYPES.map(t => [t.value, t.label]));
+  const ALIGN_LABELS = Object.fromEntries(FITTER_ALIGNS.map(a => [a.value, a.label]));
+  // 兼容旧版单下拉模式值：映射为 [适配方式, 对齐方式]
+  const LEGACY_FITTER = {
+    none: ['none', 'center'], cover: ['cover', 'center'], stretch: ['stretch', 'center'],
+    top: ['cover', 'top'], bottom: ['cover', 'bottom'], left: ['cover', 'left'], right: ['cover', 'right'],
+    'cover-top-left': ['cover', 'top-left'], 'cover-top-right': ['cover', 'top-right'],
+    'cover-bottom-left': ['cover', 'bottom-left'], 'cover-bottom-right': ['cover', 'bottom-right'],
+    'screen-scale': ['screen-scale', 'center'],
+    'screen-scale-top': ['screen-scale', 'top'], 'screen-scale-bottom': ['screen-scale', 'bottom'],
+    'screen-scale-left': ['screen-scale', 'left'], 'screen-scale-right': ['screen-scale', 'right'],
+    'screen-scale-top-left': ['screen-scale', 'top-left'], 'screen-scale-top-right': ['screen-scale', 'top-right'],
+    'screen-scale-bottom-left': ['screen-scale', 'bottom-left'], 'screen-scale-bottom-right': ['screen-scale', 'bottom-right'],
+    envelopeParent: ['cover', 'center'], fitInParent: ['cover', 'center'],
+    widthControlsHeight: ['none', 'center'], heightControlsWidth: ['none', 'center']
+  };
+  const clampRatio = v => Math.max(0.001, Math.min(1000, Number.isFinite(+v) && +v > 0 ? +v : 1));
+  const fitterUsesRatio = m => m === 'cover';
+  const SCREEN_BASES = [
+    { value: '0.5', label: '宽高均衡（推荐，比例最稳定）' },
+    { value: 'contain', label: '完整显示（取较小系数，绝不裁切）' },
+    { value: 'cover', label: '铺满显示（取较大系数，绝不留白）' },
+    { value: '0', label: '按宽度（宽度占比不变）' },
+    { value: '1', label: '按高度（高度占比不变）' }
+  ];
+  function fitterScreen(node) {
+    const f = fitterOf(node);
+    if (!f.screen) f.screen = { refW: canvasW, refH: canvasH, base: '0.5', baseW: node.size.w, baseH: node.size.h };
+    const s = f.screen;
+    s.refW = Math.max(16, Number(s.refW) || canvasW);
+    s.refH = Math.max(16, Number(s.refH) || canvasH);
+    s.baseW = Math.max(1, Number(s.baseW) || node.size.w || 1);
+    s.baseH = Math.max(1, Number(s.baseH) || node.size.h || 1);
+    if (!SCREEN_BASES.some(b => b.value === String(s.base))) s.base = '0.5';
+    return s;
+  }
+  // 按参考画布与目标画布的宽高比求统一缩放系数 k，保持元素宽高比与画面占比基本稳定
+  function screenScaleFactor(s, pw, ph) {
+    const kx = pw / Math.max(1, s.refW), ky = ph / Math.max(1, s.refH);
+    if (s.base === 'contain') return Math.min(kx, ky);
+    if (s.base === 'cover') return Math.max(kx, ky);
+    const m = Math.max(0, Math.min(1, Number(s.base) || 0));
+    return Math.pow(kx, 1 - m) * Math.pow(ky, m);
+  }
+  // 适配后的手动微调参数：相对「模式基准矩形」的缩放倍率与偏移（偏移按父级宽高归一化，便于跨尺寸保持构图）
+  function fitterAdjust(f) {
+    if (!f.adjust) f.adjust = { zx: 1, zy: 1, ox: 0, oy: 0 };
+    const a = f.adjust;
+    a.zx = Number.isFinite(+a.zx) && +a.zx > 0 ? Math.min(50, Math.max(.02, +a.zx)) : 1;
+    a.zy = Number.isFinite(+a.zy) && +a.zy > 0 ? Math.min(50, Math.max(.02, +a.zy)) : 1;
+    a.ox = Number.isFinite(+a.ox) ? +a.ox : 0;
+    a.oy = Number.isFinite(+a.oy) ? +a.oy : 0;
+    return a;
+  }
+  const fitterAdjusted = f => {
+    const a = fitterAdjust(f);
+    return Math.abs(a.zx - 1) > 1e-6 || Math.abs(a.zy - 1) > 1e-6 || Math.abs(a.ox) > 1e-6 || Math.abs(a.oy) > 1e-6;
+  };
+  function fitterOf(node) {
+    if (!node.fitter) node.fitter = { mode: 'none', ratio: 1, align: 'center' };
+    const f = node.fitter;
+    const legacy = LEGACY_FITTER[f.mode];
+    if (legacy) { f.mode = legacy[0]; if (!f.align) f.align = legacy[1]; }
+    if (!FITTER_TYPES.some(t => t.value === f.mode)) f.mode = 'none';
+    if (!FITTER_ALIGNS.some(a => a.value === f.align)) f.align = 'center';
+    f.ratio = clampRatio(f.ratio);
+    if (!FITTER_TYPES.some(t => t.value === f.lastMode)) f.lastMode = 'cover';
+    fitterAdjust(f);
+    return f;
+  }
+  const fitterFullDriven = n => fitterOf(n).mode !== 'none';
+  const fitterDriven = fitterFullDriven;
+  // 把 w×h 的矩形按对齐方式（居中 / 贴边 / 贴角）定位到 pw×ph 的父级内
+  function alignRect(x, y, w, h, pw, ph, align) {
+    const ax = align.includes('left') ? 'left' : align.includes('right') ? 'right' : 'center';
+    const ay = align.includes('top') ? 'top' : align.includes('bottom') ? 'bottom' : 'center';
+    return {
+      x: x + (ax === 'left' ? 0 : ax === 'right' ? pw - w : (pw - w) / 2),
+      y: y + (ay === 'top' ? 0 : ay === 'bottom' ? ph - h : (ph - h) / 2),
+      w, h
+    };
+  }
+  // 模式基准矩形（未叠加手动微调）：
+  // - cover：自动判断宽控高 / 高控宽，等比铺满父级（始终不留白），再按 align 贴边或贴角
+  // - stretch：忽略宽高比，直接铺满整个父级
+  // - screen-scale：按参考画布统一系数等比缩放（不裁切、不变形），再按 align 定位
+  function fitterBaseRect(node, pr) {
+    const f = fitterOf(node);
+    const pw = Math.max(1, pr.w), ph = Math.max(1, pr.h);
+    if (f.mode === 'stretch') return { x: pr.x, y: pr.y, w: pw, h: ph };
+    if (f.mode === 'screen-scale') {
+      const s = fitterScreen(node);
+      const k = screenScaleFactor(s, pw, ph);
+      const w = Math.max(1, s.baseW * k), h = Math.max(1, s.baseH * k);
+      return alignRect(pr.x, pr.y, w, h, pw, ph, f.align);
+    }
+    const ratio = f.ratio;
+    let w, h;
+    if (pw / ph > ratio) { w = pw; h = Math.max(1, w / ratio); }
+    else { h = ph; w = Math.max(1, h * ratio); }
+    return alignRect(pr.x, pr.y, w, h, pw, ph, f.align);
+  }
+  // 在基准矩形上叠加手动微调：以对齐方向对应的边/角/中心为缩放锚点，再按父级比例偏移
+  function applyFitterAdjust(B, pr, align, a) {
+    if (!a || (a.zx === 1 && a.zy === 1 && a.ox === 0 && a.oy === 0)) return B;
+    const w = Math.max(1, B.w * a.zx), h = Math.max(1, B.h * a.zy);
+    const hasL = align.includes('left'), hasR = align.includes('right');
+    const hasT = align.includes('top'), hasB = align.includes('bottom');
+    const ax = hasL ? B.x : hasR ? B.x + B.w : B.x + B.w / 2;
+    const ay = hasT ? B.y : hasB ? B.y + B.h : B.y + B.h / 2;
+    return {
+      x: ax + (hasL ? 0 : hasR ? -w : -w / 2) + a.ox * pr.w,
+      y: ay + (hasT ? 0 : hasB ? -h : -h / 2) + a.oy * pr.h,
+      w, h
+    };
+  }
+  // 适配矩形（接管锚点/位置/尺寸）
+  function aspectFitterRect(node, base, pr) {
+    const f = fitterOf(node);
+    if (f.mode === 'none') return base;
+    const B = fitterBaseRect(node, pr);
+    return applyFitterAdjust(B, pr, f.mode === 'stretch' ? 'center' : f.align, fitterAdjust(f));
+  }
+  // 把画布上拖拽得到的矩形反解为手动微调参数（保持当前显示矩形不变，跨尺寸导出时按同比例复现）
+  function solveFitterAdjust(node, pr, target) {
+    const f = fitterOf(node), a = fitterAdjust(f);
+    const align = f.mode === 'stretch' ? 'center' : f.align;
+    const B = fitterBaseRect(node, pr);
+    const zx = Math.min(50, Math.max(.02, target.w / Math.max(1e-6, B.w)));
+    const zy = Math.min(50, Math.max(.02, target.h / Math.max(1e-6, B.h)));
+    const w = B.w * zx, h = B.h * zy;
+    const hasL = align.includes('left'), hasR = align.includes('right');
+    const hasT = align.includes('top'), hasB = align.includes('bottom');
+    const ax = hasL ? B.x : hasR ? B.x + B.w : B.x + B.w / 2;
+    const ay = hasT ? B.y : hasB ? B.y + B.h : B.y + B.h / 2;
+    const x0 = ax + (hasL ? 0 : hasR ? -w : -w / 2);
+    const y0 = ay + (hasT ? 0 : hasB ? -h : -h / 2);
+    a.zx = zx; a.zy = zy;
+    a.ox = (target.x - x0) / Math.max(1, pr.w);
+    a.oy = (target.y - y0) / Math.max(1, pr.h);
+    return a;
+  }
+  // 节点所在父级的实际布局矩形（场景坐标），与渲染时的父子链一致
+  function nodeParentRect(n) {
+    const p = n.parentId ? getNode(n.parentId) : null;
+    if (!p) return { x: canvasX, y: canvasY, w: canvasW, h: canvasH };
+    return layoutRect(p, nodeParentRect(p));
+  }
+
   // 锚点预设（右侧属性面板与右键菜单共用）
   const ANCHOR_COLS = [
     { label: '左', min: 0, max: 0 },
@@ -1068,8 +1278,8 @@
     return `<svg viewBox="0 0 32 26" aria-hidden="true">${parts}</svg>`;
   }
 
-  // 按锚点/边距/轴心把元素在父级矩形内布局，返回元素矩形（父局部坐标系）
-  function layoutRect(node, pr) {
+  // 按锚点/边距/轴心把元素在父级矩形内布局，返回元素矩形（父局部坐标系，未应用宽高比适配）
+  function baseLayoutRect(node, pr) {
     const pw = pr.w, ph = pr.h;
     const minX = node.anchorMin.x, maxX = node.anchorMax.x;
     const minY = node.anchorMin.y, maxY = node.anchorMax.y;
@@ -1094,6 +1304,10 @@
       y = pr.y + ay * ph + node.pos.y - node.pivot.y * h;
     }
     return { x, y, w, h };
+  }
+  // 最终矩形：先按锚点布局，再应用 AspectRatioFitter 宽高比约束
+  function layoutRect(node, pr) {
+    return aspectFitterRect(node, baseLayoutRect(node, pr), pr);
   }
 
   // 把给定包围盒（父局部坐标）反写到当前锚点对应的 pos / margin / size
@@ -1122,7 +1336,8 @@
   function renderNode(ctx, node, parentRect, recordWorld) {
     if (!node.visible) return;
     const R = layoutRect(node, parentRect);
-    node.size.w = R.w; node.size.h = R.h;
+    // 仅编辑态回写基础尺寸；宽高比适配由组件驱动，且导出/预览尺寸不应污染编辑态节点
+    if (recordWorld !== false && !fitterDriven(node)) { node.size.w = R.w; node.size.h = R.h; }
     const px = R.x + node.pivot.x * R.w;
     const py = R.y + node.pivot.y * R.h;
     // 入场动画（仅编辑器舞台，导出/预览绘制时跳过）：缩放 + 淡入 + 高亮描边脉冲
@@ -1139,6 +1354,12 @@
       }
     }
     ctx.save();
+    // 铺满适配按父级边界裁切溢出：等比铺满时超出的边缘不会露出画布
+    if (fitterFullDriven(node)) {
+      ctx.beginPath();
+      ctx.rect(parentRect.x, parentRect.y, parentRect.w, parentRect.h);
+      ctx.clip();
+    }
     ctx.translate(px, py);
     ctx.rotate(node.rotation * Math.PI / 180);
     ctx.scale(node.scale.x * entS, node.scale.y * entS);
@@ -1234,6 +1455,7 @@
     const rootRect = { x: canvasX, y: canvasY, w: canvasW, h: canvasH };
     for (const n of childrenOf(null)) renderNode(stageCtx, n, rootRect, recordWorld !== false);
     stageCtx.restore();
+    drawHover();
     drawSelection();
     drawCanvasHandles();
     const empty = !nodes.some(n => n.type === 'image');
@@ -1288,6 +1510,22 @@
     const r = Math.max(5, node.size.w / 220);
     return { x: topMid.x + dx / len * r * 3.2, y: topMid.y + dy / len * r * 3.2, topMid, pivot };
   }
+  // 悬停元素的高亮亮边（非选中态）
+  function drawHover() {
+    if (!hoverId || hoverId === selectionId) return;
+    const node = getNode(hoverId);
+    if (!node || !node._world || node.type !== 'image') return;
+    const corners = nodeCorners(node);
+    const primary = getComputedStyle(document.documentElement).getPropertyValue('--primary').trim() || '#2563eb';
+    stageCtx.save();
+    stageCtx.strokeStyle = primary;
+    stageCtx.lineWidth = Math.max(1.5, canvasW / 1200);
+    stageCtx.beginPath();
+    corners.forEach((p, i) => i ? stageCtx.lineTo(p.x, p.y) : stageCtx.moveTo(p.x, p.y));
+    stageCtx.closePath();
+    stageCtx.stroke();
+    stageCtx.restore();
+  }
   function drawSelection() {
     const node = getNode(selectionId);
     if (!node || !node._world || node.type !== 'image') return;
@@ -1304,7 +1542,7 @@
     stageCtx.closePath();
     stageCtx.stroke();
     stageCtx.setLineDash([]);
-    // 8 个缩放手柄：四角 + 四边中点
+    // 8 个缩放手柄：四角 + 四边中点（自适应适配下同样可用，拖拽结果自动换算为适配参数）
     const r = Math.max(5, canvasW / 220);
     const hp = nodeHandlePoints(node);
     const cornerKeys = ['nw', 'ne', 'sw', 'se'], edgeKeys = ['n', 'e', 's', 'w'];
@@ -1522,6 +1760,11 @@
         const pivot = new DOMPoint(0, 0).matrixTransform(node._world.transform);
         drag.startAngle = Math.atan2(p.y - pivot.y, p.x - pivot.x);
         drag.origAngle = node.rotation * Math.PI / 180;
+      } else if (!fitterFullDriven(node) && (stretchX(node) || stretchY(node))) {
+        // 拖拽缩放期间临时挂起拉伸锚点：切到普通居中锚点并保持包围盒，
+        // 避免边距耦合把图片拉变形；松手时再恢复原拉伸锚点。
+        drag.stretchRestored = { min: { ...node.anchorMin }, max: { ...node.anchorMax } };
+        setAnchorKeepPos(node, { x: 0.5, y: 0.5 }, { x: 0.5, y: 0.5 });
       }
       stage.setPointerCapture(e.pointerId);
       return;
@@ -1586,7 +1829,9 @@
       }
       if (h && HANDLE_CURSOR[h]) {
         stage.style.cursor = HANDLE_CURSOR[h];
-        showTip('拖拽调整大小 · 默认保持宽高比，按住 <kbd>Shift</kbd> 自由调整', e.clientX, e.clientY);
+        showTip(fitterFullDriven(node)
+          ? '拖拽调整大小 · 默认保持宽高比，按住 <kbd>Shift</kbd> 自由调整（自动换算到适配参数）'
+          : '拖拽调整大小 · 默认保持宽高比，按住 <kbd>Shift</kbd> 自由调整', e.clientX, e.clientY);
         return;
       }
       if (node) {
@@ -1601,10 +1846,14 @@
       const hit = hitTest(sp.x, sp.y);
       if (hit) {
         wasInsideCanvas = false;
-        stage.style.cursor = 'grab';
-        showTip('拖拽移动元素', e.clientX, e.clientY);
+        if (hoverId !== hit.id) { hoverId = hit.id; render(); }
+        stage.style.cursor = 'move';
+        showTip(fitterFullDriven(hit)
+          ? '拖拽移动位置 · 拖拽四边 / 四角调整大小（自动换算到适配参数）'
+          : '拖拽移动元素', e.clientX, e.clientY);
         return;
       }
+      if (hoverId) { hoverId = null; render(); }
       const ch = hitCanvasHandle(sp.x, sp.y);
       if (ch) {
         wasInsideCanvas = false;
@@ -1634,6 +1883,13 @@
       // 视口位移换算回场景坐标，保证缩放查看时图片严格跟随鼠标
       let dx = (p.x - drag.startX) / view.zoom, dy = (p.y - drag.startY) / view.zoom;
       if ($('snapToggle').checked) { const s = computeSnap(n, drag.orig.rect, dx, dy); dx = s.dx; dy = s.dy; }
+      if (fitterFullDriven(n)) {
+        // 适配模式：位移换算为父级归一化偏移增量，保持适配方式不变、跨尺寸同步
+        const pr = nodeParentRect(n);
+        const a = fitterAdjust(fitterOf(n)), o = drag.orig.fitterAdj;
+        a.ox = o.ox + dx / Math.max(1, pr.w);
+        a.oy = o.oy + dy / Math.max(1, pr.h);
+      } else {
       // 拉伸模型下：平移需同时反向同步对边距，否则宽度/高度会被移动压缩
       if (stretchX(n)) {
         n.pos.x = drag.orig.pos.x + dx;
@@ -1647,11 +1903,13 @@
       } else {
         n.pos.y = drag.orig.pos.y + dy;
       }
+      }
     } else if (HANDLE_CURSOR[drag.mode]) {
       // 用拖拽起始时刻的初始变换反变换鼠标点，避免随当前缩放后的变换回环抖动
       const t = drag.origTransform.inverse();
       const pt = new DOMPoint(p.x, p.y).matrixTransform(t);
-      applyResize(n, drag.mode, pt, drag.orig, e.shiftKey, true);
+      if (fitterFullDriven(n)) applyFitterResize(n, drag.mode, pt, drag.orig, e.shiftKey);
+      else applyResize(n, drag.mode, pt, drag.orig, e.shiftKey);
     } else if (drag.mode === 'rotate') {
       const pivot = new DOMPoint(0, 0).matrixTransform(n._world.transform);
       const ang = Math.atan2(p.y - pivot.y, p.x - pivot.x);
@@ -1659,12 +1917,22 @@
     }
     render(); fillInspector();
   });
-  const endDrag = () => { drag = null; canvasDrag = null; pan = null; stage.style.cursor = spaceDown ? 'grab' : 'default'; };
+  const endDrag = () => {
+    if (drag && drag.stretchRestored) {
+      const n = drag.node, r = drag.stretchRestored;
+      // 恢复原拉伸锚点，并按当前包围盒反写，松手后视觉尺寸/位置不变
+      setAnchorKeepPos(n, r.min, r.max);
+      render();
+      fillInspector();
+    }
+    drag = null; canvasDrag = null; pan = null;
+    stage.style.cursor = spaceDown ? 'grab' : 'default';
+  };
   stage.addEventListener('pointerup', (e) => {
     endDrag();
   });
   stage.addEventListener('pointercancel', endDrag);
-  stage.addEventListener('pointerleave', () => { wasInsideCanvas = false; hideTip(); });
+  stage.addEventListener('pointerleave', () => { wasInsideCanvas = false; hideTip(); if (hoverId) { hoverId = null; render(); } });
   stage.addEventListener('wheel', (e) => {
     e.preventDefault();
     cancelFitAnim();
@@ -1683,11 +1951,12 @@
     const pr = parent ? { x: 0, y: 0, w: parent.size.w, h: parent.size.h }
                       : { x: canvasX, y: canvasY, w: canvasW, h: canvasH };
     const R = layoutRect(n, pr);
-    const w = n.size.w, h = n.size.h;
+    const w = R.w, h = R.h;
     return {
       pos: { x: n.pos.x, y: n.pos.y },
       margin: { right: n.margin ? n.margin.right : 0, bottom: n.margin ? n.margin.bottom : 0 },
       size: { w, h },
+      fitterAdj: { ...fitterAdjust(fitterOf(n)) },
       rotation: n.rotation,
       rect: { x: R.x, y: R.y, w: R.w, h: R.h },
       L: -n.pivot.x * w, T: -n.pivot.y * h,
@@ -1696,11 +1965,9 @@
   }
 
   // 按手柄方向（nw/n/ne/e/se/s/sw/w）调整元素矩形，固定对边；
-  // 无论锚点是否为「拉伸」，都在同一父局部包围盒上计算，再由 applyRectToAnchor 反写，
-  // 保证四角 / 四边拖拽表现完全一致。
-  // ignoreStretch：拖拽缩放期间临时挂起锚点拉伸设置——比例规则按普通锚点处理（默认等比），
-  // 松手后锚点拉伸配置原样保留，继续用于随父级自适应。
-  function applyResize(n, mode, pt, orig, shiftKey, ignoreStretch) {
+  // 拉伸锚点在拖拽开始时已临时切为普通居中锚点（见 pointerdown），
+  // 此处统一按普通模型在父局部包围盒上计算，再由 applyRectToAnchor 反写。
+  function applyResize(n, mode, pt, orig, shiftKey) {
     const parent = n.parentId ? getNode(n.parentId) : null;
     const pr = parent ? { x: 0, y: 0, w: parent.size.w, h: parent.size.h }
                       : { x: canvasX, y: canvasY, w: canvasW, h: canvasH };
@@ -1713,11 +1980,8 @@
     if (mode.includes('s')) B = pt.y;
     if (mode.includes('n')) T = pt.y;
     let w = Math.max(10, R - L), h = Math.max(10, B - T);
-    // 比例规则：普通锚点默认保持宽高比（按住 Shift 自由调整）；
-    // 拉伸锚点本会自由拉伸，但拖拽缩放期间通过 ignoreStretch 临时忽略该设置，
-    // 与普通锚点一致地默认等比，松开鼠标后再恢复锚点拉伸。
-    const stretchActive = !ignoreStretch && (stretchX(n) || stretchY(n));
-    const keepRatio = !shiftKey && !stretchActive;
+    // 比例规则：默认保持宽高比，按住 Shift 自由调整
+    const keepRatio = !shiftKey;
     if (keepRatio) {
       const ratio = W0 / H0;
       const kx = w / W0, ky = h / H0;
@@ -1729,6 +1993,48 @@
     const Rx = fixLeft ? R0.x : R0.x + R0.w - w;
     const Ry = fixTop ? R0.y : R0.y + R0.h - h;
     applyRectToAnchor(n, pr, { x: Rx, y: Ry, w, h });
+  }
+
+  // 适配节点的缩放拖拽：把画布拖出的矩形反解为适配参数
+  // - screen-scale：直接写回基准尺寸（参考画布下的等效尺寸），偏移按对齐结果反解
+  // - cover / stretch：记录相对模式基准矩形的缩放倍率与归一化偏移
+  function applyFitterResize(n, mode, pt, orig, shiftKey) {
+    const f = fitterOf(n);
+    const pr = nodeParentRect(n);
+    const W0 = orig.size.w, H0 = orig.size.h;
+    let L = -n.pivot.x * W0, R = (1 - n.pivot.x) * W0;
+    let T = -n.pivot.y * H0, B = (1 - n.pivot.y) * H0;
+    if (mode.includes('e')) R = pt.x;
+    if (mode.includes('w')) L = pt.x;
+    if (mode.includes('s')) B = pt.y;
+    if (mode.includes('n')) T = pt.y;
+    let w = Math.max(10, R - L), h = Math.max(10, B - T);
+    // 与普通缩放一致：默认保持宽高比，按住 Shift 自由调整
+    if (!shiftKey) {
+      const ratio = W0 / H0;
+      const kx = w / W0, ky = h / H0;
+      if (Math.abs(kx - 1) >= Math.abs(ky - 1)) h = w / ratio; else w = h * ratio;
+    }
+    const R0 = orig.rect;
+    const fixLeft = !mode.includes('w'), fixTop = !mode.includes('n');
+    const target = {
+      x: fixLeft ? R0.x : R0.x + R0.w - w,
+      y: fixTop ? R0.y : R0.y + R0.h - h,
+      w, h
+    };
+    if (f.mode === 'screen-scale') {
+      const s = fitterScreen(n);
+      const k = screenScaleFactor(s, pr.w, pr.h) || 1;
+      s.baseW = Math.max(1, w / k);
+      s.baseH = Math.max(1, h / k);
+      const a = fitterAdjust(f);
+      a.zx = 1; a.zy = 1;
+      const B = fitterBaseRect(n, pr);
+      a.ox = (target.x - B.x) / Math.max(1, pr.w);
+      a.oy = (target.y - B.y) / Math.max(1, pr.h);
+    } else {
+      solveFitterAdjust(n, pr, target);
+    }
   }
 
   // 磁吸：拖动时把元素边缘/中心对齐到画布边缘、中心及其他图片，返回修正后的位移
@@ -1768,7 +2074,7 @@
     const parent = node.parentId ? getNode(node.parentId) : null;
     const pr = parent ? { x: 0, y: 0, w: parent.size.w, h: parent.size.h }
                       : { x: canvasX, y: canvasY, w: canvasW, h: canvasH };
-    const oldRect = layoutRect(node, pr);
+    const oldRect = baseLayoutRect(node, pr);
     node.anchorMin.x = newMin.x; node.anchorMin.y = newMin.y;
     node.anchorMax.x = newMax.x; node.anchorMax.y = newMax.y;
     applyRectToAnchor(node, pr, oldRect);
@@ -1842,6 +2148,16 @@
     const name = document.createElement('span');
     name.className = 't-name';
     name.textContent = node.name;
+    el.appendChild(icon);
+    if (fitterDriven(node)) {
+      const f = fitterOf(node);
+      const badge = document.createElement('span');
+      badge.className = 't-fitter';
+      badge.textContent = '⤢';
+      badge.title = `自适应适配：${FITTER_LABELS[f.mode]}${f.mode === 'stretch' ? '' : ' · ' + (ALIGN_LABELS[f.align] || ALIGN_LABELS.center)}${fitterAdjusted(f) ? '（已手动微调）' : ''}`;
+      el.appendChild(badge);
+    }
+    el.appendChild(name);
     const ops = document.createElement('span');
     ops.className = 't-ops';
     ops.innerHTML =
@@ -1857,7 +2173,7 @@
       else if (op === 'up' || op === 'down') moveSibling(node.id, op === 'up' ? -1 : 1);
     });
 
-    el.appendChild(icon); el.appendChild(name); el.appendChild(ops);
+    el.appendChild(ops);
     el.addEventListener('click', () => select(node.id));
 
     // 拖拽：中间=成为子级，上沿=插到前面，下沿=插到后面
@@ -1933,7 +2249,8 @@
     const strip = JSON.parse(JSON.stringify({
       name: src.name, pos: src.pos, anchorMin: src.anchorMin, anchorMax: src.anchorMax, pivot: src.pivot,
       margin: src.margin, size: src.size, scale: src.scale, rotation: src.rotation,
-      opacity: src.opacity, visible: src.visible
+      opacity: src.opacity, visible: src.visible,
+      fitter: Object.assign({}, fitterOf(src), fitterOf(src).screen ? { screen: { ...fitterOf(src).screen } } : {})
     }));
     strip.type = src.type;
     strip.img = src.img;
@@ -1950,6 +2267,12 @@
       anchorMin: { ...strip.anchorMin }, anchorMax: { ...strip.anchorMax }, pivot: { ...strip.pivot },
       margin: { ...strip.margin }, size: { ...strip.size }, scale: { ...strip.scale },
       rotation: strip.rotation, opacity: strip.opacity, visible: strip.visible,
+      fitter: strip.fitter ? {
+        mode: strip.fitter.mode, ratio: strip.fitter.ratio, lastMode: strip.fitter.lastMode || 'cover',
+        align: strip.fitter.align || 'center',
+        adjust: strip.fitter.adjust ? { ...strip.fitter.adjust } : { zx: 1, zy: 1, ox: 0, oy: 0 },
+        screen: strip.fitter.screen ? { ...strip.fitter.screen } : undefined
+      } : { mode: 'none', ratio: 1, lastMode: 'cover', align: 'center', adjust: { zx: 1, zy: 1, ox: 0, oy: 0 } },
       order: nodes.length, _world: null
     };
     nodes.push(n);
@@ -1977,6 +2300,54 @@
   }
 
   // ---------- 属性面板 ----------
+  let anchorOpen = false, fitterOpen = true;
+  function fitterHintText(f) {
+    const mode = f.mode, align = f.align;
+    const alignLabel = ALIGN_LABELS[align] || ALIGN_LABELS.center;
+    const adjTip = mode !== 'none' && fitterAdjusted(f) ? ' 当前已手动微调位置 / 尺寸，可点下方「重置手动微调」恢复。' : '';
+    if (mode === 'cover') {
+      const posText = align === 'center' ? '居中，四周溢出对称裁切' : `${alignLabel}，溢出侧朝对侧裁切`;
+      return `自动判断宽控高 / 高控宽，等比铺满画布（始终不留白），并${posText}；切换逻辑画布或导出尺寸时始终铺满且不变形。画布中可直接拖拽移动位置、拖拽四边 / 四角调整大小。${adjTip}`;
+    }
+    if (mode === 'stretch') return `忽略宽高比，直接拉伸至铺满画布；适用于允许形变的背景或纯色素材。对齐方式对铺满无影响；画布中可直接拖拽移动或拖拽边角微调。${adjTip}`;
+    if (mode === 'screen-scale') return `按参考画布下的基准尺寸等比缩放（不变形、不裁切主体），保持画面占比稳定，并${alignLabel}定位；适合角色、图标等需要占比一致的素材。画布中拖拽边角会同步更新基准尺寸，拖动会更新偏移。${adjTip}`;
+    return '关闭时遵循上方锚点、位置与尺寸设置；勾选「启用适配」后可让图片在任意导出尺寸下铺满画布、贴边或保持画面比例。';
+  }
+  function syncScreenFields(node) {
+    const wrap = $('screenScaleFields'); if (!wrap) return;
+    const isScreen = fitterOf(node).mode === 'screen-scale';
+    wrap.hidden = !isScreen;
+    if (!isScreen) return;
+    const s = fitterScreen(node);
+    const setVal = (id, v) => { const el = $(id); if (el) el.value = v; };
+    setVal('inRefW', round(s.refW)); setVal('inRefH', round(s.refH));
+    setVal('inBaseW', round(s.baseW)); setVal('inBaseH', round(s.baseH));
+    setVal('inScreenBase', String(s.base));
+    const hint = $('screenHint');
+    if (hint) hint.textContent = `参考画布 ${round(s.refW)}×${round(s.refH)} 下基准尺寸 ${round(s.baseW)}×${round(s.baseH)}；导出尺寸变化时按所选缩放基准求统一系数 k，宽高同步 ×k；位置由「对齐方式」与画布拖拽偏移共同决定，拖拽边角会直接更新基准尺寸。`;
+  }
+  function syncFitterDrivenUI(node) {
+    const f = fitterOf(node), mode = f.mode, full = mode !== 'none';
+    [
+      'inLeft', 'inRight', 'inPosX', 'inSizeW', 'inTop', 'inBottom', 'inPosY', 'inSizeH',
+      'insResetSize', 'insResetPos', 'inPivotX', 'inPivotY'
+    ].forEach(id => { const el = $(id); if (el) el.disabled = full; });
+    const raw = $('anchorRaw');
+    if (raw) raw.querySelectorAll('input').forEach(el => { el.disabled = full; });
+    const grid = $('anchorGrid');
+    if (grid) grid.querySelectorAll('.ap-cell').forEach(b => { b.disabled = full; });
+    const en = $('fitterEnable'); if (en) en.checked = full;
+    const activeType = full ? mode : f.lastMode;
+    const modeSel = $('inFitterMode'); if (modeSel) modeSel.value = activeType;
+    const alignSel = $('inFitterAlign'); if (alignSel) { alignSel.value = f.align; alignSel.disabled = activeType === 'stretch'; }
+    const alignField = $('fitterAlignField'); if (alignField) alignField.hidden = activeType === 'stretch';
+    const usesRatio = full && fitterUsesRatio(mode);
+    const ratioField = $('fitterRatioField'); if (ratioField) ratioField.hidden = !usesRatio;
+    const quick = $('fitterQuick'); if (quick) quick.hidden = !usesRatio;
+    const adjField = $('fitterAdjustField'); if (adjField) adjField.hidden = !(full && fitterAdjusted(f));
+    const hint = $('fitterHint'); if (hint) hint.textContent = fitterHintText(f);
+    syncScreenFields(node);
+  }
   function fillInspector() {
     const box = $('inspector');
     const node = getNode(selectionId);
@@ -1986,15 +2357,16 @@
     }
     const sx = stretchX(node), sy = stretchY(node);
     const margin = node.margin || (node.margin = { right: 0, bottom: 0 });
+    const fitter = fitterOf(node);
     box.innerHTML = `
       <div class="inspector-grid">
         <div class="field full"><label>名称</label><input type="text" id="inName" value="${escapeAttr(node.name)}"></div>
 
-        <button type="button" class="group-label anchor-collapse" id="anchorToggle" aria-expanded="false">
+        <button type="button" class="group-label anchor-collapse${anchorOpen ? ' open' : ''}" id="anchorToggle" aria-expanded="${anchorOpen}">
           <svg class="caret" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4l4 4-4 4"/></svg>
           Anchors（锚点）
         </button>
-        <div class="anchor-raw" id="anchorRaw" hidden>
+        <div class="anchor-raw" id="anchorRaw" ${anchorOpen ? '' : 'hidden'}>
           <div class="field"><label>Min X</label><input type="number" step="0.01" min="0" max="1" id="inAnchorMinX" value="${round2(node.anchorMin.x)}"></div>
           <div class="field"><label>Min Y</label><input type="number" step="0.01" min="0" max="1" id="inAnchorMinY" value="${round2(node.anchorMin.y)}"></div>
           <div class="field"><label>Max X</label><input type="number" step="0.01" min="0" max="1" id="inAnchorMaxX" value="${round2(node.anchorMax.x)}"></div>
@@ -2007,9 +2379,14 @@
 
         <div class="group-label full">Pivot（轴心）</div>
         <div class="field"><label>Pivot X</label><input type="number" step="0.01" min="0" max="1" id="inPivotX" value="${round2(node.pivot.x)}"></div>
-        <div class="field"><label>Pivot Y</label><input type="number" step="0.01" min="0" max="1" id="inPivotY" value="${round2(node.pivot.y)}"></div>
+        <div class="field"><label>Pivot Y</label><input type="number" step="0.01" min="0" max="1" id="inPivotY" value="${round2(1 - node.pivot.y)}"></div>
 
-        <div class="group-label full">Position（位置 / 边距）</div>
+        <div class="group-label full group-label-row">
+          <span>Position（位置 / 边距）</span>
+          <button class="icon-btn icon-btn-tiny" id="insResetPos" type="button" title="重置坐标" aria-label="重置坐标">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="12" y1="2" x2="12" y2="6"/><line x1="12" y1="18" x2="12" y2="22"/><line x1="2" y1="12" x2="6" y2="12"/><line x1="18" y1="12" x2="22" y2="12"/></svg>
+          </button>
+        </div>
         ${sx ? `
         <div class="field"><label>Left</label><input type="number" step="1" id="inLeft" value="${round(node.pos.x)}"></div>
         <div class="field"><label>Right</label><input type="number" step="1" id="inRight" value="${round(margin.right)}"></div>` : `
@@ -2025,15 +2402,86 @@
           <button class="btn sm" id="insResetSize" type="button">重置图片尺寸</button>
         </div>
 
+        <button type="button" class="group-label anchor-collapse${fitterOpen ? ' open' : ''}" id="fitterToggle" aria-expanded="${fitterOpen}">
+          <svg class="caret" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4l4 4-4 4"/></svg>
+          AspectRatioFitter（画布自适应适配）
+        </button>
+        <div class="anchor-raw" id="fitterRaw" ${fitterOpen ? '' : 'hidden'}>
+          <div class="field full">
+            <label class="check-row"><input type="checkbox" id="fitterEnable"> 启用自适应适配（接管锚点与尺寸，画布中仍可拖拽微调）</label>
+          </div>
+          <div class="field full">
+            <label>适配方式（怎么缩放）</label>
+            <select id="inFitterMode">${FITTER_TYPES.map(t => `<option value="${t.value}"${t.value === (fitter.mode === 'none' ? fitter.lastMode : fitter.mode) ? ' selected' : ''}>${t.label}</option>`).join('')}</select>
+          </div>
+          <div class="field full" id="fitterAlignField">
+            <label>对齐方式（贴哪边 / 角）</label>
+            <select id="inFitterAlign">${FITTER_ALIGNS.map(a => `<option value="${a.value}"${a.value === fitter.align ? ' selected' : ''}>${a.label}</option>`).join('')}</select>
+          </div>
+          <div class="field" id="fitterRatioField">
+            <label>Aspect Ratio (W/H)</label>
+            <input type="number" step="0.01" min="0.001" max="1000" id="inFitterRatio" value="${round3(fitter.ratio)}">
+          </div>
+          <div class="field" id="fitterQuick" style="justify-content:flex-end;">
+            <div class="fitter-quick">
+              <button class="btn secondary sm" id="inFitterNatural" type="button">图片原始比例</button>
+              <button class="btn secondary sm" id="inFitterCurrent" type="button">当前尺寸比例</button>
+            </div>
+          </div>
+          <div class="screen-scale-fields" id="screenScaleFields" hidden>
+            <div class="field full">
+              <label>参考画布（设计基准）</label>
+              <div class="screen-row">
+                <input type="number" step="1" min="16" id="inRefW" aria-label="参考画布宽">
+                <span class="x">×</span>
+                <input type="number" step="1" min="16" id="inRefH" aria-label="参考画布高">
+                <button class="btn secondary sm" id="inRefCurrent" type="button">取当前画布</button>
+              </div>
+            </div>
+            <div class="field full">
+              <label>缩放基准</label>
+              <select id="inScreenBase">${SCREEN_BASES.map(b => `<option value="${b.value}">${b.label}</option>`).join('')}</select>
+            </div>
+            <div class="field full">
+              <label>基准尺寸（参考画布下）</label>
+              <div class="screen-row">
+                <input type="number" step="1" min="1" id="inBaseW" aria-label="基准宽">
+                <span class="x">×</span>
+                <input type="number" step="1" min="1" id="inBaseH" aria-label="基准高">
+                <button class="btn secondary sm" id="inBaseCurrent" type="button">取当前尺寸</button>
+              </div>
+            </div>
+            <div class="fitter-hint" id="screenHint"></div>
+          </div>
+          <div class="field full" id="fitterAdjustField" hidden>
+            <button class="btn secondary sm" id="inFitterResetAdjust" type="button">重置手动微调（恢复适配位置与尺寸）</button>
+          </div>
+          <div class="fitter-hint" id="fitterHint"></div>
+        </div>
+
         <div class="group-label full">Rotation（旋转）</div>
-        <div class="field"><label>Z 轴 (°)</label><input type="number" step="1" id="inRot" value="${round(node.rotation)}"></div>
+        <div class="field">
+          <label>Z 轴 (°)</label>
+          <div class="slider-row">
+            <input type="range" id="inRotRange" min="-180" max="180" step="1" value="${round(node.rotation)}">
+            <output id="inRotOut">${round(node.rotation)}</output>
+          </div>
+          <input type="number" step="1" id="inRot" value="${round(node.rotation)}">
+        </div>
 
         <div class="group-label full">Scale（缩放）</div>
         <div class="field"><label>Scale X</label><input type="number" step="0.05" min="0" id="inScaleX" value="${round2(node.scale.x)}"></div>
         <div class="field"><label>Scale Y</label><input type="number" step="0.05" min="0" id="inScaleY" value="${round2(node.scale.y)}"></div>
 
-        <div class="field"><label>透明度</label><input type="number" step="0.05" min="0" max="1" id="inOpacity" value="${round2(node.opacity)}"></div>
-        <div class="field check-row" style="justify-content:center;"><input type="checkbox" id="inVisible" ${node.visible ? 'checked' : ''}> 可见</div>
+        <div class="field">
+          <label>透明度</label>
+          <div class="slider-row">
+            <input type="range" id="inOpacityRange" min="0" max="100" step="1" value="${Math.round(node.opacity * 100)}">
+            <output id="inOpacityOut">${Math.round(node.opacity * 100)}%</output>
+          </div>
+          <input type="number" step="0.05" min="0" max="1" id="inOpacity" value="${round2(node.opacity)}">
+        </div>
+        <div class="field check-row full" style="justify-content:center;"><input type="checkbox" id="inVisible" ${node.visible ? 'checked' : ''}> 可见</div>
       </div>
       <div class="inspector-actions">
         <button class="btn secondary sm" id="insCopy" type="button">复制</button>
@@ -2045,10 +2493,10 @@
     $('inName').addEventListener('input', e => { node.name = e.target.value; refreshTree(); });
     const anchorToggle = $('anchorToggle'), anchorRaw = $('anchorRaw');
     anchorToggle.addEventListener('click', () => {
-      const open = anchorRaw.hidden;
-      anchorRaw.hidden = !open;
-      anchorToggle.classList.toggle('open', open);
-      anchorToggle.setAttribute('aria-expanded', String(open));
+      anchorOpen = !anchorOpen;
+      anchorRaw.hidden = !anchorOpen;
+      anchorToggle.classList.toggle('open', anchorOpen);
+      anchorToggle.setAttribute('aria-expanded', String(anchorOpen));
     });
     const anchorBind = (id, which, comp) => {
       $(id).addEventListener('input', e => {
@@ -2072,7 +2520,7 @@
         const v = parseFloat(e.target.value);
         if (!Number.isFinite(v)) return;
         const p = { x: node.pivot.x, y: node.pivot.y };
-        p[comp] = v;
+        p[comp] = comp === 'y' ? 1 - v : v;
         setPivotKeepPos(node, p);
         render();
       });
@@ -2086,22 +2534,104 @@
     num('inPosY', v => node.pos.y = v);
     num('inTop', v => node.pos.y = v);
     num('inBottom', v => node.margin.bottom = v);
-    num('inRot', v => node.rotation = v);
+    const rotNum = $('inRot'), rotRange = $('inRotRange'), rotOut = $('inRotOut');
+    rotRange.addEventListener('input', e => { node.rotation = parseFloat(e.target.value); render(); rotNum.value = Math.round(node.rotation); rotOut.textContent = Math.round(node.rotation); });
+    rotNum.addEventListener('input', e => { const v = parseFloat(e.target.value); if (Number.isFinite(v)) { node.rotation = v; render(); rotRange.value = Math.round(v); rotOut.textContent = Math.round(v); } });
     num('inScaleX', v => node.scale.x = v);
     num('inScaleY', v => node.scale.y = v);
     num('inSizeW', v => node.size.w = Math.max(1, v));
     num('inSizeH', v => node.size.h = Math.max(1, v));
-    num('inOpacity', v => node.opacity = Math.max(0, Math.min(1, v)));
+    const opNum = $('inOpacity'), opRange = $('inOpacityRange'), opOut = $('inOpacityOut');
+    const clampOp = v => Math.max(0, Math.min(1, v));
+    opRange.addEventListener('input', e => { node.opacity = clampOp(parseFloat(e.target.value) / 100); render(); opNum.value = round2(node.opacity); opOut.textContent = Math.round(node.opacity * 100) + '%'; });
+    opNum.addEventListener('input', e => { const v = parseFloat(e.target.value); if (Number.isFinite(v)) { node.opacity = clampOp(v); render(); opRange.value = Math.round(node.opacity * 100); opOut.textContent = Math.round(node.opacity * 100) + '%'; } });
     $('inVisible').addEventListener('change', e => { node.visible = e.target.checked; render(); refreshTree(); });
     $('insCopy').addEventListener('click', () => duplicateNode(node.id));
     $('insRoot').addEventListener('click', () => reparentKeepWorld(node, null));
     $('insDel').addEventListener('click', () => deleteNode(node.id));
+    $('insResetPos').addEventListener('click', () => {
+      node.pos.x = 0; node.pos.y = 0;
+      render(); fillInspector();
+    });
     $('insResetSize').addEventListener('click', () => {
       node.size.w = node.naturalW || node.size.w;
       node.size.h = node.naturalH || node.size.h;
       node.scale.x = 1; node.scale.y = 1;
       render(); fillInspector();
     });
+
+    // AspectRatioFitter 控件
+    const fitterToggle = $('fitterToggle'), fitterRaw = $('fitterRaw');
+    fitterToggle.addEventListener('click', () => {
+      fitterOpen = !fitterOpen;
+      fitterRaw.hidden = !fitterOpen;
+      fitterToggle.classList.toggle('open', fitterOpen);
+      fitterToggle.setAttribute('aria-expanded', String(fitterOpen));
+    });
+    const applyFitterMode = (mode) => {
+      if (mode === 'screen-scale' && fitter.mode !== 'screen-scale') {
+        // 首次启用「保持画面比例」：以当前画布为参考画布、当前元素尺寸为基准尺寸
+        const s = fitterScreen(node);
+        s.refW = canvasW; s.refH = canvasH;
+        s.baseW = Math.max(1, Math.round(node.size.w));
+        s.baseH = Math.max(1, Math.round(node.size.h));
+      }
+      fitter.mode = mode;
+      fitter.adjust = { zx: 1, zy: 1, ox: 0, oy: 0 };
+      if (mode !== 'none') { fitter.lastMode = mode; node.pivot = { x: 0.5, y: 0.5 }; }
+      render(); fillInspector();
+    };
+    $('fitterEnable').addEventListener('change', e => applyFitterMode(e.target.checked ? fitter.lastMode : 'none'));
+    $('inFitterMode').addEventListener('change', e => applyFitterMode(e.target.value));
+    $('inFitterAlign').addEventListener('change', e => {
+      fitter.align = e.target.value;
+      fitter.adjust = { zx: 1, zy: 1, ox: 0, oy: 0 };
+      render(); fillInspector();
+    });
+    const resetAdjBtn = $('inFitterResetAdjust');
+    if (resetAdjBtn) resetAdjBtn.addEventListener('click', () => {
+      fitter.adjust = { zx: 1, zy: 1, ox: 0, oy: 0 };
+      render(); fillInspector();
+    });
+    num('inFitterRatio', v => { fitter.ratio = clampRatio(v); });
+    $('inFitterRatio').addEventListener('change', e => { e.target.value = round3(fitter.ratio); });
+    const setFitterRatio = (v) => {
+      fitter.ratio = clampRatio(v);
+      $('inFitterRatio').value = round3(fitter.ratio);
+      render();
+    };
+    $('inFitterNatural').addEventListener('click', () => setFitterRatio((node.naturalW || 1) / (node.naturalH || 1)));
+    $('inFitterCurrent').addEventListener('click', () => {
+      const b = nodeBox(node);
+      setFitterRatio(b.w / Math.max(1, b.h));
+    });
+
+    // 「保持画面比例」参数
+    const screenNum = (id, key) => {
+      const el = $(id);
+      if (!el) return;
+      el.addEventListener('input', e => {
+        const v = parseFloat(e.target.value);
+        if (!Number.isFinite(v)) return;
+        const s = fitterScreen(node);
+        s[key] = Math.max(key.startsWith('ref') ? 16 : 1, v);
+        render(); syncScreenFields(node);
+      });
+      el.addEventListener('change', () => syncScreenFields(node));
+    };
+    screenNum('inRefW', 'refW'); screenNum('inRefH', 'refH');
+    screenNum('inBaseW', 'baseW'); screenNum('inBaseH', 'baseH');
+    $('inRefCurrent').addEventListener('click', () => {
+      const s = fitterScreen(node);
+      s.refW = canvasW; s.refH = canvasH;
+      syncScreenFields(node); render();
+    });
+    $('inBaseCurrent').addEventListener('click', () => {
+      const b = nodeBox(node), s = fitterScreen(node);
+      s.baseW = Math.max(1, round(b.w)); s.baseH = Math.max(1, round(b.h));
+      syncScreenFields(node); render();
+    });
+    $('inScreenBase').addEventListener('change', e => { fitterScreen(node).base = e.target.value; render(); syncScreenFields(node); });
 
     // Unity 风格 Anchor Presets：4 列（Left/Center/Right/Stretch）× 4 行（Top/Middle/Bottom/Stretch）
     const grid = $('anchorGrid');
@@ -2126,10 +2656,12 @@
         grid.appendChild(b);
       });
     });
+    syncFitterDrivenUI(node);
   }
 
   function round(v) { return Math.round(v * 100) / 100; }
   function round2(v) { return Math.round(v * 100) / 100; }
+  function round3(v) { return Math.round(v * 1000) / 1000; }
   function escapeAttr(s) { return String(s).replace(/[&"]/g, c => ({ '&': '&amp;', '"': '&quot;' }[c])); }
 
   // ---------- 画布尺寸 / 背景 ----------
@@ -2142,10 +2674,14 @@
   $('canvasW').addEventListener('change', readCanvasSize);
   $('canvasH').addEventListener('change', readCanvasSize);
   function syncBgUI() {
-    const isJpeg = $('format').value === 'jpeg';
+    const fmt = $('format').value;
+    const isJpeg = fmt === 'jpeg', isPsd = fmt === 'psd';
     $('transparentBg').disabled = isJpeg;
     $('bgColorRow').style.opacity = (isJpeg || $('transparentBg').checked) ? '.4' : '1';
     $('bgColor').disabled = !isJpeg && $('transparentBg').checked;
+    $('qualityField').hidden = isPsd;
+    $('psdLayerField').hidden = !isPsd;
+    $('psdNote').hidden = !isPsd;
   }
   $('transparentBg').addEventListener('change', () => { syncBgUI(); renderLivePreview(); });
   $('format').addEventListener('change', () => { syncBgUI(); renderLivePreview(); });
@@ -2179,7 +2715,8 @@
   $('addSizeBtn').addEventListener('click', () => { sizeList.push({ w: canvasW, h: canvasH }); renderSizeList(); });
   document.querySelectorAll('.preset-chip[data-w]').forEach(ch => {
     ch.addEventListener('click', () => {
-      sizeList.push({ w: +ch.dataset.w, h: +ch.dataset.h });
+      const w = +ch.dataset.w, h = +ch.dataset.h;
+      if (!sizeList.some(s => s.w === w && s.h === h)) sizeList.push({ w, h });
       renderSizeList();
     });
   });
@@ -2189,32 +2726,323 @@
   $('fitMode').addEventListener('change', renderLivePreview);
 
   // ---------- 导出渲染 ----------
+  function setupExportTransform(ctx, targetW, targetH, fitMode) {
+    const sx = targetW / canvasW, sy = targetH / canvasH;
+    if (fitMode === 'fill') {
+      // 铺满拉伸：宽高独立缩放，比例不一致时会变形
+      ctx.scale(sx, sy);
+      return { x: 0, y: 0, w: canvasW, h: canvasH };
+    } else if (fitMode === 'adapt') {
+      // 自适应贴边：统一等比缩放，父级矩形直接用目标尺寸比例，锚点贴到导出图对应边缘
+      const k = Math.min(sx, sy);
+      ctx.scale(k, k);
+      return { x: 0, y: 0, w: targetW / k, h: targetH / k };
+    }
+    // 等比适配（contain）：按较小系数缩放并居中，保证图片不被拉伸变形
+    const fit = Math.min(sx, sy);
+    ctx.translate((targetW - canvasW * fit) / 2, (targetH - canvasH * fit) / 2);
+    ctx.scale(fit, fit);
+    return { x: 0, y: 0, w: canvasW, h: canvasH };
+  }
   function renderToCanvas(targetW, targetH, transparent, bgColor, fitMode) {
     const c = document.createElement('canvas');
     c.width = targetW; c.height = targetH;
     const ctx = c.getContext('2d');
     if (!transparent) { ctx.fillStyle = bgColor; ctx.fillRect(0, 0, targetW, targetH); }
-    const sx = targetW / canvasW, sy = targetH / canvasH;
-    let rootRect;
-    if (fitMode === 'fill') {
-      // 铺满拉伸：宽高独立缩放，比例不一致时会变形
-      ctx.scale(sx, sy);
-      rootRect = { x: 0, y: 0, w: canvasW, h: canvasH };
-    } else if (fitMode === 'adapt') {
-      // 自适应贴边：统一等比缩放，父级矩形直接用目标尺寸比例，锚点贴到导出图对应边缘
-      const k = Math.min(sx, sy);
-      ctx.scale(k, k);
-      rootRect = { x: 0, y: 0, w: targetW / k, h: targetH / k };
-    } else {
-      // 等比适配（contain）：按较小系数缩放并居中，保证图片不被拉伸变形
-      const fit = Math.min(sx, sy);
-      const ox = (targetW - canvasW * fit) / 2, oy = (targetH - canvasH * fit) / 2;
-      ctx.translate(ox, oy);
-      ctx.scale(fit, fit);
-      rootRect = { x: 0, y: 0, w: canvasW, h: canvasH };
-    }
+    const rootRect = setupExportTransform(ctx, targetW, targetH, fitMode);
     for (const n of childrenOf(null)) renderNode(ctx, n, rootRect, false);
     return c;
+  }
+  // 只渲染某个节点自身（含完整父级变换链，但不绘制其子级），用于逐图层导出。
+  // opts.noClip = true 时跳过所有父级边界裁切，保留图层在画布外的完整内容（PSD 导出不裁切图层）
+  function renderSingleNode(ctx, target, rootRect, opts) {
+    const noClip = !!(opts && opts.noClip);
+    const path = [];
+    for (let cur = target; cur; cur = cur.parentId ? getNode(cur.parentId) : null) path.unshift(cur);
+    const walk = (i, parentRect) => {
+      const n = path[i];
+      const R = layoutRect(n, parentRect);
+      ctx.save();
+      if (!noClip && fitterFullDriven(n)) {
+        ctx.beginPath();
+        ctx.rect(parentRect.x, parentRect.y, parentRect.w, parentRect.h);
+        ctx.clip();
+      }
+      ctx.translate(R.x + n.pivot.x * R.w, R.y + n.pivot.y * R.h);
+      ctx.rotate(n.rotation * Math.PI / 180);
+      ctx.scale(n.scale.x, n.scale.y);
+      ctx.globalAlpha = n.opacity;
+      if (n === target) {
+        if (n.type === 'image' && n.img) ctx.drawImage(n.img, -n.pivot.x * R.w, -n.pivot.y * R.h, R.w, R.h);
+      } else {
+        walk(i + 1, { x: R.x, y: R.y, w: R.w, h: R.h });
+      }
+      ctx.restore();
+    };
+    walk(0, rootRect);
+  }
+
+  // ---------- 零依赖分层 PSD 编码器（8-bit RGB/RGBA + PackBits RLE） ----------
+  class PsdWriter {
+    constructor() { this.parts = []; this.len = 0; }
+    push(bytes) { this.parts.push(bytes); this.len += bytes.length; return this; }
+    u8(v) { return this.push(new Uint8Array([v & 255])); }
+    u16(v) { return this.push(new Uint8Array([(v >>> 8) & 255, v & 255])); }
+    i16(v) { return this.u16(v & 0xffff); }
+    u32(v) { return this.push(new Uint8Array([(v >>> 24) & 255, (v >>> 16) & 255, (v >>> 8) & 255, v & 255])); }
+    i32(v) { return this.u32(v >>> 0); }
+    ascii(s) { const b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i) & 255; return this.push(b); }
+    pascal(s) {
+      const enc = new TextEncoder().encode(s).slice(0, 255);
+      const pad = (4 - ((enc.length + 1) % 4)) % 4;
+      return this.u8(enc.length).push(enc).push(new Uint8Array(pad));
+    }
+    toBlob(type) { return new Blob(this.parts, { type: type || 'application/octet-stream' }); }
+  }
+  function utf16be(str) {
+    const units = [];
+    for (const ch of str) {
+      const cp = ch.codePointAt(0);
+      if (cp > 0xffff) { const v = cp - 0x10000; units.push(0xd800 + (v >> 10), 0xdc00 + (v & 0x3ff)); }
+      else units.push(cp);
+    }
+    const out = new Uint8Array(units.length * 2);
+    units.forEach((u, i) => { out[i * 2] = u >> 8; out[i * 2 + 1] = u & 255; });
+    return out;
+  }
+  function packBitsRLE(bytes) {
+    const out = [], n = bytes.length;
+    let i = 0;
+    while (i < n) {
+      let run = 1;
+      while (i + run < n && bytes[i + run] === bytes[i] && run < 128) run++;
+      if (run >= 3) { out.push(257 - run, bytes[i]); i += run; continue; }
+      const start = i;
+      let lit = 0;
+      while (i < n && lit < 128) {
+        if (i + 2 < n && bytes[i] === bytes[i + 1] && bytes[i] === bytes[i + 2]) break;
+        i++; lit++;
+      }
+      out.push(lit - 1);
+      for (let k = start; k < i; k++) out.push(bytes[k]);
+    }
+    return new Uint8Array(out);
+  }
+  // 单个通道的 PackBits 数据：先写本通道所有行的 2 字节行长度表，再连续写所有行的压缩数据
+  function rleRows(plane, w, h) {
+    const rows = [];
+    let dataLen = 0;
+    for (let y = 0; y < h; y++) {
+      const packed = packBitsRLE(plane.subarray(y * w, (y + 1) * w));
+      rows.push(packed);
+      dataLen += packed.length;
+    }
+    const out = new Uint8Array(h * 2 + dataLen);
+    let p = 0;
+    for (const row of rows) { out[p++] = (row.length >>> 8) & 255; out[p++] = row.length & 255; }
+    for (const row of rows) { out.set(row, p); p += row.length; }
+    return out;
+  }
+  function splitPlanes(data) {
+    const n = data.length / 4;
+    const r = new Uint8Array(n), g = new Uint8Array(n), b = new Uint8Array(n), a = new Uint8Array(n);
+    for (let i = 0, p = 0; i < n; i++, p += 4) {
+      r[i] = data[p]; g[i] = data[p + 1]; b[i] = data[p + 2]; a[i] = data[p + 3];
+    }
+    return [r, g, b, a];
+  }
+  // Photoshop 通道顺序为 Transparency(-1) → R(0) → G(1) → B(2)，且通道数据块按 2 字节对齐
+  const PSD_CHANNEL_IDS = [-1, 0, 1, 2];
+  // 图层通道数据：2 字节压缩标记(=1) + 本通道行长度表 + 本通道压缩行数据；总长度补齐到偶数
+  function encodeRlePlane(plane, w, h) {
+    const packed = rleRows(plane, w, h);
+    const out = new Uint8Array(2 + packed.length + (packed.length & 1));
+    out[0] = 0; out[1] = 1; // compression = 1 (RLE)
+    out.set(packed, 2);
+    return out;
+  }
+  // PSD 合并图像数据段：整个段只写一个 2 字节压缩标记(=1)，随后按「全部通道全部行的行长度表 → 全部通道全部行的压缩数据」排列
+  function rleComposite(planes, w, h) {
+    const rowsByChannel = planes.map(p => {
+      const rows = [];
+      for (let y = 0; y < h; y++) rows.push(packBitsRLE(p.subarray(y * w, (y + 1) * w)));
+      return rows;
+    });
+    const out = new PsdWriter();
+    out.u16(1); // RLE
+    for (const rows of rowsByChannel) for (const row of rows) out.u16(row.length);
+    for (const rows of rowsByChannel) for (const row of rows) out.push(row);
+    return out;
+  }
+  function imageDataToLayer(rec, imageData, W, H) {
+    const data = imageData.data;
+    // 不做任何裁剪：图层保留完整渲染矩形（含透明区域），位置由调用方的 left/top 决定
+    let hasPixel = false;
+    for (let i = 3; i < data.length; i += 4) { if (data[i] > 0) { hasPixel = true; break; } }
+    if (!hasPixel) return null; // 全透明图层无需写入
+    const planes = splitPlanes(data);
+    const chData = {};
+    for (const id of PSD_CHANNEL_IDS) chData[id] = encodeRlePlane(planes[id === -1 ? 3 : id], W, H);
+    return Object.assign({}, rec, {
+      left: 0, top: 0, w: W, h: H,
+      chLens: Object.fromEntries(PSD_CHANNEL_IDS.map(id => [id, chData[id].length])),
+      chData
+    });
+  }
+  function solidColorLayer(name, hex, W, H) {
+    const m = /^#?([0-9a-f]{6})$/i.exec(hex || '#ffffff');
+    const v = m ? parseInt(m[1], 16) : 0xffffff;
+    const rgb = [(v >> 16) & 255, (v >> 8) & 255, v & 255];
+    const n = W * H;
+    const planes = [new Uint8Array(n), new Uint8Array(n), new Uint8Array(n), new Uint8Array(n).fill(255)];
+    for (let k = 0; k < 3; k++) planes[k].fill(rgb[k]);
+    const chData = {};
+    for (const id of PSD_CHANNEL_IDS) chData[id] = encodeRlePlane(planes[id === -1 ? 3 : id], W, H);
+    return {
+      name, left: 0, top: 0, w: W, h: H, opacity: 1,
+      chLens: Object.fromEntries(PSD_CHANNEL_IDS.map(id => [id, chData[id].length])),
+      chData
+    };
+  }
+  // 2D 仿射矩阵乘法（m·n，先应用 n 再应用 m）
+  function mulAffine(m, n) {
+    return {
+      a: m.a * n.a + m.c * n.b, b: m.b * n.a + m.d * n.b,
+      c: m.a * n.c + m.c * n.d, d: m.b * n.c + m.d * n.d,
+      e: m.a * n.e + m.c * n.f + m.e, f: m.b * n.e + m.d * n.f + m.f
+    };
+  }
+  // 节点在导出像素坐标系中的完整包围盒（含祖先变换与自身旋转/缩放，不受画布边界限制）
+  function layerFullBounds(target, rootRect, baseM) {
+    const path = [];
+    for (let cur = target; cur; cur = cur.parentId ? getNode(cur.parentId) : null) path.unshift(cur);
+    let m = baseM, pr = rootRect, R = null;
+    for (const n of path) {
+      R = layoutRect(n, pr);
+      const rad = n.rotation * Math.PI / 180;
+      const cs = Math.cos(rad), sn = Math.sin(rad);
+      m = mulAffine(m, { a: 1, b: 0, c: 0, d: 1, e: R.x + n.pivot.x * R.w, f: R.y + n.pivot.y * R.h });
+      m = mulAffine(m, { a: cs, b: sn, c: -sn, d: cs, e: 0, f: 0 });
+      m = mulAffine(m, { a: n.scale.x, b: 0, c: 0, d: n.scale.y, e: 0, f: 0 });
+      pr = { x: R.x, y: R.y, w: R.w, h: R.h };
+    }
+    const x0 = -target.pivot.x * R.w, y0 = -target.pivot.y * R.h;
+    const x1 = x0 + R.w, y1 = y0 + R.h;
+    const pts = [[x0, y0], [x1, y0], [x1, y1], [x0, y1]].map(([x, y]) => ({
+      x: m.a * x + m.c * y + m.e, y: m.b * x + m.d * y + m.f
+    }));
+    const minX = Math.min(...pts.map(p => p.x)), maxX = Math.max(...pts.map(p => p.x));
+    const minY = Math.min(...pts.map(p => p.y)), maxY = Math.max(...pts.map(p => p.y));
+    if (!(maxX - minX > 0.01 && maxY - minY > 0.01)) return null;
+    const left = Math.floor(minX), top = Math.floor(minY);
+    return { left, top, w: Math.max(1, Math.ceil(maxX) - left), h: Math.max(1, Math.ceil(maxY) - top) };
+  }
+  // 将单个图层渲染到独立画布：按节点完整范围输出（含画布外溢出部分，不裁切）
+  function renderLayerCanvas(n, W, H, rootRect, baseM) {
+    const b = layerFullBounds(n, rootRect, baseM);
+    if (!b) return null;
+    let lx = b.left, ly = b.top, lw = b.w, lh = b.h;
+    const MAX_SIDE = 16384, MAX_PIXELS = 64 * 1024 * 1024;
+    if (lw > MAX_SIDE || lh > MAX_SIDE || lw * lh > MAX_PIXELS) {
+      // 极端缩放导致图层尺寸超出浏览器画布上限时，回退为画布可见范围
+      const cx0 = Math.max(0, lx), cy0 = Math.max(0, ly);
+      const cx1 = Math.min(W, lx + lw), cy1 = Math.min(H, ly + lh);
+      if (cx1 <= cx0 || cy1 <= cy0) return null;
+      lx = cx0; ly = cy0; lw = cx1 - cx0; lh = cy1 - cy0;
+      console.warn('[PSD] 图层尺寸超出上限，回退为画布可见范围：', n.name, b);
+    }
+    const c = document.createElement('canvas');
+    c.width = lw; c.height = lh;
+    const ctx = c.getContext('2d', { willReadFrequently: true });
+    const moved = mulAffine({ a: 1, b: 0, c: 0, d: 1, e: -lx, f: -ly }, baseM);
+    ctx.setTransform(moved.a, moved.b, moved.c, moved.d, moved.e, moved.f);
+    renderSingleNode(ctx, n, rootRect, { noClip: true });
+    return { canvas: c, left: lx, top: ly, w: lw, h: lh };
+  }
+  function buildPsdBlob(targetW, targetH, opt) {
+    const W = Math.max(1, Math.round(targetW)), H = Math.max(1, Math.round(targetH));
+    const merged = renderToCanvas(W, H, opt.transparent, opt.bgColor, opt.fitMode);
+    const layers = [];
+    if (opt.psdLayers) {
+      // 按网页绘制顺序（底层 → 顶层）收集所有可见图片节点。
+      // PSD 图层记录顺序为自下而上：先写入的记录是底层，后写入的是顶层（Photoshop 面板从顶到底倒序显示）。
+      // 因此直接按绘制顺序写入即可，图层遮挡关系与网页画布保持一致。
+      const probe = document.createElement('canvas').getContext('2d');
+      const rootRect = setupExportTransform(probe, W, H, opt.fitMode);
+      const tm = probe.getTransform();
+      const baseM = { a: tm.a, b: tm.b, c: tm.c, d: tm.d, e: tm.e, f: tm.f };
+      const ordered = [];
+      const visit = (parentId) => {
+        for (const n of childrenOf(parentId)) {
+          if (n.type === 'image' && n.visible) ordered.push(n);
+          visit(n.id);
+        }
+      };
+      visit(null);
+      // 不透明底色作为最底层，最先写入（位于所有图片图层之下）
+      if (!opt.transparent) layers.push(solidColorLayer('背景', opt.bgColor, W, H));
+      ordered.forEach((n, idx) => {
+        // 图层按节点完整范围渲染，画布外内容不裁剪，left/top 允许为负或超出画布
+        const lc = renderLayerCanvas(n, W, H, rootRect, baseM);
+        if (!lc) return;
+        const rec = imageDataToLayer({
+          name: n.name || ('图层 ' + (idx + 1)),
+          opacity: Math.max(0, Math.min(1, n.opacity))
+        }, lc.canvas.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, lc.w, lc.h), lc.w, lc.h);
+        if (rec) { rec.left = lc.left; rec.top = lc.top; layers.push(rec); }
+      });
+    } else {
+      const rec = imageDataToLayer({ name: '合并图层', opacity: 1 },
+        merged.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, W, H), W, H);
+      if (rec) layers.push(rec);
+    }
+
+    // Layer Info：按 PSD 规范先连续写所有 Layer Records，再连续写所有 Channel Image Data
+    const li = new PsdWriter();
+    li.i16(layers.length); // 正数：合并图通道顺序为 R/G/B/Alpha（与 header channels=4 一致）
+    const channelData = [];
+    for (const rec of layers) {
+      li.i32(rec.top).i32(rec.left).i32(rec.top + rec.h).i32(rec.left + rec.w);
+      li.u16(PSD_CHANNEL_IDS.length); // -1(透明度) / 0(R) / 1(G) / 2(B)
+      for (const id of PSD_CHANNEL_IDS) { li.i16(id); li.u32(rec.chLens[id]); }
+      li.ascii('8BIM').ascii('norm');
+      li.u8(Math.round(rec.opacity * 255)).u8(0).u8(8).u8(0); // flags bit3：Photoshop 5.0+
+      const ex = new PsdWriter();
+      ex.u32(0); // layer mask data
+      ex.u32(0); // blending ranges
+      const legacy = /^[\x20-\x7E]+$/.test(rec.name) ? rec.name.slice(0, 31) : ('Layer ' + layers.indexOf(rec));
+      ex.pascal(legacy);
+      const uni = utf16be(rec.name);
+      ex.ascii('8BIM').ascii('luni').u32(4 + uni.length).u32(uni.length / 2).push(uni);
+      li.u32(ex.len).push(concatBytes(ex.parts));
+      for (const id of PSD_CHANNEL_IDS) channelData.push(rec.chData[id]);
+    }
+    for (const part of channelData) li.push(part);
+    // Layer Info 段必须按 4 字节对齐（填充字节计入段长度），否则 Photoshop 解析全局蒙版与合并图会错位
+    while (li.len % 4) li.u8(0);
+    const lm = new PsdWriter();
+    lm.u32(li.len).push(concatBytes(li.parts));
+    lm.u32(0); // global layer mask info
+
+    // 合并图像数据（RGBA，RLE）
+    const mPlanes = splitPlanes(merged.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, W, H).data);
+    const md = rleComposite(mPlanes, W, H);
+
+    const out = new PsdWriter();
+    out.ascii('8BPS').u16(1).push(new Uint8Array(6)).u16(4).u32(H).u32(W).u16(8).u16(3);
+    out.u32(0); // color mode data
+    out.u32(0); // image resources
+    out.u32(lm.len).push(concatBytes(lm.parts));
+    out.push(concatBytes(md.parts));
+    return out.toBlob('image/vnd.adobe.photoshop');
+  }
+  function concatBytes(parts) {
+    let total = 0;
+    for (const p of parts) total += p.length;
+    const out = new Uint8Array(total);
+    let off = 0;
+    for (const p of parts) { out.set(p, off); off += p.length; }
+    return out;
   }
 
   function readExportOpts() {
@@ -2224,7 +3052,8 @@
       quality: parseInt($('quality').value, 10) / 100,
       transparent,
       fitMode: $('fitMode').value,
-      bgColor: $('bgColor').value
+      bgColor: $('bgColor').value,
+      psdLayers: $('psdLayers').checked
     };
   }
 
@@ -2232,13 +3061,21 @@
     if (!nodes.some(n => n.type === 'image')) { setExportStatus('画布中还没有图片，请先导入素材。', true); return []; }
     const opt = readExportOpts();
     renderLivePreview(); // 确保预览为最新
-    results.forEach(item => { item.format = opt.format; item.quality = opt.quality; });
+    results.forEach(item => {
+      item.format = opt.format;
+      item.quality = opt.quality;
+      item.name = `layout_${item.w}x${item.h}.${extOf(opt.format)}`;
+    });
     return results;
   }
 
   function canvasToBlob(canvas, format, quality) {
     const mime = format === 'png' ? 'image/png' : format === 'webp' ? 'image/webp' : 'image/jpeg';
     return new Promise(resolve => canvas.toBlob(resolve, mime, quality));
+  }
+  async function exportBlobOf(item, opt) {
+    return item.format === 'psd' ? buildPsdBlob(item.w, item.h, opt || readExportOpts())
+                                : canvasToBlob(item.canvas, item.format, item.quality);
   }
   function downloadBlob(blob, name) {
     const url = URL.createObjectURL(blob);
@@ -2248,7 +3085,7 @@
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
   async function downloadOne(item) {
-    const blob = await canvasToBlob(item.canvas, item.format, item.quality);
+    const blob = await exportBlobOf(item);
     if (blob) downloadBlob(blob, item.name);
   }
 
@@ -2325,8 +3162,9 @@
     if (!list.length) return;
     setExportStatus('正在打包 ZIP…');
     const entries = [];
+    const opt = readExportOpts();
     for (const item of list) {
-      const blob = await canvasToBlob(item.canvas, item.format, item.quality);
+      const blob = await exportBlobOf(item, opt);
       const data = new Uint8Array(await blob.arrayBuffer());
       entries.push({ name: item.name, data });
     }
@@ -2511,7 +3349,7 @@
     { target: '#stageEmpty', title: '第一步 · 导入素材', text: '把图片直接拖进中间画布，或点击「选择图片 / 选择文件夹」批量导入；支持整个文件夹及其父子层级。' },
     { target: '#stageWrap', title: '第二步 · 画布编辑', text: '点击图片选中后拖拽移动；拖动四角或四边手柄缩放，顶部手柄旋转；按住空格键拖动可平移画布，勾选磁吸可对齐边缘与中心。' },
     { target: '.col-left .card', title: '第三步 · 层级结构', text: '左侧列出所有元素，拖拽节点到另一节点上即可建立父子嵌套；点击节点即可选中对应元素。' },
-    { target: '.col-right .card', title: '第四步 · 元素属性', text: '选中元素后，在右侧调整位置、锚点（Anchors）、轴心（Pivot）、缩放、旋转与不透明度等参数。' },
+    { target: '.col-right .card', title: '第四步 · 元素属性', text: '选中元素后，在右侧调整位置、锚点（Anchors）、轴心（Pivot）、画布自适应适配（适配方式：等比铺满 / 拉伸铺满 / 保持画面比例；对齐方式：居中、靠顶、靠底、靠左、靠右及四角）、缩放、旋转与不透明度等参数；启用适配后仍可在画布中拖拽移动、拖拽四边 / 四角调整大小。' },
     { target: '#exportTopBtn', title: '第五步 · 导出成品', text: '点击「导出」打开导出设置，勾选多个尺寸与格式，下方实时预览，确认后逐张下载或打包 ZIP。' }
   ];
   const tourLayer = $('tourLayer'), tourHighlight = $('tourHighlight'), tourBubble = $('tourBubble');
@@ -2582,8 +3420,9 @@
   window.addEventListener('scroll', () => { if (tourActive) placeTour(); }, true);
 
   // 初始
+  setupStage();
   fitView();
-  setupStage(); render(); refreshTree();
+  render(); refreshTree();
   // 舞台容器尺寸变化（窗口缩放、侧栏收起/展开）时同步视口并重绘
   new ResizeObserver(() => { setupStage(); clampView(); render(); }).observe($('stageWrap'));
   // 首次进入自动播放新手引导
