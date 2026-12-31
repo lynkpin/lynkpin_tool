@@ -139,6 +139,9 @@
   @media (max-width: 1100px) {
     .app { grid-template-columns: 1fr; height: auto; }
   }
+  @media (max-width: 480px) {
+    .size-list { grid-template-columns: 1fr; }
+  }
 
   /* 层级树 */
   .tree { display: flex; flex-direction: column; gap: 2px; max-height: 360px; overflow-y: auto; }
@@ -194,6 +197,9 @@
     border-radius: 4px; font: 11px/1.4 ui-monospace,Consolas,monospace; margin: 0 2px;
   }
   .stage-toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+  .lc-toast { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); max-width: 80vw; padding: 10px 16px; border-radius: 10px; border: 1px solid var(--border); background: var(--panel); color: var(--text); box-shadow: var(--shadow); font-size: 13px; line-height: 1.5; z-index: 9999; }
+  .lc-toast.error { border-color: var(--danger); color: var(--danger); }
+  .lc-toast[hidden] { display: none; }
   .stage-hint { font-size: 12px; color: var(--muted); }
   .ctx-menu {
     position: absolute; z-index: 20; min-width: 124px; padding: 4px;
@@ -214,6 +220,17 @@
   .ctx-anchor button:hover { border-color: var(--primary); background: var(--primary-soft); }
   .ctx-anchor button.active { background: var(--primary-soft); border-color: var(--primary); box-shadow: 0 0 0 1px var(--primary); }
   .ctx-anchor button svg { width: 22px; height: 18px; display: block; }
+  .ctx-fitter {
+    display: flex; flex-direction: column; gap: 8px; width: 208px; flex: none;
+    padding-left: 12px; border-left: 1px solid var(--line); text-align: left;
+  }
+  .ctx-fitter .check-row { display: flex; flex-direction: row; align-items: center; gap: 7px; font-size: 12px; line-height: 1.35; cursor: pointer; }
+  .ctx-fitter .check-row input { width: 15px; height: 15px; flex: none; margin: 0; accent-color: var(--primary); }
+  .ctx-fitter .ctx-field { display: flex; flex-direction: column; gap: 4px; }
+  .ctx-fitter .ctx-field[hidden] { display: none; }
+  .ctx-fitter .ctx-field label { font-size: 11.5px; color: var(--muted); }
+  .ctx-fitter select { width: 100%; min-width: 0; height: 30px; padding: 0 8px; font-size: 12.5px; border-radius: 7px; font-family: inherit; }
+  .ctx-fitter select:disabled { opacity: .45; cursor: not-allowed; }
 
   /* 属性面板 */
   .inspector-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -278,9 +295,9 @@
   .inspector-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
 
   /* 尺寸列表 */
-  .size-list { display: flex; flex-direction: column; gap: 8px; }
+  .size-list { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .size-row { display: flex; align-items: center; gap: 8px; }
-  .size-row input[type="number"] { width: 90px; }
+  .size-row input[type="number"] { width: 72px; }
   .size-row .x { color: var(--muted); }
   .size-row .del {
     width: 32px; height: 34px; border: 1px solid var(--border); background: var(--panel-2);
@@ -293,6 +310,7 @@
     border-radius: 999px; padding: 5px 12px; font-size: 12px; cursor: pointer;
   }
   .preset-chip:hover { border-color: var(--primary); color: var(--primary-text); background: var(--primary-soft); }
+  .preset-chip.active { border-color: var(--primary); color: var(--primary-text); background: var(--primary-soft); font-weight: 600; }
   .preset-group-label { font-size: 12px; font-weight: 600; color: var(--primary-text); margin: 12px 0 -2px; }
   .export-options { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; margin-top: 14px; }
   .actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 16px; }
@@ -653,7 +671,9 @@
         <button class="btn secondary sm" id="fitBtn" type="button" title="一键缩放并居中到画布，找回被拖动或缩小的画面">聚焦画布</button>
         <label class="check-row" title="拖动时对齐到画布边缘、中心及其他图片"><input type="checkbox" id="snapToggle" checked> 磁吸</label>
         <span class="stage-hint">点击图片选中；拖拽移动；右下角手柄缩放；顶部手柄旋转。</span>
-        <button class="btn sm" id="exportTopBtn" type="button" style="margin-left:auto;" title="打开导出设置并批量导出">导出</button>
+        <button class="btn secondary sm" id="saveProjectBtn" type="button" style="margin-left:auto;" title="将当前工程保存为 .psdx 项目文件，下次可打开继续编辑">保存项目</button>
+        <button class="btn secondary sm" id="openProjectBtn" type="button" title="打开 .psdx 项目文件继续编辑（也可直接把 .psdx 拖入窗口）">打开项目</button>
+        <button class="btn sm" id="exportTopBtn" type="button" title="打开导出设置并批量导出">导出</button>
         <button class="btn secondary sm" id="toggleRightBar" type="button">属性</button>
       </div>
       <div class="stage-wrap" id="stageWrap">
@@ -666,6 +686,17 @@
               <button type="button" class="ctx-item danger" id="ctxDelete">删除</button>
             </div>
             <div class="ctx-anchor" id="ctxAnchorGrid"></div>
+            <div class="ctx-fitter" id="ctxFitter">
+              <label class="check-row" title="启用自适应适配（接管锚点与尺寸，画布中仍可拖拽微调）"><input type="checkbox" id="ctxFitterEnable"> 启用自适应适配</label>
+              <div class="ctx-field">
+                <label for="ctxFitterMode">适配方式（怎么缩放）</label>
+                <select id="ctxFitterMode"></select>
+              </div>
+              <div class="ctx-field" id="ctxFitterAlignField">
+                <label for="ctxFitterAlign">对齐方式（贴哪边 / 角）</label>
+                <select id="ctxFitterAlign"></select>
+              </div>
+            </div>
           </div>
         </div>
         <div class="stage-empty" id="stageEmpty">
@@ -677,6 +708,7 @@
           <span class="status" id="status"></span>
           <input type="file" id="fileInput" multiple accept="image/*" hidden>
           <input type="file" id="folderInput" webkitdirectory directory multiple hidden>
+          <input type="file" id="projectInput" accept=".psdx,application/json" hidden>
         </div>
       </div>
     </div>
@@ -1019,6 +1051,9 @@
     const dt = e.dataTransfer;
     const items = dt.items ? Array.from(dt.items) : [];
     const rawFiles = Array.from(dt.files || []);
+    // 拖入 .psdx 项目文件：直接按项目打开（而非当作图片导入）
+    const projFile = rawFiles.find(f => /\.psdx$/i.test(f.name || ''));
+    if (projFile) { openProjectFile(projFile); return; }
     const rawEntries = items.map(it => {
       if (typeof it.webkitGetAsEntry !== 'function') return null;
       try { return it.webkitGetAsEntry(); } catch (_) { return null; }
@@ -1153,6 +1188,26 @@
   }
   const fitterFullDriven = n => fitterOf(n).mode !== 'none';
   const fitterDriven = fitterFullDriven;
+  // 设置适配方式 / 对齐方式（属性面板与右键菜单共用；切换时重置手动微调）
+  function setFitterModeFor(node, mode) {
+    const f = fitterOf(node);
+    if (mode === 'screen-scale' && f.mode !== 'screen-scale') {
+      // 首次启用「保持画面比例」：以当前画布为参考画布、当前元素尺寸为基准尺寸
+      const s = fitterScreen(node);
+      s.refW = canvasW; s.refH = canvasH;
+      s.baseW = Math.max(1, Math.round(node.size.w));
+      s.baseH = Math.max(1, Math.round(node.size.h));
+    }
+    f.mode = mode;
+    f.adjust = { zx: 1, zy: 1, ox: 0, oy: 0 };
+    if (mode !== 'none') { f.lastMode = mode; node.pivot = { x: 0.5, y: 0.5 }; }
+  }
+  function setFitterAlignFor(node, align) {
+    const f = fitterOf(node);
+    if (!FITTER_ALIGNS.some(a => a.value === align)) return;
+    f.align = align;
+    f.adjust = { zx: 1, zy: 1, ox: 0, oy: 0 };
+  }
   // 把 w×h 的矩形按对齐方式（居中 / 贴边 / 贴角）定位到 pw×ph 的父级内
   function alignRect(x, y, w, h, pw, ph, align) {
     const ax = align.includes('left') ? 'left' : align.includes('right') ? 'right' : 'center';
@@ -1708,7 +1763,39 @@
   // ---------- 画布右键菜单 ----------
   let ctxTargetId = null;
   const ctxMenu = $('ctxMenu');
+  const ctxModeSel = $('ctxFitterMode'), ctxAlignSel = $('ctxFitterAlign');
+  ctxModeSel.innerHTML = FITTER_TYPES.map(t => `<option value="${t.value}">${t.label}</option>`).join('');
+  ctxAlignSel.innerHTML = FITTER_ALIGNS.map(a => `<option value="${a.value}">${a.label}</option>`).join('');
   function closeCtxMenu() { ctxMenu.hidden = true; ctxTargetId = null; }
+  // 右键菜单内的自适应适配控件与属性面板保持同步
+  function syncCtxFitter(node) {
+    if (!node) return;
+    const f = fitterOf(node);
+    const full = f.mode !== 'none';
+    const activeType = full ? f.mode : f.lastMode;
+    $('ctxFitterEnable').checked = full;
+    ctxModeSel.value = activeType;
+    ctxModeSel.title = FITTER_LABELS[activeType] || '';
+    ctxAlignSel.value = f.align;
+    ctxAlignSel.title = ALIGN_LABELS[f.align] || '';
+    ctxAlignSel.disabled = activeType === 'stretch';
+    $('ctxFitterAlignField').hidden = activeType === 'stretch';
+  }
+  function ctxFitterCommit(fn) {
+    const node = ctxTargetId ? getNode(ctxTargetId) : null;
+    if (!node) return;
+    fn(node);
+    render(); fillInspector(); syncCtxFitter(node);
+  }
+  $('ctxFitterEnable').addEventListener('change', e => {
+    ctxFitterCommit(node => setFitterModeFor(node, e.target.checked ? fitterOf(node).lastMode : 'none'));
+  });
+  ctxModeSel.addEventListener('change', e => {
+    ctxFitterCommit(node => setFitterModeFor(node, e.target.value));
+  });
+  ctxAlignSel.addEventListener('change', e => {
+    ctxFitterCommit(node => setFitterAlignFor(node, e.target.value));
+  });
   function renderCtxAnchors(node) {
     const grid = $('ctxAnchorGrid');
     grid.innerHTML = '';
@@ -1733,6 +1820,7 @@
     ctxTargetId = node.id;
     select(node.id);
     renderCtxAnchors(node);
+    syncCtxFitter(node);
     const wrap = $('stageWrap');
     const wr = wrap.getBoundingClientRect();
     ctxMenu.hidden = false;
@@ -2588,23 +2676,13 @@
       fitterToggle.setAttribute('aria-expanded', String(fitterOpen));
     });
     const applyFitterMode = (mode) => {
-      if (mode === 'screen-scale' && fitter.mode !== 'screen-scale') {
-        // 首次启用「保持画面比例」：以当前画布为参考画布、当前元素尺寸为基准尺寸
-        const s = fitterScreen(node);
-        s.refW = canvasW; s.refH = canvasH;
-        s.baseW = Math.max(1, Math.round(node.size.w));
-        s.baseH = Math.max(1, Math.round(node.size.h));
-      }
-      fitter.mode = mode;
-      fitter.adjust = { zx: 1, zy: 1, ox: 0, oy: 0 };
-      if (mode !== 'none') { fitter.lastMode = mode; node.pivot = { x: 0.5, y: 0.5 }; }
+      setFitterModeFor(node, mode);
       render(); fillInspector();
     };
     $('fitterEnable').addEventListener('change', e => applyFitterMode(e.target.checked ? fitter.lastMode : 'none'));
     $('inFitterMode').addEventListener('change', e => applyFitterMode(e.target.value));
     $('inFitterAlign').addEventListener('change', e => {
-      fitter.align = e.target.value;
-      fitter.adjust = { zx: 1, zy: 1, ox: 0, oy: 0 };
+      setFitterAlignFor(node, e.target.value);
       render(); fillInspector();
     });
     const resetAdjBtn = $('inFitterResetAdjust');
@@ -2709,6 +2787,12 @@
 
   // ---------- 导出尺寸管理 ----------
   let sizeList = [ { w: 1920, h: 1080 }, { w: 750, h: 300 } ];
+  function syncPresetActive() {
+    document.querySelectorAll('.preset-chip[data-w]').forEach(ch => {
+      const w = +ch.dataset.w, h = +ch.dataset.h;
+      ch.classList.toggle('active', sizeList.some(s => s.w === w && s.h === h));
+    });
+  }
   function renderSizeList() {
     const list = $('sizeList');
     list.innerHTML = '';
@@ -2723,12 +2807,14 @@
       row.querySelectorAll('input').forEach(inp => {
         inp.addEventListener('input', () => {
           sizeList[+inp.dataset.i][inp.dataset.k] = Math.max(16, parseInt(inp.value, 10) || 16);
+          syncPresetActive();
           schedulePreview();
         });
       });
       row.querySelector('.del').addEventListener('click', () => { sizeList.splice(i, 1); renderSizeList(); });
       list.appendChild(row);
     });
+    syncPresetActive();
     renderLivePreview();
   }
   $('addSizeBtn').addEventListener('click', () => { sizeList.push({ w: canvasW, h: canvasH }); renderSizeList(); });
@@ -3342,6 +3428,260 @@
   }
   $('fitBtn').addEventListener('click', () => { fitView(); });
 
+  // ---------- 项目文件（.psdx）：保存 / 打开，便于下次继续编辑 ----------
+  const PROJECT_FORMAT = 'layout-composer-psdx';
+  const PROJECT_VERSION = 1;
+  let lcToastTimer = 0;
+  function showToast(msg, isError) {
+    const el = $('lcToast');
+    if (!el) return;
+    el.textContent = msg;
+    el.className = 'lc-toast' + (isError ? ' error' : '');
+    el.hidden = false;
+    clearTimeout(lcToastTimer);
+    lcToastTimer = setTimeout(() => { el.hidden = true; }, isError ? 4200 : 2400);
+  }
+  // 图片对象转 dataURL（PNG 无损）；canvas 直接导出，Image 先画到临时画布
+  function nodeImageToDataURL(img) {
+    if (!img) return null;
+    try {
+      if (img instanceof HTMLCanvasElement) return img.toDataURL('image/png');
+      const w = img.naturalWidth || img.width || 1, h = img.naturalHeight || img.height || 1;
+      const c = document.createElement('canvas');
+      c.width = w; c.height = h;
+      c.getContext('2d').drawImage(img, 0, 0, w, h);
+      return c.toDataURL('image/png');
+    } catch (err) {
+      console.warn('[项目] 图片转存失败:', err);
+      return null;
+    }
+  }
+  function collectProject() {
+    const imgCache = new Map();
+    const list = [];
+    for (const n of nodes) {
+      const f = fitterOf(n);
+      const item = {
+        id: n.id, type: n.type === 'group' ? 'group' : 'image', name: n.name, parentId: n.parentId || null,
+        order: n.order,
+        pos: { x: n.pos.x, y: n.pos.y },
+        anchorMin: { x: n.anchorMin.x, y: n.anchorMin.y },
+        anchorMax: { x: n.anchorMax.x, y: n.anchorMax.y },
+        pivot: { x: n.pivot.x, y: n.pivot.y },
+        margin: { right: (n.margin && n.margin.right) || 0, bottom: (n.margin && n.margin.bottom) || 0 },
+        size: { w: n.size.w, h: n.size.h },
+        scale: { x: n.scale.x, y: n.scale.y },
+        rotation: n.rotation, opacity: n.opacity, visible: n.visible !== false,
+        fitter: {
+          mode: f.mode, ratio: f.ratio, lastMode: f.lastMode, align: f.align,
+          adjust: { ...fitterAdjust(f) }
+        },
+        naturalW: n.naturalW, naturalH: n.naturalH
+      };
+      if (f.screen) item.fitter.screen = { ...f.screen };
+      if (item.type === 'image' && n.img) {
+        if (!imgCache.has(n.img)) imgCache.set(n.img, nodeImageToDataURL(n.img));
+        item.img = imgCache.get(n.img);
+      }
+      list.push(item);
+    }
+    return {
+      format: PROJECT_FORMAT,
+      version: PROJECT_VERSION,
+      savedAt: new Date().toISOString(),
+      canvas: { x: canvasX, y: canvasY, w: canvasW, h: canvasH },
+      view: { zoom: view.zoom, ox: view.ox, oy: view.oy },
+      exportOptions: {
+        sizeList: sizeList.map(s => ({ w: s.w, h: s.h })),
+        format: $('format').value,
+        quality: parseInt($('quality').value, 10) || 90,
+        transparentBg: $('transparentBg').checked,
+        bgColor: $('bgColor').value,
+        fitMode: $('fitMode').value,
+        psdLayers: $('psdLayers').checked
+      },
+      nodes: list
+    };
+  }
+  function projectFileName() {
+    const d = new Date(), p = v => String(v).padStart(2, '0');
+    const stamp = `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}`;
+    return `layout_${canvasW}x${canvasH}_${stamp}.psdx`;
+  }
+  function buildProjectBlob() {
+    const json = JSON.stringify(collectProject());
+    return { blob: new Blob([json], { type: 'application/json' }), name: projectFileName(), size: json.length };
+  }
+  function saveProject() {
+    try {
+      const { blob, name } = buildProjectBlob();
+      downloadBlob(blob, name);
+      showToast(`已保存项目：${name}`);
+    } catch (err) {
+      console.error(err);
+      showToast('保存项目失败：' + (err && err.message ? err.message : '未知错误'), true);
+    }
+  }
+  function loadProjectImage(src) {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => resolve(img);
+      img.onerror = () => reject(new Error('图片数据无法解码'));
+      img.src = src;
+    });
+  }
+  async function loadProjectData(data) {
+    if (!data || data.format !== PROJECT_FORMAT || !Array.isArray(data.nodes)) throw new Error('不是有效的 .psdx 项目文件');
+    const num = (v, d) => (Number.isFinite(+v) ? +v : d);
+    const pt = (o, dx, dy) => ({ x: num(o && o.x, dx), y: num(o && o.y, dy) });
+    const savedCv = data.canvas || {};
+    const savedW = Math.max(16, Math.round(num(savedCv.w, canvasW)));
+    const savedH = Math.max(16, Math.round(num(savedCv.h, canvasH)));
+    // 先解码全部图片（相同 dataURL 只解码一次），任一张失败则中止，不改动当前工程
+    const images = new Map();
+    const imgBySrc = new Map();
+    for (let i = 0; i < data.nodes.length; i++) {
+      const item = data.nodes[i] || {};
+      if (item.type === 'group') continue;
+      if (typeof item.img !== 'string' || !item.img) throw new Error(`图层「${item.name || item.id || '未命名'}」缺少图片数据`);
+      if (!imgBySrc.has(item.img)) imgBySrc.set(item.img, await loadProjectImage(item.img));
+      images.set(i, imgBySrc.get(item.img));
+    }
+    const next = [];
+    const used = new Set();
+    let maxUid = 0;
+    for (let i = 0; i < data.nodes.length; i++) {
+      const item = data.nodes[i] || {};
+      const isGroup = item.type === 'group';
+      let id = typeof item.id === 'string' && item.id ? item.id : ('n' + (maxUid + 1));
+      const m = /^n(\d+)$/.exec(id);
+      if (m) maxUid = Math.max(maxUid, +m[1]);
+      while (used.has(id)) { maxUid++; id = 'n' + maxUid; }
+      used.add(id);
+      const img = isGroup ? null : (images.get(i) || null);
+      const nw = Math.max(1, num(item.naturalW, img ? (img.naturalWidth || img.width || 1) : 1));
+      const nh = Math.max(1, num(item.naturalH, img ? (img.naturalHeight || img.height || 1) : 1));
+      const fit = item.fitter || {};
+      const adj = fit.adjust || {};
+      const node = {
+        id, type: isGroup ? 'group' : 'image',
+        name: (typeof item.name === 'string' && item.name) ? item.name : (isGroup ? '分组 ' + (i + 1) : '图层 ' + (i + 1)),
+        parentId: typeof item.parentId === 'string' && item.parentId ? item.parentId : null,
+        img, naturalW: nw, naturalH: nh,
+        pos: pt(item.pos, 0, 0),
+        anchorMin: pt(item.anchorMin, 0.5, 0.5),
+        anchorMax: pt(item.anchorMax, 0.5, 0.5),
+        pivot: pt(item.pivot, 0.5, 0.5),
+        margin: { right: num(item.margin && item.margin.right, 0), bottom: num(item.margin && item.margin.bottom, 0) },
+        size: { w: Math.max(1, num(item.size && item.size.w, nw)), h: Math.max(1, num(item.size && item.size.h, nh)) },
+        scale: { x: num(item.scale && item.scale.x, 1), y: num(item.scale && item.scale.y, 1) },
+        rotation: num(item.rotation, 0),
+        opacity: Math.max(0, Math.min(1, num(item.opacity, 1))),
+        visible: item.visible !== false,
+        fitter: {
+          mode: fit.mode || 'none',
+          ratio: fit.ratio != null ? fit.ratio : clampRatio(nw / nh),
+          lastMode: fit.lastMode || 'cover',
+          align: fit.align || 'center',
+          adjust: { zx: num(adj.zx, 1), zy: num(adj.zy, 1), ox: num(adj.ox, 0), oy: num(adj.oy, 0) }
+        },
+        order: num(item.order, i),
+        _world: null
+      };
+      if (fit.screen && typeof fit.screen === 'object') {
+        node.fitter.screen = {
+          refW: num(fit.screen.refW, savedW), refH: num(fit.screen.refH, savedH),
+          base: fit.screen.base != null ? String(fit.screen.base) : '0.5',
+          baseW: Math.max(1, num(fit.screen.baseW, node.size.w)),
+          baseH: Math.max(1, num(fit.screen.baseH, node.size.h))
+        };
+      }
+      next.push(node);
+    }
+    // 清理无效 parentId 与父子环，避免手工改坏的文件导致渲染/层级异常
+    const byId = new Map(next.map(n => [n.id, n]));
+    for (const n of next) {
+      if (!n.parentId) continue;
+      if (!byId.has(n.parentId) || n.parentId === n.id) { n.parentId = null; continue; }
+      let cur = byId.get(n.parentId), steps = 0, cycle = false;
+      while (cur && steps++ <= next.length) {
+        if (cur === n) { cycle = true; break; }
+        cur = cur.parentId ? byId.get(cur.parentId) : null;
+      }
+      if (cycle) n.parentId = null;
+    }
+    // 图片解码全部成功后，才替换当前工程状态
+    nodes = next;
+    uid = Math.max(uid, maxUid + 1);
+    selectionId = null; hoverId = null; clipboard = null;
+    Object.keys(dirMap).forEach(k => delete dirMap[k]);
+    canvasX = num(savedCv.x, 0);
+    canvasY = num(savedCv.y, 0);
+    canvasW = savedW;
+    canvasH = savedH;
+    $('canvasW').value = canvasW;
+    $('canvasH').value = canvasH;
+    const eo = data.exportOptions || {};
+    if (Array.isArray(eo.sizeList) && eo.sizeList.length) {
+      sizeList = eo.sizeList.map(s => ({ w: Math.max(16, Math.round(num(s && s.w, 16))), h: Math.max(16, Math.round(num(s && s.h, 16))) }));
+    }
+    if (['png', 'jpeg', 'webp', 'psd'].includes(eo.format)) $('format').value = eo.format;
+    const q = Math.max(10, Math.min(100, Math.round(num(eo.quality, 90))));
+    $('quality').value = q;
+    $('qualityVal').textContent = q + '%';
+    if (typeof eo.transparentBg === 'boolean') $('transparentBg').checked = eo.transparentBg;
+    if (/^#[0-9a-fA-F]{6}$/.test(eo.bgColor || '')) $('bgColor').value = eo.bgColor;
+    if (['adapt', 'contain', 'fill'].includes(eo.fitMode)) $('fitMode').value = eo.fitMode;
+    if (typeof eo.psdLayers === 'boolean') $('psdLayers').checked = eo.psdLayers;
+    syncBgUI();
+    renderSizeList();
+    const v = data.view;
+    const hasView = v && Number.isFinite(+v.zoom) && +v.zoom > 0 && Number.isFinite(+v.ox) && Number.isFinite(+v.oy);
+    refreshTree();
+    fillInspector();
+    if (hasView) {
+      view.zoom = +v.zoom; view.ox = +v.ox; view.oy = +v.oy;
+      render();
+      clampView();
+      render();
+    } else {
+      render();
+      fitView();
+    }
+    return next.length;
+  }
+  async function openProjectFile(file) {
+    if (!file) return false;
+    let data;
+    try {
+      data = JSON.parse(await file.text());
+    } catch (err) {
+      showToast('无法打开项目：文件内容不是有效的 JSON', true);
+      return false;
+    }
+    if (!data || data.format !== PROJECT_FORMAT || !Array.isArray(data.nodes)) {
+      showToast('无法打开项目：不是有效的 .psdx 项目文件', true);
+      return false;
+    }
+    if (nodes.length && !window.confirm('打开项目将替换当前画布内容，是否继续？')) return false;
+    try {
+      const count = await loadProjectData(data);
+      showToast(`已打开项目：${file.name}（${count} 个节点）`);
+      return true;
+    } catch (err) {
+      console.error(err);
+      showToast('打开项目失败：' + (err && err.message ? err.message : '未知错误'), true);
+      return false;
+    }
+  }
+  $('saveProjectBtn').addEventListener('click', saveProject);
+  $('openProjectBtn').addEventListener('click', () => $('projectInput').click());
+  $('projectInput').addEventListener('change', async (e) => {
+    const f = e.target.files && e.target.files[0];
+    e.target.value = '';
+    if (f) await openProjectFile(f);
+  });
+
   // 左右侧栏折叠，留出更大画布空间
   const appEl = $('app');
   function syncPanels() {
@@ -3506,5 +3846,6 @@
     <button class="btn-primary" id="settingsDone" type="button">完成</button>
   </div>
 </aside>
+<div class="lc-toast" id="lcToast" hidden></div>
 </body>
 </html>
