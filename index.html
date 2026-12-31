@@ -857,6 +857,7 @@ const ICONS = {
   sliders: '<line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/>',
   outline: '<rect x="4" y="4" width="16" height="16" rx="3"/><rect x="9" y="9" width="6" height="6" rx="1"/>',
   pen: '<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
+  layout: '<rect x="3" y="3" width="18" height="18" rx="2"/><rect x="6" y="6" width="6" height="5" rx="1"/><rect x="14" y="6" width="4" height="11" rx="1"/><rect x="6" y="14" width="6" height="3" rx="1"/>',
   generic: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/>',
   github: '<path d="M12 2A10 10 0 0 0 2 12c0 4.42 2.87 8.17 6.84 9.5.5.09.66-.22.66-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.56-1.11-4.56-4.94 0-1.1.39-1.99 1.03-2.69-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02a9.56 9.56 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.69 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85V21c0 .27.16.58.67.48A10 10 0 0 0 22 12 10 10 0 0 0 12 2Z"/>'
 };
@@ -874,6 +875,7 @@ const BUILTIN = [
   { file: 'slice.html', name: '图片九宫格', desc: '上传图片后调整切割线，将四角分块靠拢合并，预览并下载合并后的 PNG。', cat: 'image', icon: 'crop' },
   { file: 'vtracer.html', name: '位图转矢量图', desc: '内嵌 VTracer WASM，多种风格预设，支持颜色聚类、曲线平滑与前后对比，导出 SVG。', cat: 'image', icon: 'vector' },
   { file: 'svg-to-png.html', name: '矢量图转位图', desc: '粘贴 SVG 源码，按 1×–5× 倍率或自定义尺寸渲染为高清 PNG 并下载。', cat: 'image', icon: 'png' },
+  { file: 'layout-composer.html', name: '画布层级排版', desc: '拖入多张图片并建立父子层级，类 Unity UGUI 调整锚点、轴心、位置与自适应适配，支持旋转缩放微调，多尺寸批量导出 PNG/WebP/分层 PSD，可保存 .psdx 项目继续编辑。', cat: 'image', icon: 'layout' },
   { file: 'image-grid-collage.html', name: '图片排列合并', desc: '选择文件夹，将图片按指定行列拼合到一张图，超出容量自动分页生成新图。', cat: 'image', icon: 'grid' },
   { file: 'texture-size-check.html', name: '图片宽高4的倍数', desc: '检查文件夹内图片宽高是否为 4 的倍数，支持扩大画布批量补齐而不拉伸原图。', cat: 'image', icon: 'crop' },
   { file: 'sprite-player.html', name: '序列图播放器', desc: '拖入雪碧图并设置行列数，按帧循环播放，支持帧率、正反放、分帧网格与单帧导出。', cat: 'image', icon: 'film' },
@@ -887,7 +889,6 @@ const BUILTIN = [
   { file: 'color-extractor.html', name: '图片主色提取', desc: '选择文件夹或多张图片，批量提取主色板（HEX / RGB / HSL），按像素占比排序，支持全局配色聚合与 CSV / JSON / TXT 导出。', cat: 'image', icon: 'palette' },
   { file: 'pixelate.html', name: '图片像素化', desc: '选择文件夹或拖入图片，批量转成像素风格，可调像素块大小与调色板颜色数，输出文件名加 _pixel 后缀，支持逐张下载或打包 ZIP。', cat: 'image', icon: 'pixel' },
   { file: 'ico-generator.html', name: 'ICO 生成与解析', desc: '双分页：生成页上传图片批量缩放打包为 .ico；解析页载入 .ico 逐条拆出内含图片预览并导出 PNG。', cat: 'image', icon: 'ico' },
-  { file: 'layout-composer.html', name: '画布层级排版', desc: '拖入多张图片（支持文件夹父子层级），类 Unity UGUI 调整 Anchors、Pivot、Position、画布自适应适配（适配方式：等比铺满 / 拉伸铺满 / 按参考画布保持画面比例；对齐方式：居中、靠顶、靠底、靠左、靠右及四角，适配后画布中仍可拖拽移动与拖拽四边 / 四角缩放微调）、旋转与缩放，可建立父子嵌套，按 1920×1080、750×300 等多尺寸批量导出 PNG/WebP 与分层 PSD，支持保存 / 打开 .psdx 项目文件继续编辑。', cat: 'image', icon: 'crop' },
   { file: 'json-tool.html', name: 'JSON工具', desc: '格式化、压缩、着色、Unicode 互转、JSON / XML 互转、实体编解码与两段 JSON 对比。', cat: 'text', icon: 'braces' },
   { file: 'text-encoder.html', name: '文本编码工具', desc: 'Base64、URL、HTML 实体、Unicode 转义、Hex、Binary、Base32、JSON 转义、ROT13、摩斯密码的编码与解码。', cat: 'text', icon: 'code' },
   { file: 'markdown-editor.html', name: 'Markdown 编辑器', desc: '左侧编辑右侧实时预览，支持常用格式工具栏、导入导出 .md、复制 Markdown 或 HTML。', cat: 'text', icon: 'doc' },
