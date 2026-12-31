@@ -6,7 +6,7 @@
 <title>画布层级排版 · 灵品工具箱</title>
 <style>
   :root {
-    --bg: #f4f6f9; --card: #ffffff; --panel: #ffffff; --border: #e3e8ef; --line: #e3e8ef;
+    --bg: #f4f6f9; --card: #ffffff; --panel: #ffffff; --border: #e3e8ef; --line: #e3e8ef; --ctx-sep: #c6d0dc;
     --text: #1f2937; --muted: #6b7280;
     --primary: #2563eb; --accent: #2563eb;
     --primary-hover: #1d4ed8; --primary-dark: #1d4ed8; --accent-hover: #1d4ed8;
@@ -32,7 +32,7 @@
   .card h2 { font-size: 14px; margin: 0 0 12px; }
   .export-mask{position:fixed;inset:0;z-index:90;background:rgba(15,20,32,.42);backdrop-filter:blur(2px);display:flex;align-items:center;justify-content:center;padding:24px;}
   .export-mask[hidden]{display:none;}
-  .export-dialog{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);width:min(1080px,100%);max-height:86vh;overflow:hidden;padding:20px;display:flex;flex-direction:column;}
+  .export-dialog{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);width:min(1360px,100%);max-height:86vh;overflow:hidden;padding:20px;display:flex;flex-direction:column;}
   .export-dialog-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;gap:12px;flex-shrink:0;}
   .export-dialog-head h2{font-size:14px;margin:0;}
   .export-close{flex:none;display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border:1px solid var(--border);background:var(--panel-2,#f1f5f9);color:var(--text-2);border-radius:8px;cursor:pointer;}
@@ -75,7 +75,7 @@
   :root[data-theme="dark"]{
     --bg:#0f1420; --card:#171e2e; --panel:#171e2e; --panel-2:#1f2739;
     --surface-2:#1f2739; --text:#e8edf7; --text-2:#b8c4cf; --muted:#93a1bd;
-    --border:#2b3550; --line:#2b3550;
+    --border:#2b3550; --line:#2b3550; --ctx-sep:#3b4763;
     --primary:#4f8cff; --accent:#4f8cff;
     --primary-hover:#6ba0ff; --primary-dark:#6ba0ff; --accent-hover:#6ba0ff;
     --primary-soft:#1c2a45; --accent-soft:#1c2a45; --hover:#22304a;
@@ -169,6 +169,10 @@
   .tree-node.drop-child { border-color: var(--primary); background: var(--primary-soft); }
   .tree-node .t-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .tree-node .t-icon { flex: none; color: var(--muted); }
+  .tree-node .t-thumb {
+    flex: none; width: 20px; height: 20px; object-fit: contain;
+    border: 1px solid var(--border); border-radius: 5px; background: var(--panel-2);
+  }
   .tree-node .t-ops { display: none; gap: 2px; flex: none; }
   .tree-node:hover .t-ops { display: flex; }
   .tree-node .t-ops button {
@@ -213,8 +217,9 @@
   .lc-toast.error { border-color: var(--danger); color: var(--danger); }
   .lc-toast[hidden] { display: none; }
   .stage-hint { font-size: 12px; color: var(--muted); }
+  /* 右键菜单：fixed 相对浏览器视口定位，避免被 stage-wrap 的 overflow:hidden 或视口边缘裁切 */
   .ctx-menu {
-    position: absolute; z-index: 20; min-width: 124px; padding: 4px;
+    position: fixed; z-index: 60; min-width: 124px; padding: 4px;
     background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
     box-shadow: var(--shadow);
   }
@@ -230,14 +235,19 @@
   .ctx-item.danger:hover { background: var(--danger-soft); color: var(--danger); }
   .ctx-body { display: flex; gap: 12px; align-items: flex-start; }
   .ctx-actions { display: flex; flex-direction: column; gap: 2px; min-width: 72px; }
-  .ctx-anchor { display: grid; grid-template-columns: repeat(4, 28px); gap: 3px; padding-left: 12px; border-left: 1px solid var(--line); }
+  .ctx-anchor { display: flex; flex-direction: column; gap: 6px; padding-left: 12px; border-left: 1px solid var(--ctx-sep); }
+  .ctx-col-title { font-size: 11.5px; color: var(--muted); line-height: 1; }
+  #ctxAnchorGrid { display: grid; grid-template-columns: repeat(4, 28px); gap: 3px; }
+  #ctxAnchorGrid.disabled { opacity: .45; pointer-events: none; }
+  #ctxAnchorGrid.disabled button { cursor: not-allowed; }
+  .ctx-anchor button:disabled { opacity: .42; cursor: not-allowed; }
   .ctx-anchor button { width: 28px; height: 26px; border: 1px solid var(--border); background: var(--panel-2); border-radius: 7px; cursor: pointer; display: grid; place-items: center; padding: 0; }
   .ctx-anchor button:hover { border-color: var(--primary); background: var(--primary-soft); }
   .ctx-anchor button.active { background: var(--primary-soft); border-color: var(--primary); box-shadow: 0 0 0 1px var(--primary); }
   .ctx-anchor button svg { width: 22px; height: 18px; display: block; }
   .ctx-fitter {
     display: flex; flex-direction: column; gap: 8px; width: 208px; flex: none;
-    padding-left: 12px; border-left: 1px solid var(--line); text-align: left;
+    padding-left: 12px; border-left: 1px solid var(--ctx-sep); text-align: left;
   }
   .ctx-fitter .check-row { display: flex; flex-direction: row; align-items: center; gap: 7px; font-size: 12px; line-height: 1.35; cursor: pointer; }
   .ctx-fitter .check-row input { width: 15px; height: 15px; flex: none; margin: 0; accent-color: var(--primary); }
@@ -246,6 +256,34 @@
   .ctx-fitter .ctx-field label { font-size: 11.5px; color: var(--muted); }
   .ctx-fitter select { width: 100%; min-width: 0; height: 30px; padding: 0 8px; font-size: 12.5px; border-radius: 7px; font-family: inherit; }
   .ctx-fitter select:disabled { opacity: .45; cursor: not-allowed; }
+  .ctx-fitter .align-select-btn { height: 30px; font-size: 12.5px; border-radius: 7px; }
+
+  /* 对齐方式 · 带方向图标的下拉 */
+  .align-select { position: relative; min-width: 0; }
+  .align-select-native { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; pointer-events: none; }
+  .align-select-btn {
+    display: flex; align-items: center; gap: 8px; width: 100%; height: 34px; padding: 0 8px;
+    border: 1px solid var(--border); background: var(--panel-2); border-radius: 8px;
+    color: var(--text); font-size: 13px; font-family: inherit; cursor: pointer; text-align: left;
+  }
+  .align-select-btn svg { flex: none; }
+  .align-select-btn > span { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .align-select-btn .caret { flex: none; color: var(--muted); }
+  .align-select-btn:disabled { opacity: .45; cursor: not-allowed; }
+  .align-menu {
+    position: absolute; top: calc(100% + 4px); left: 0; right: 0; z-index: 40;
+    background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
+    box-shadow: var(--shadow); padding: 4px; display: none;
+  }
+  .align-select.open .align-menu { display: block; }
+  .align-select.open-up .align-menu { top: auto; bottom: calc(100% + 4px); }
+  .align-menu-item {
+    display: flex; align-items: center; gap: 8px; padding: 7px 10px; border-radius: 8px;
+    font-size: 12.5px; color: var(--text-2); cursor: pointer; white-space: nowrap;
+  }
+  .align-menu-item svg { flex: none; }
+  .align-menu-item:hover { background: var(--hover); color: var(--primary-text); }
+  .align-menu-item.active { background: var(--primary-soft); color: var(--primary-text); font-weight: 600; }
 
   /* 属性面板 */
   .inspector-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -709,7 +747,10 @@
               <button type="button" class="ctx-item" id="ctxCopy">复制</button>
               <button type="button" class="ctx-item danger" id="ctxDelete">删除</button>
             </div>
-            <div class="ctx-anchor" id="ctxAnchorGrid"></div>
+            <div class="ctx-anchor">
+              <div class="ctx-col-title">锚点预设</div>
+              <div id="ctxAnchorGrid"></div>
+            </div>
             <div class="ctx-fitter" id="ctxFitter">
               <label class="check-row" title="启用自适应适配（接管锚点与尺寸，画布中仍可拖拽微调）"><input type="checkbox" id="ctxFitterEnable"> 启用自适应适配</label>
               <div class="ctx-field">
@@ -1141,6 +1182,78 @@
   ];
   const FITTER_LABELS = Object.fromEntries(FITTER_TYPES.map(t => [t.value, t.label]));
   const ALIGN_LABELS = Object.fromEntries(FITTER_ALIGNS.map(a => [a.value, a.label]));
+
+  // 对齐方位 → 3×3 网格坐标（列 0/1/2，行 0/1/2）
+  const ALIGN_POS = {
+    'center': [1, 1], 'top': [1, 0], 'bottom': [1, 2], 'left': [0, 1], 'right': [2, 1],
+    'top-left': [0, 0], 'top-right': [2, 0], 'bottom-left': [0, 2], 'bottom-right': [2, 2]
+  };
+  function alignSvg(value) {
+    const pos = ALIGN_POS[value] || [1, 1];
+    const primary = getComputedStyle(document.documentElement).getPropertyValue('--primary').trim() || '#2563eb';
+    const muted = getComputedStyle(document.documentElement).getPropertyValue('--muted').trim() || '#6b7280';
+    const gx = [6, 16, 26], gy = [5, 13, 21];
+    const [c, r] = pos, x = gx[c], y = gy[r];
+    let parts = `<rect x="2.5" y="3" width="27" height="20" rx="2" fill="none" stroke="${muted}" stroke-opacity=".6" stroke-width="1.2"/>`;
+    parts += `<rect x="${x - 4}" y="${y - 3}" width="8" height="6" rx="1.2" fill="${primary}" fill-opacity=".16" stroke="${primary}" stroke-opacity=".9" stroke-width="1.1"/>`;
+    return `<svg viewBox="0 0 32 26" width="18" height="15" aria-hidden="true">${parts}</svg>`;
+  }
+  const ALIGN_CARET = '<svg class="caret" viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"/></svg>';
+  // 把原生对齐下拉包装成带方向图标的自定义下拉；原生 select 保留为数据源，change 链路不变
+  function initAlignSelect(sel) {
+    if (!sel || sel.dataset.alignInit) return;
+    sel.dataset.alignInit = '1';
+    const wrap = document.createElement('div');
+    wrap.className = 'align-select';
+    sel.parentNode.insertBefore(wrap, sel);
+    wrap.appendChild(sel);
+    sel.classList.add('align-select-native');
+
+    const btn = document.createElement('button');
+    btn.type = 'button'; btn.className = 'align-select-btn';
+    const menu = document.createElement('div');
+    menu.className = 'align-menu';
+
+    const items = FITTER_ALIGNS.map(a => {
+      const it = document.createElement('div');
+      it.className = 'align-menu-item';
+      it.dataset.value = a.value;
+      it.innerHTML = `${alignSvg(a.value)}<span>${a.label}</span>`;
+      it.addEventListener('click', () => {
+        sel.value = a.value;
+        sel.dispatchEvent(new Event('change', { bubbles: true }));
+        close();
+      });
+      menu.appendChild(it);
+      return it;
+    });
+
+    function sync() {
+      const opt = [...sel.options].find(o => o.value === sel.value) || sel.options[0];
+      btn.innerHTML = `${alignSvg(sel.value)}<span>${opt ? opt.textContent : ''}</span>${ALIGN_CARET}`;
+      btn.disabled = sel.disabled;
+      items.forEach(it => it.classList.toggle('active', it.dataset.value === sel.value));
+    }
+    function close() { wrap.classList.remove('open', 'open-up'); }
+    function onDoc(e) { if (!wrap.contains(e.target)) close(); }
+    btn.addEventListener('click', () => {
+      const open = wrap.classList.toggle('open');
+      if (open) {
+        // 菜单完整展开（无内部滚动），下方空间不足时整体翻到按钮上方，避免被视口底部截断
+        wrap.classList.remove('open-up');
+        const r = menu.getBoundingClientRect();
+        const vh = document.documentElement.clientHeight || window.innerHeight;
+        if (r.bottom > vh - 8) wrap.classList.add('open-up');
+        document.addEventListener('click', onDoc);
+      } else { wrap.classList.remove('open-up'); document.removeEventListener('click', onDoc); }
+    });
+
+    wrap.appendChild(btn); wrap.appendChild(menu);
+    sel.addEventListener('change', sync);
+    sel._syncAlign = sync;
+    sync();
+  }
+  function syncAlignSelect(sel) { if (sel && sel._syncAlign) sel._syncAlign(); }
   // 兼容旧版单下拉模式值：映射为 [适配方式, 对齐方式]
   const LEGACY_FITTER = {
     none: ['none', 'center'], cover: ['cover', 'center'], stretch: ['stretch', 'center'],
@@ -1261,8 +1374,22 @@
     else { h = ph; w = Math.max(1, h * ratio); }
     return alignRect(pr.x, pr.y, w, h, pw, ph, f.align);
   }
-  // 在基准矩形上叠加手动微调：以对齐方向对应的边/角/中心为缩放锚点，再按父级比例偏移
-  function applyFitterAdjust(B, pr, align, a) {
+  // 手动微调偏移的归一化基准：
+  // - screen-scale：按「虚拟参考屏 refW*k × refH*k」归一化（与元素自身同比例缩放），
+  //   这样跨尺寸/跨宽高比导出时偏移量随元素一起缩放，构图与编辑态保持一致
+  // - 其余模式：按父级矩形归一化
+  function fitterOffsetBase(node, pr) {
+    const f = fitterOf(node);
+    const pw = Math.max(1, pr.w), ph = Math.max(1, pr.h);
+    if (f.mode === 'screen-scale') {
+      const s = fitterScreen(node);
+      const k = screenScaleFactor(s, pw, ph);
+      return { w: Math.max(1, s.refW * k), h: Math.max(1, s.refH * k) };
+    }
+    return { w: pw, h: ph };
+  }
+  // 在基准矩形上叠加手动微调：以对齐方向对应的边/角/中心为缩放锚点，再按偏移基准偏移
+  function applyFitterAdjust(B, off, align, a) {
     if (!a || (a.zx === 1 && a.zy === 1 && a.ox === 0 && a.oy === 0)) return B;
     const w = Math.max(1, B.w * a.zx), h = Math.max(1, B.h * a.zy);
     const hasL = align.includes('left'), hasR = align.includes('right');
@@ -1270,8 +1397,8 @@
     const ax = hasL ? B.x : hasR ? B.x + B.w : B.x + B.w / 2;
     const ay = hasT ? B.y : hasB ? B.y + B.h : B.y + B.h / 2;
     return {
-      x: ax + (hasL ? 0 : hasR ? -w : -w / 2) + a.ox * pr.w,
-      y: ay + (hasT ? 0 : hasB ? -h : -h / 2) + a.oy * pr.h,
+      x: ax + (hasL ? 0 : hasR ? -w : -w / 2) + a.ox * off.w,
+      y: ay + (hasT ? 0 : hasB ? -h : -h / 2) + a.oy * off.h,
       w, h
     };
   }
@@ -1280,7 +1407,7 @@
     const f = fitterOf(node);
     if (f.mode === 'none') return base;
     const B = fitterBaseRect(node, pr);
-    return applyFitterAdjust(B, pr, f.mode === 'stretch' ? 'center' : f.align, fitterAdjust(f));
+    return applyFitterAdjust(B, fitterOffsetBase(node, pr), f.mode === 'stretch' ? 'center' : f.align, fitterAdjust(f));
   }
   // 把画布上拖拽得到的矩形反解为手动微调参数（保持当前显示矩形不变，跨尺寸导出时按同比例复现）
   function solveFitterAdjust(node, pr, target) {
@@ -1296,9 +1423,10 @@
     const ay = hasT ? B.y : hasB ? B.y + B.h : B.y + B.h / 2;
     const x0 = ax + (hasL ? 0 : hasR ? -w : -w / 2);
     const y0 = ay + (hasT ? 0 : hasB ? -h : -h / 2);
+    const off = fitterOffsetBase(node, pr);
     a.zx = zx; a.zy = zy;
-    a.ox = (target.x - x0) / Math.max(1, pr.w);
-    a.oy = (target.y - y0) / Math.max(1, pr.h);
+    a.ox = (target.x - x0) / off.w;
+    a.oy = (target.y - y0) / off.h;
     return a;
   }
   // 节点所在父级的实际布局矩形（场景坐标），与渲染时的父子链一致
@@ -1792,6 +1920,7 @@
   const ctxModeSel = $('ctxFitterMode'), ctxAlignSel = $('ctxFitterAlign');
   ctxModeSel.innerHTML = FITTER_TYPES.map(t => `<option value="${t.value}">${t.label}</option>`).join('');
   ctxAlignSel.innerHTML = FITTER_ALIGNS.map(a => `<option value="${a.value}">${a.label}</option>`).join('');
+  initAlignSelect(ctxAlignSel);
   function closeCtxMenu() { ctxMenu.hidden = true; ctxTargetId = null; }
   // 右键菜单内的自适应适配控件与属性面板保持同步
   function syncCtxFitter(node) {
@@ -1805,7 +1934,11 @@
     ctxAlignSel.value = f.align;
     ctxAlignSel.title = ALIGN_LABELS[f.align] || '';
     ctxAlignSel.disabled = activeType === 'stretch';
+    syncAlignSelect(ctxAlignSel);
     $('ctxFitterAlignField').hidden = activeType === 'stretch';
+    const anchorGrid = $('ctxAnchorGrid');
+    anchorGrid.classList.toggle('disabled', full);
+    anchorGrid.querySelectorAll('button').forEach(b => b.disabled = full);
   }
   function ctxFitterCommit(fn) {
     const node = ctxTargetId ? getNode(ctxTargetId) : null;
@@ -1835,6 +1968,7 @@
         b.title = `${row.label}-${col.label}：Min(${col.min}, ${row.min}) Max(${col.max}, ${row.max})`;
         b.innerHTML = anchorSvg(col, row);
         b.addEventListener('click', () => {
+          if (b.disabled) return;
           setAnchorKeepPos(node, { x: col.min, y: row.min }, { x: col.max, y: row.max });
           fillInspector(); render(); renderCtxAnchors(node);
         });
@@ -1865,16 +1999,26 @@
     renderCtxAnchors(node);
     syncCtxFitter(node);
     syncCtxLayerBtns(node);
-    const wrap = $('stageWrap');
-    const wr = wrap.getBoundingClientRect();
     ctxMenu.hidden = false;
+    // 菜单为 fixed 定位，按浏览器可视区域（而非 stage-wrap）做边界钳制：
+    // stage-wrap 处于 overflow:hidden 卡片中且高度可能超出视口，按它钳制会把菜单推到视口外被截断。
     const mw = ctxMenu.offsetWidth, mh = ctxMenu.offsetHeight;
-    let x = clientX - wr.left, y = clientY - wr.top;
-    if (x + mw > wr.width) x = wr.width - mw - 4;
-    if (y + mh > wr.height) y = wr.height - mh - 4;
-    ctxMenu.style.left = Math.max(4, x) + 'px';
-    ctxMenu.style.top = Math.max(4, y) + 'px';
+    const vw = document.documentElement.clientWidth || window.innerWidth;
+    const vh = document.documentElement.clientHeight || window.innerHeight;
+    const M = 8;
+    // 不做菜单内部滚动：放不下时整体翻转到点击点另一侧（右→左、下→上），
+    // 再兜底钳制到视口内，保证整块菜单可见。
+    let x = clientX, y = clientY;
+    if (x + mw > vw - M) x = clientX - mw;
+    if (y + mh > vh - M) y = clientY - mh;
+    x = Math.min(Math.max(M, x), Math.max(M, vw - mw - M));
+    y = Math.min(Math.max(M, y), Math.max(M, vh - mh - M));
+    ctxMenu.style.left = x + 'px';
+    ctxMenu.style.top = y + 'px';
   }
+  // fixed 菜单不随页面滚动 / 窗口缩放移动，滚动或改变窗口尺寸时直接关闭，避免与画布错位
+  window.addEventListener('scroll', () => { if (!ctxMenu.hidden) closeCtxMenu(); }, true);
+  window.addEventListener('resize', () => { if (!ctxMenu.hidden) closeCtxMenu(); });
   $('stageWrap').addEventListener('contextmenu', (e) => {
     const p = screenToLogical(e);
     const hit = hitTest(p.x, p.y);
@@ -2039,8 +2183,10 @@
         // 适配模式：位移换算为父级归一化偏移增量，保持适配方式不变、跨尺寸同步
         const pr = nodeParentRect(n);
         const a = fitterAdjust(fitterOf(n)), o = drag.orig.fitterAdj;
-        a.ox = o.ox + dx / Math.max(1, pr.w);
-        a.oy = o.oy + dy / Math.max(1, pr.h);
+        // 与 applyFitterAdjust 使用同一偏移基准（screen-scale 按虚拟参考屏缩放），保证拖拽结果在导出时同比例复现
+        const ob = fitterOffsetBase(n, pr);
+        a.ox = o.ox + dx / Math.max(1, ob.w);
+        a.oy = o.oy + dy / Math.max(1, ob.h);
       } else {
       // 拉伸模型下：平移需同时反向同步对边距，否则宽度/高度会被移动压缩
       if (stretchX(n)) {
@@ -2182,8 +2328,9 @@
       const a = fitterAdjust(f);
       a.zx = 1; a.zy = 1;
       const B = fitterBaseRect(n, pr);
-      a.ox = (target.x - B.x) / Math.max(1, pr.w);
-      a.oy = (target.y - B.y) / Math.max(1, pr.h);
+      const off = fitterOffsetBase(n, pr);
+      a.ox = (target.x - B.x) / off.w;
+      a.oy = (target.y - B.y) / off.h;
     } else {
       solveFitterAdjust(n, pr, target);
     }
@@ -2294,13 +2441,32 @@
     el.draggable = true;
     el.dataset.id = node.id;
 
-    const icon = document.createElement('span');
-    icon.className = 't-icon';
-    icon.textContent = node.type === 'group' ? '▸' : '🖼';
+    let lead;
+    if (node.type === 'image' && node.img) {
+      if (!node._thumb) node._thumb = makeThumbDataURL(node.img);
+      if (node._thumb) {
+        const thumb = document.createElement('img');
+        thumb.className = 't-thumb';
+        thumb.src = node._thumb;
+        thumb.alt = '';
+        thumb.draggable = false;
+        lead = thumb;
+      } else {
+        const sp = document.createElement('span');
+        sp.className = 't-icon';
+        sp.textContent = '🖼';
+        lead = sp;
+      }
+    } else {
+      const sp = document.createElement('span');
+      sp.className = 't-icon';
+      sp.textContent = '▸';
+      lead = sp;
+    }
     const name = document.createElement('span');
     name.className = 't-name';
     name.textContent = node.name;
-    el.appendChild(icon);
+    el.appendChild(lead);
     if (fitterDriven(node)) {
       const f = fitterOf(node);
       const badge = document.createElement('span');
@@ -2491,7 +2657,7 @@
     const en = $('fitterEnable'); if (en) en.checked = full;
     const activeType = full ? mode : f.lastMode;
     const modeSel = $('inFitterMode'); if (modeSel) modeSel.value = activeType;
-    const alignSel = $('inFitterAlign'); if (alignSel) { alignSel.value = f.align; alignSel.disabled = activeType === 'stretch'; }
+    const alignSel = $('inFitterAlign'); if (alignSel) { alignSel.value = f.align; alignSel.disabled = activeType === 'stretch'; syncAlignSelect(alignSel); }
     const alignField = $('fitterAlignField'); if (alignField) alignField.hidden = activeType === 'stretch';
     const usesRatio = full && fitterUsesRatio(mode);
     const ratioField = $('fitterRatioField'); if (ratioField) ratioField.hidden = !usesRatio;
@@ -2730,6 +2896,7 @@
       setFitterAlignFor(node, e.target.value);
       render(); fillInspector();
     });
+    initAlignSelect($('inFitterAlign'));
     const resetAdjBtn = $('inFitterResetAdjust');
     if (resetAdjBtn) resetAdjBtn.addEventListener('click', () => {
       fitter.adjust = { zx: 1, zy: 1, ox: 0, oy: 0 };
@@ -3485,6 +3652,18 @@
     lcToastTimer = setTimeout(() => { el.hidden = true; }, isError ? 4200 : 2400);
   }
   // 图片对象转 dataURL（PNG 无损）；canvas 直接导出，Image 先画到临时画布
+  function makeThumbDataURL(img) {
+    if (!img) return null;
+    try {
+      const sw = img.naturalWidth || img.width || 1, sh = img.naturalHeight || img.height || 1;
+      const max = 48, k = Math.min(1, max / Math.max(sw, sh));
+      const w = Math.round(sw * k), h = Math.round(sh * k);
+      const c = document.createElement('canvas');
+      c.width = w; c.height = h;
+      c.getContext('2d').drawImage(img, 0, 0, w, h);
+      return c.toDataURL('image/png');
+    } catch (err) { return null; }
+  }
   function nodeImageToDataURL(img) {
     if (!img) return null;
     try {
