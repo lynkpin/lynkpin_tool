@@ -27,10 +27,12 @@
 | `atlas-splitter.html` | 图集切分 | 上传图集 / 雪碧图，按指定行列均匀切分，或智能识别透明与空白间隙拆出每张子图；支持去除透明 / 空白边、PNG / WebP / JPEG 输出，可逐张下载或零依赖打包 ZIP。 |
 | `image-resize.html` | 图片批量缩放 | 选择或拖入文件夹 / 图片，批量缩放到指定宽高（如 128×128），支持拉伸铺满、完整显示留白、铺满裁切三种方式；完整显示的留白处可选透明/纯色填充、模糊背景填充（底层放大模糊、原图居中叠加）或边缘像素延展，模糊强度可调，下载沿用源文件名，支持逐张下载与保留子目录的零依赖 ZIP 打包。 |
 | `image-outline-glow.html` | 图片描边发光 | 选择或拖入文件夹 / 图片，批量为图片添加描边与外发光：描边支持外侧 / 居中 / 内侧，宽度、颜色可调，发光范围、颜色与强度可调；按效果自动向外扩大画布，原图不拉伸不裁切，下载文件名追加 `_outline` / `_glow` / `_outline_glow` 后缀，支持逐张下载与保留子目录的零依赖 ZIP 打包。 |
+| `image-corner-radius.html` | 图片圆角处理 | 选择或拖入文件夹 / 多张图片，批量为图片四角添加圆角；圆角半径可调，自动限制为不超过图片较短边的一半，保留原尺寸、不拉伸不裁切；支持 PNG / WebP / JPEG 输出与透明底或纯色背景，点击结果左右并排对比原图与圆角效果，下载文件名追加 `_radius` 后缀，支持逐张下载与零依赖 ZIP 打包。 |
 | `gif-editor.html` | GIF编辑器 | 载入 GIF 动图或视频文件（MP4/WebM/MOV）自动抽帧，逐帧管理：隔帧取样、删除或勾选帧、合并相似帧、反转帧序、裁剪帧范围，调整帧率与尺寸、调色板量化，导出新 GIF 或将帧抽成 PNG 打包 ZIP。 |
 | `image-color-adjust.html` | 图片批量调色 | 选择或拖入文件夹 / 图片，批量调整亮度（明暗）、对比度与饱和度，滑杆即时重算预览，输出文件名追加 `_adjust` 后缀，支持逐张下载与保留子目录的零依赖 ZIP 打包。 |
 | `color-extractor.html` | 图片主色提取 | 选择文件夹或多张图片，批量提取主色板（HEX / RGB / HSL），按像素占比排序，支持忽略透明 / 灰度 / 近黑近白、全局配色聚合与 CSV / JSON / TXT 导出。 |
 | `pixelate.html` | 图片像素化 | 选择文件夹或拖入图片，批量转成像素风格；可调像素块大小（2–48px）与调色板颜色数量（2–64 色或保留原色），保持原尺寸硬边放大，透明底或纯色背景，下载文件名追加 `_pixel` 后缀，支持逐张下载与保留子目录的零依赖 ZIP 打包。 |
+| `avatar-extractor.html` | 角色头像提取 | 选择或拖入文件夹 / 图片，批量把角色图、立绘裁成统一头像：画布默认 128×128（可选 64–512 或自定义宽高），每张画布可按住拖动构图、滚轮以鼠标位置为中心缩放或拖动滑杆缩放，提供适应 / 铺满 / 顶部 / 居中 / 主体包围盒居中 / 重置取景与批量套用、统一缩放，输出 PNG / WebP / JPEG（透明底或纯色底，可关闭平滑缩放做像素风），文件名默认追加 `_128x128` 尺寸后缀，支持逐张下载与保留子目录的零依赖 ZIP 打包。 |
 | `json-tool.html` | JSON工具 | 解析校验、格式化、压缩成一行、压缩转义、JSON 着色视图、Unicode 中文互转、JSON / XML 互转、实体编码 / 解码、两段 JSON 对比。 |
 | `text-encoder.html` | 文本编码工具 | 对文本进行 Base64、Base64 URL、URL 百分号、HTML 实体、Unicode 转义、Hex、Binary、Base32、JSON 字符串、ROT13、摩斯密码的编码与解码；支持中文与 Emoji，实时转换、交换输入输出、全部编码一览与一键复制。 |
 | `markdown-editor.html` | Markdown 编辑器 | 左侧编辑、右侧实时预览，工具栏支持标题、加粗、斜体、删除线、代码、列表、编号、任务清单、引用等；可导入 / 导出 `.md`，复制 Markdown 或 HTML，内置示例文档。 |
@@ -98,10 +100,12 @@ Tool/
 ├── atlas-splitter.html     # 图集切分（行列切分 / 智能识别 + ZIP）
 ├── image-resize.html        # 图片批量缩放（指定宽高 + 拉伸/留白/裁切 + 留白纯色/模糊/边缘延展 + ZIP）
 ├── image-outline-glow.html   # 图片描边发光（描边位置/宽度 + 外发光范围/强度 + ZIP）
+├── image-corner-radius.html # 图片圆角处理（圆角半径 + 透明/纯色背景 + 原图对比 + ZIP）
 ├── gif-editor.html         # GIF编辑器（视频/GIF 抽帧、删帧/去重/反转/裁剪 + GIF/PNG 导出）
 ├── image-color-adjust.html # 图片批量调色（亮度/对比度/饱和度 + _adjust 后缀 + ZIP）
 ├── color-extractor.html    # 图片主色提取（主色板 + 全局聚合 + CSV/JSON/TXT 导出）
 ├── pixelate.html           # 图片像素化（像素块大小 + 调色板量化 + _pixel 后缀 + ZIP）
+├── avatar-extractor.html   # 角色头像提取（128×128 头像画布 + 拖动构图/滚轮缩放 + 主体居中 + 尺寸后缀 + ZIP）
 ├── json-tool.html          # JSON工具
 ├── text-encoder.html       # 文本编码工具（Base64 / URL / 实体 / Unicode / Hex 等）
 ├── markdown-editor.html    # Markdown 编辑器

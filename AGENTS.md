@@ -116,6 +116,8 @@ button{font-family:inherit; border-radius:8px;}
 
 **DOM ID 契约（脚本按 id 取元素，缺一即报错）**：
 `settingsBtn` `settingsMask` `settingsDrawer` `settingsClose` `settingsDone` `settingsReset` `settingsModeHint` `customColor` `hexInput` `radiusRange` `radiusOutput` `compactSwitch`。
+
+> 工具自己的业务控件（滑杆、输入框等）**严禁复用上述 id**，尤其不要把业务滑杆命名为 `radiusRange`——否则会和设置抽屉的「全站 UI 圆角」控件绑定，拖业务滑杆时连带改整页 UI 圆角。业务控件请用语义化前缀（如 `cornerRange`/`cornerRadius`）。
 子元素用 `data-mode="auto|light|dark"` 与 `data-color="#rrggbb"|""`（默认空串）标记。
 
 ### 2.6 主题 / 设置脚本（同一份 IIFE）
