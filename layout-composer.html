@@ -171,8 +171,8 @@
   }
   .stage-empty { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; color: var(--stage-text); pointer-events: none; }
   .stage-empty[hidden] { display: none; }
-  .stage-empty-tip { font-size: 18px; font-weight: 600; animation: tip-blink 1.6s ease-in-out infinite; }
-  @keyframes tip-blink { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+  .stage-empty-tip { font-size: 28px; font-weight: 600; animation: tip-blink 1.6s ease-in-out infinite; }
+  @keyframes tip-blink { 0%, 100% { opacity: 1; } 50% { opacity: .6; } }
   @media (prefers-reduced-motion: reduce) { .stage-empty-tip { animation: none; } }
   .stage-empty .actions { pointer-events: auto; margin-top: 0; }
   .stage-wrap.dragover { border-color: var(--primary); background: var(--primary-soft); }
@@ -307,6 +307,29 @@
   .lb-btn:hover:not(:disabled) { background: rgba(255,255,255,.18); }
   .lb-stage { flex: 1; min-height: 0; overflow: hidden; display: flex; align-items: center; justify-content: center; position: relative; }
   .lb-stage canvas { display: block; max-width: 92%; max-height: 88%; box-shadow: 0 12px 44px rgba(0,0,0,.5); background: repeating-conic-gradient(#dfe6ee 0% 25%, #ffffff 0% 50%) 0 0 / 20px 20px; }
+
+  /* 新手引导 */
+  .tour-layer { position: fixed; inset: 0; z-index: 95; pointer-events: none; }
+  .tour-layer.hidden { display: none; }
+  .tour-highlight {
+    position: fixed; border: 1.5px solid var(--primary); border-radius: var(--radius);
+    box-shadow: 0 0 0 9999px rgba(10,14,22,.55); transition: all .28s cubic-bezier(.2,.8,.2,1); pointer-events: none;
+  }
+  .tour-bubble {
+    position: fixed; z-index: 96; width: min(320px, calc(100vw - 32px)); background: var(--panel);
+    border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); padding: 16px; pointer-events: auto;
+  }
+  .tour-bubble .tour-title { font-size: 15px; font-weight: 600; margin: 0 0 6px; color: var(--text); }
+  .tour-bubble .tour-text { font-size: 13px; line-height: 1.6; color: var(--text-2); margin: 0 0 14px; }
+  .tour-bubble .tour-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  .tour-bubble .tour-dots { display: flex; align-items: center; gap: 6px; margin-right: auto; flex: none; }
+  .tour-bubble .tour-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--border); }
+  .tour-bubble .tour-dot.active { background: var(--primary); }
+  .tour-bubble .tour-count { font-size: 12px; color: var(--muted); flex: none; }
+  .tour-bubble .tour-btn { height: 30px; padding: 0 12px; border: 1px solid var(--border); background: var(--panel-2,#f1f5f9); color: var(--text); border-radius: 8px; font-size: 12px; cursor: pointer; white-space: nowrap; flex: none; }
+  .tour-bubble .tour-btn:hover { background: var(--hover); }
+  .tour-bubble .tour-btn.primary { background: var(--primary); color: var(--on-primary); border-color: transparent; }
+  .tour-bubble .tour-btn.primary:hover { background: var(--primary-hover); }
 
   /* 设置抽屉 */
   .settings-mask { position: fixed; inset: 0; z-index: 90; background: rgba(15,20,32,.42); backdrop-filter: blur(2px); opacity: 0; visibility: hidden; transition: opacity .2s, visibility .2s; }
@@ -580,6 +603,7 @@
   <a class="site-home" href="index.html">全部工具 ↗</a>
   <a class="site-company" href="https://lynkpin.github.io/web/" target="_blank" rel="noopener noreferrer">公司主页 ↗</a>
   <button class="theme-toggle" type="button" title="切换主题（浅色 / 深色）" aria-label="切换主题"><svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg><span>主题</span></button>
+  <button class="settings-btn" id="tourBtn" type="button" title="查看新手引导" aria-label="查看新手引导"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg><span>引导</span></button>
   <button class="settings-btn" id="settingsBtn" type="button" title="打开外观设置" aria-label="打开外观设置" aria-expanded="false" aria-controls="settingsDrawer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg><span>设置</span></button>
 </div>
 <div class="wrap">
@@ -716,6 +740,22 @@
     <button class="lb-btn" id="lbClose" type="button">关闭 ✕</button>
   </div>
   <div class="lb-stage" id="lbStage"><canvas id="lbCanvas"></canvas></div>
+</div>
+
+<!-- 新手引导 -->
+<div class="tour-layer hidden" id="tourLayer">
+  <div class="tour-highlight" id="tourHighlight"></div>
+  <div class="tour-bubble" id="tourBubble">
+    <h3 class="tour-title" id="tourTitle"></h3>
+    <p class="tour-text" id="tourText"></p>
+    <div class="tour-nav">
+      <div class="tour-dots" id="tourDots"></div>
+      <span class="tour-count" id="tourCount"></span>
+      <button class="tour-btn" id="tourPrev" type="button">上一步</button>
+      <button class="tour-btn" id="tourNext" type="button">下一步</button>
+      <button class="tour-btn" id="tourSkip" type="button">跳过</button>
+    </div>
+  </div>
 </div>
 
 <script>
@@ -2459,9 +2499,86 @@
   snapEl.checked = localStorage.getItem('lp-snap') !== '0';
   snapEl.addEventListener('change', () => localStorage.setItem('lp-snap', snapEl.checked ? '1' : '0'));
 
+  // ---------- 新手引导 ----------
+  const TOUR_STEPS = [
+    { target: '#stageEmpty', title: '第一步 · 导入素材', text: '把图片直接拖进中间画布，或点击「选择图片 / 选择文件夹」批量导入；支持整个文件夹及其父子层级。' },
+    { target: '#stageWrap', title: '第二步 · 画布编辑', text: '点击图片选中后拖拽移动；拖动四角或四边手柄缩放，顶部手柄旋转；按住空格键拖动可平移画布，勾选磁吸可对齐边缘与中心。' },
+    { target: '.col-left .card', title: '第三步 · 层级结构', text: '左侧列出所有元素，拖拽节点到另一节点上即可建立父子嵌套；点击节点即可选中对应元素。' },
+    { target: '.col-right .card', title: '第四步 · 元素属性', text: '选中元素后，在右侧调整位置、锚点（Anchors）、轴心（Pivot）、缩放、旋转与不透明度等参数。' },
+    { target: '#exportTopBtn', title: '第五步 · 导出成品', text: '点击「导出」打开导出设置，勾选多个尺寸与格式，下方实时预览，确认后逐张下载或打包 ZIP。' }
+  ];
+  const tourLayer = $('tourLayer'), tourHighlight = $('tourHighlight'), tourBubble = $('tourBubble');
+  const tourTitle = $('tourTitle'), tourText = $('tourText'), tourDots = $('tourDots'), tourCount = $('tourCount');
+  const tourPrev = $('tourPrev'), tourNext = $('tourNext'), tourSkip = $('tourSkip');
+  let tourActive = false, tourIndex = 0;
+
+  function tourTargetEl() { return document.querySelector(TOUR_STEPS[tourIndex].target); }
+  function placeTour() {
+    const el = tourTargetEl();
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    const pad = 10;
+    let hl = { x: r.left - pad, y: r.top - pad, w: r.width + pad * 2, h: r.height + pad * 2 };
+    if (hl.w < 40) hl.w = 40;
+    tourHighlight.style.left = hl.x + 'px';
+    tourHighlight.style.top = hl.y + 'px';
+    tourHighlight.style.width = hl.w + 'px';
+    tourHighlight.style.height = hl.h + 'px';
+    const bw = Math.min(320, window.innerWidth - 32);
+    const bh = tourBubble.offsetHeight;
+    let bx = hl.x + hl.w / 2 - bw / 2;
+    bx = Math.max(16, Math.min(bx, window.innerWidth - bw - 16));
+    let by = hl.y + hl.h + 14;
+    if (by + bh > window.innerHeight - 16) by = hl.y - bh - 14;
+    if (by < 16) by = 16;
+    tourBubble.style.left = bx + 'px';
+    tourBubble.style.top = by + 'px';
+    tourBubble.style.width = bw + 'px';
+  }
+  function renderTour() {
+    const step = TOUR_STEPS[tourIndex];
+    tourTitle.textContent = step.title;
+    tourText.textContent = step.text;
+    tourCount.textContent = `${tourIndex + 1} / ${TOUR_STEPS.length}`;
+    tourDots.innerHTML = '';
+    TOUR_STEPS.forEach((_, i) => {
+      const d = document.createElement('span');
+      d.className = 'tour-dot' + (i === tourIndex ? ' active' : '');
+      tourDots.appendChild(d);
+    });
+    tourPrev.disabled = tourIndex === 0;
+    tourPrev.style.opacity = tourIndex === 0 ? '.4' : '1';
+    tourNext.textContent = tourIndex === TOUR_STEPS.length - 1 ? '完成' : '下一步';
+    placeTour();
+  }
+  function startTour() {
+    tourActive = true; tourIndex = 0;
+    tourLayer.classList.remove('hidden');
+    renderTour();
+  }
+  function endTour() {
+    tourActive = false;
+    tourLayer.classList.add('hidden');
+    try { localStorage.setItem('lp-tour-done', '1'); } catch (_) {}
+  }
+  function tourNextStep() {
+    if (tourIndex === TOUR_STEPS.length - 1) { endTour(); return; }
+    tourIndex++; renderTour();
+  }
+  function tourPrevStep() { if (tourIndex > 0) { tourIndex--; renderTour(); } }
+  $('tourBtn').addEventListener('click', startTour);
+  tourNext.addEventListener('click', tourNextStep);
+  tourPrev.addEventListener('click', tourPrevStep);
+  tourSkip.addEventListener('click', endTour);
+  document.addEventListener('keydown', (e) => { if (tourActive && e.key === 'Escape') endTour(); });
+  window.addEventListener('resize', () => { if (tourActive) placeTour(); });
+  window.addEventListener('scroll', () => { if (tourActive) placeTour(); }, true);
+
   // 初始
   fitView();
   setupStage(); render(); refreshTree();
+  // 首次进入自动播放新手引导
+  if (!localStorage.getItem('lp-tour-done')) requestAnimationFrame(startTour);
   // 切换深浅主题后重绘画布底板
   new MutationObserver(() => render()).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 })();
