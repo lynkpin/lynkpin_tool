@@ -18,6 +18,7 @@
 | `svg-to-png.html` | 矢量图转位图 | 粘贴 SVG 源码，可选 1×–5× 倍率或自定义尺寸（留空则按倍数），渲染为高清 PNG 并下载。 |
 | `ico-generator.html` | ICO 生成与解析 | 双分页工具。**生成页**：上传 / 拖入 / 粘贴图片，批量生成 16–256px 多尺寸图标并打包为标准 `.ico`；支持尺寸预设与自定义、居中适配 / 裁切 / 拉伸、边缘留白、透明或纯色背景、PNG / BMP 内嵌编码、分步高质量缩小、单尺寸 PNG 导出与标签页图标预览。**解析页**：载入 `.ico` / `.cur`，逐条解析 ICONDIR 与目录项，拆出 PNG 内嵌与 BMP（DIB）内嵌图片（含调色板、XOR 位图、AND 透明掩码），显示尺寸 / 位深 / 编码 / 偏移等元信息，支持放大预览、单张或批量导出 PNG。 |
 | `image-grid-collage.html` | 图片排列合并 | 选择或拖入文件夹，将图片按指定行列数拼合到一张图中；超出容量自动分页，默认 PNG 透明底，支持点击放大预览。 |
+| `layout-composer.html` | 画布层级排版 | 拖入多张图片（支持文件夹父子层级），类 Unity UGUI 调整 Anchors（Min/Max）、Pivot、Position、Rotation、Scale 与尺寸，可拖拽建立父子嵌套与层级顺序；按 1920×1080、750×300 等自定义多尺寸批量导出，支持逐张下载或打包 ZIP。 |
 | `texture-size-check.html` | 图片宽高4的倍数 | 拖入文件夹检查图片宽高是否为 4 的倍数（可选 2 / 8 / 16），对不合规图片通过扩大画布批量补齐（左上/居中/右下等锚点，透明或纯色填充），不拉伸、不裁切原图；支持保持原格式、逐张下载或打包为 ZIP 同名替换。 |
 | `slice.html` | 图片九宫格 | 上传图片后调整切割线，将四角 / 分块靠拢合并，预览拼接结果并下载合并后的 PNG。 |
 | `sprite-player.html` | 序列图播放器 | 拖入一张雪碧图，设置行列数后按帧循环播放；支持帧率调节、正反放、单步跳转、进度拖拽、带编号的分帧网格核对，可导出当前帧 PNG。 |
@@ -88,6 +89,7 @@ Tool/
 ├── svg-to-png.html         # 矢量图转位图，高清 PNG 导出
 ├── ico-generator.html      # ICO 生成与解析（双分页）
 ├── image-grid-collage.html # 图片排列合并
+├── layout-composer.html     # 画布层级排版（UGUI 式 Anchors/Pivot/Position + 父子层级 + 多尺寸导出）
 ├── texture-size-check.html  # 图片宽高4的倍数（检查与画布补齐）
 ├── slice.html              # 图片九宫格
 ├── sprite-player.html      # 序列图播放器
