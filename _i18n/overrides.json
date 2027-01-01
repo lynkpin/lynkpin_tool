@@ -1,0 +1,379 @@
+{
+  "灵品工具箱": {
+    "zh-TW": "Lynkpin Toolbox",
+    "en": "Lynkpin Toolbox",
+    "ja": "Lynkpin Toolbox",
+    "ko": "Lynkpin Toolbox",
+    "fr": "Lynkpin Toolbox",
+    "de": "Lynkpin Toolbox",
+    "es": "Lynkpin Toolbox",
+    "pt": "Lynkpin Toolbox",
+    "it": "Lynkpin Toolbox",
+    "ru": "Lynkpin Toolbox",
+    "uk": "Lynkpin Toolbox",
+    "th": "Lynkpin Toolbox",
+    "vi": "Lynkpin Toolbox",
+    "id": "Lynkpin Toolbox",
+    "tr": "Lynkpin Toolbox",
+    "nl": "Lynkpin Toolbox",
+    "pl": "Lynkpin Toolbox"
+  },
+  "灵品工具箱首页": {
+    "zh-TW": "Lynkpin Toolbox home",
+    "en": "Lynkpin Toolbox home",
+    "ja": "Lynkpin Toolbox ホーム",
+    "ko": "Lynkpin Toolbox 홈",
+    "fr": "Accueil Lynkpin Toolbox",
+    "de": "Lynkpin Toolbox Startseite",
+    "es": "Inicio de Lynkpin Toolbox",
+    "pt": "Início do Lynkpin Toolbox",
+    "it": "Home di Lynkpin Toolbox",
+    "ru": "Главная Lynkpin Toolbox",
+    "uk": "Головна Lynkpin Toolbox",
+    "th": "หน้าแรก Lynkpin Toolbox",
+    "vi": "Trang chủ Lynkpin Toolbox",
+    "id": "Beranda Lynkpin Toolbox",
+    "tr": "Lynkpin Toolbox ana sayfa",
+    "nl": "Lynkpin Toolbox startpagina",
+    "pl": "Strona główna Lynkpin Toolbox"
+  },
+  "LYNKPIN GAME 标志": {
+    "zh-TW": "LYNKPIN GAME 標誌",
+    "en": "LYNKPIN GAME logo",
+    "ja": "LYNKPIN GAME ロゴ",
+    "ko": "LYNKPIN GAME 로고",
+    "fr": "Logo LYNKPIN GAME",
+    "de": "LYNKPIN GAME Logo",
+    "es": "Logotipo de LYNKPIN GAME",
+    "pt": "Logotipo da LYNKPIN GAME",
+    "it": "Logo LYNKPIN GAME",
+    "ru": "Логотип LYNKPIN GAME",
+    "uk": "Логотип LYNKPIN GAME",
+    "th": "โลโก้ LYNKPIN GAME",
+    "vi": "Logo LYNKPIN GAME",
+    "id": "Logo LYNKPIN GAME",
+    "tr": "LYNKPIN GAME logosu",
+    "nl": "LYNKPIN GAME-logo",
+    "pl": "Logo LYNKPIN GAME"
+  },
+  "当前：浅色（点击切换深色）": {
+    "zh-TW": "目前：淺色（點擊切換深色）",
+    "en": "Current: light (click to switch to dark)",
+    "ja": "現在：ライト（クリックでダークに切り替え）",
+    "ko": "현재: 라이트 (클릭하면 다크로 전환)",
+    "fr": "Actuel : clair (cliquer pour passer en sombre)",
+    "de": "Aktuell: hell (klicken für dunkel)",
+    "es": "Actual: claro (clic para cambiar a oscuro)",
+    "pt": "Atual: claro (clique para mudar para escuro)",
+    "it": "Attuale: chiaro (clicca per passare a scuro)",
+    "ru": "Сейчас: светлая (нажмите, чтобы переключить на тёмную)",
+    "uk": "Зараз: світла (натисніть, щоб перемкнути на темну)",
+    "th": "ปัจจุบัน: สว่าง (คลิกเพื่อสลับเป็นมืด)",
+    "vi": "Hiện tại: sáng (nhấp để chuyển sang tối)",
+    "id": "Saat ini: terang (klik untuk beralih ke gelap)",
+    "tr": "Şu an: açık (koyuya geçmek için tıklayın)",
+    "nl": "Nu: licht (klik om naar donker te schakelen)",
+    "pl": "Teraz: jasny (kliknij, aby przełączyć na ciemny)"
+  },
+  "当前：深色（点击切换浅色）": {
+    "zh-TW": "目前：深色（點擊切換淺色）",
+    "en": "Current: dark (click to switch to light)",
+    "ja": "現在：ダーク（クリックでライトに切り替え）",
+    "ko": "현재: 다크 (클릭하면 라이트로 전환)",
+    "fr": "Actuel : sombre (cliquer pour passer en clair)",
+    "de": "Aktuell: dunkel (klicken für hell)",
+    "es": "Actual: oscuro (clic para cambiar a claro)",
+    "pt": "Atual: escuro (clique para mudar para claro)",
+    "it": "Attuale: scuro (clicca per passare a chiaro)",
+    "ru": "Сейчас: тёмная (нажмите, чтобы переключить на светлую)",
+    "uk": "Зараз: темна (натисніть, щоб перемкнути на світлу)",
+    "th": "ปัจจุบัน: มืด (คลิกเพื่อสลับเป็นสว่าง)",
+    "vi": "Hiện tại: tối (nhấp để chuyển sang sáng)",
+    "id": "Saat ini: gelap (klik untuk beralih ke terang)",
+    "tr": "Şu an: koyu (açığa geçmek için tıklayın)",
+    "nl": "Nu: donker (klik om naar licht te schakelen)",
+    "pl": "Teraz: ciemny (kliknij, aby przełączyć na jasny)"
+  },
+  "灵品互娱": {
+    "zh-TW": "Lynkpin 互娛",
+    "en": "Lynkpin",
+    "ja": "Lynkpin",
+    "ko": "Lynkpin",
+    "fr": "Lynkpin",
+    "de": "Lynkpin",
+    "es": "Lynkpin",
+    "pt": "Lynkpin",
+    "it": "Lynkpin",
+    "ru": "Lynkpin",
+    "uk": "Lynkpin",
+    "th": "Lynkpin",
+    "vi": "Lynkpin",
+    "id": "Lynkpin",
+    "tr": "Lynkpin",
+    "nl": "Lynkpin",
+    "pl": "Lynkpin"
+  },
+  "灵品互娱信息科技有限公司": {
+    "zh-TW": "Lynkpin 互娛信息科技有限公司",
+    "en": "Lynkpin Interactive Entertainment Information Technology Co., Ltd.",
+    "ja": "Lynkpin Interactive Entertainment Information Technology Co., Ltd.",
+    "ko": "Lynkpin Interactive Entertainment Information Technology Co., Ltd.",
+    "fr": "Lynkpin Interactive Entertainment Information Technology Co., Ltd.",
+    "de": "Lynkpin Interactive Entertainment Information Technology Co., Ltd.",
+    "es": "Lynkpin Interactive Entertainment Information Technology Co., Ltd.",
+    "pt": "Lynkpin Interactive Entertainment Information Technology Co., Ltd.",
+    "it": "Lynkpin Interactive Entertainment Information Technology Co., Ltd.",
+    "ru": "Lynkpin Interactive Entertainment Information Technology Co., Ltd.",
+    "uk": "Lynkpin Interactive Entertainment Information Technology Co., Ltd.",
+    "th": "Lynkpin Interactive Entertainment Information Technology Co., Ltd.",
+    "vi": "Lynkpin Interactive Entertainment Information Technology Co., Ltd.",
+    "id": "Lynkpin Interactive Entertainment Information Technology Co., Ltd.",
+    "tr": "Lynkpin Interactive Entertainment Information Technology Co., Ltd.",
+    "nl": "Lynkpin Interactive Entertainment Information Technology Co., Ltd.",
+    "pl": "Lynkpin Interactive Entertainment Information Technology Co., Ltd."
+  },
+  "© 2023–2026 广州灵品互娱信息科技有限公司 · Lynkpin Game · 保留所有权利": {
+    "zh-TW": "© 2023–2026 廣州Lynkpin互娛信息科技有限公司 · Lynkpin Game · 保留所有權利",
+    "en": "© 2023–2026 Guangzhou Lynkpin Interactive Entertainment Information Technology Co., Ltd. · Lynkpin Game · All rights reserved",
+    "ja": "© 2023–2026 Guangzhou Lynkpin Interactive Entertainment Information Technology Co., Ltd. · Lynkpin Game · 全著作権所有",
+    "ko": "© 2023–2026 Guangzhou Lynkpin Interactive Entertainment Information Technology Co., Ltd. · Lynkpin Game · 모든 권리 보유",
+    "fr": "© 2023–2026 Guangzhou Lynkpin Interactive Entertainment Information Technology Co., Ltd. · Lynkpin Game · Tous droits réservés",
+    "de": "© 2023–2026 Guangzhou Lynkpin Interactive Entertainment Information Technology Co., Ltd. · Lynkpin Game · Alle Rechte vorbehalten",
+    "es": "© 2023–2026 Guangzhou Lynkpin Interactive Entertainment Information Technology Co., Ltd. · Lynkpin Game · Todos los derechos reservados",
+    "pt": "© 2023–2026 Guangzhou Lynkpin Interactive Entertainment Information Technology Co., Ltd. · Lynkpin Game · Todos os direitos reservados",
+    "it": "© 2023–2026 Guangzhou Lynkpin Interactive Entertainment Information Technology Co., Ltd. · Lynkpin Game · Tutti i diritti riservati",
+    "ru": "© 2023–2026 Guangzhou Lynkpin Interactive Entertainment Information Technology Co., Ltd. · Lynkpin Game · Все права защищены",
+    "uk": "© 2023–2026 Guangzhou Lynkpin Interactive Entertainment Information Technology Co., Ltd. · Lynkpin Game · Усі права захищені",
+    "th": "© 2023–2026 Guangzhou Lynkpin Interactive Entertainment Information Technology Co., Ltd. · Lynkpin Game · สงวนลิขสิทธิ์ทั้งหมด",
+    "vi": "© 2023–2026 Guangzhou Lynkpin Interactive Entertainment Information Technology Co., Ltd. · Lynkpin Game · Bảo lưu mọi quyền",
+    "id": "© 2023–2026 Guangzhou Lynkpin Interactive Entertainment Information Technology Co., Ltd. · Lynkpin Game · Semua hak dilindungi",
+    "tr": "© 2023–2026 Guangzhou Lynkpin Interactive Entertainment Information Technology Co., Ltd. · Lynkpin Game · Tüm hakları saklıdır",
+    "nl": "© 2023–2026 Guangzhou Lynkpin Interactive Entertainment Information Technology Co., Ltd. · Lynkpin Game · Alle rechten voorbehouden",
+    "pl": "© 2023–2026 Guangzhou Lynkpin Interactive Entertainment Information Technology Co., Ltd. · Lynkpin Game · Wszelkie prawa zastrzeżone"
+  },
+  "广州灵品互娱信息科技有限公司（Lynkpin Game）是一家专注独立游戏研发的公司，作品已上架 Steam 全球发行。": {
+    "zh-TW": "廣州Lynkpin互娛信息科技有限公司（Lynkpin Game）是一家專注獨立遊戲研發的公司，作品已上架 Steam 全球發行。",
+    "en": "Guangzhou Lynkpin Interactive Entertainment Information Technology Co., Ltd. (Lynkpin Game) is a company focused on independent game development, with titles already released globally on Steam.",
+    "ja": "広州Lynkpin Interactive Entertainment Information Technology Co., Ltd.（Lynkpin Game）は、インディーゲーム開発に特化した企業で、作品は Steam で世界配信されています。",
+    "ko": "광저우 Lynkpin Interactive Entertainment Information Technology Co., Ltd.(Lynkpin Game)는 인디 게임 개발에 집중하는 회사로, 작품은 Steam에서 전 세계에 출시되었습니다.",
+    "fr": "Guangzhou Lynkpin Interactive Entertainment Information Technology Co., Ltd. (Lynkpin Game) est une société spécialisée dans le développement de jeux indépendants, dont les titres sont déjà disponibles dans le monde entier sur Steam.",
+    "de": "Guangzhou Lynkpin Interactive Entertainment Information Technology Co., Ltd. (Lynkpin Game) ist ein Unternehmen, das sich auf die Entwicklung von Indie-Spielen spezialisiert hat und dessen Titel weltweit auf Steam veröffentlicht wurden.",
+    "es": "Guangzhou Lynkpin Interactive Entertainment Information Technology Co., Ltd. (Lynkpin Game) es una empresa centrada en el desarrollo de juegos independientes, con títulos ya publicados en todo el mundo en Steam.",
+    "pt": "A Guangzhou Lynkpin Interactive Entertainment Information Technology Co., Ltd. (Lynkpin Game) é uma empresa focada no desenvolvimento de jogos independentes, com títulos já lançados globalmente na Steam.",
+    "it": "Guangzhou Lynkpin Interactive Entertainment Information Technology Co., Ltd. (Lynkpin Game) è un'azienda specializzata nello sviluppo di giochi indipendenti, con titoli già pubblicati in tutto il mondo su Steam.",
+    "ru": "Guangzhou Lynkpin Interactive Entertainment Information Technology Co., Ltd. (Lynkpin Game) — компания, специализирующаяся на разработке независимых игр; её проекты выпущены по всему миру в Steam.",
+    "uk": "Guangzhou Lynkpin Interactive Entertainment Information Technology Co., Ltd. (Lynkpin Game) — компанія, що спеціалізується на розробці незалежних ігор; її проєкти випущено по всьому світу в Steam.",
+    "th": "Guangzhou Lynkpin Interactive Entertainment Information Technology Co., Ltd. (Lynkpin Game) เป็นบริษัทที่มุ่งเน้นการพัฒนาเกมอินดี้ โดยผลงานได้วางจำหน่ายทั่วโลกบน Steam แล้ว",
+    "vi": "Guangzhou Lynkpin Interactive Entertainment Information Technology Co., Ltd. (Lynkpin Game) là công ty chuyên phát triển game độc lập, các sản phẩm đã được phát hành toàn cầu trên Steam.",
+    "id": "Guangzhou Lynkpin Interactive Entertainment Information Technology Co., Ltd. (Lynkpin Game) adalah perusahaan yang berfokus pada pengembangan game independen, dengan karya yang telah dirilis secara global di Steam.",
+    "tr": "Guangzhou Lynkpin Interactive Entertainment Information Technology Co., Ltd. (Lynkpin Game), bağımsız oyun geliştirmeye odaklanan bir şirkettir ve eserleri Steam üzerinden dünya çapında yayımlanmıştır.",
+    "nl": "Guangzhou Lynkpin Interactive Entertainment Information Technology Co., Ltd. (Lynkpin Game) is een bedrijf dat zich richt op indie-gameontwikkeling, met titels die wereldwijd op Steam zijn uitgebracht.",
+    "pl": "Guangzhou Lynkpin Interactive Entertainment Information Technology Co., Ltd. (Lynkpin Game) to firma specjalizująca się w tworzeniu gier niezależnych, których tytuły zostały wydane globalnie na Steam."
+  },
+  "Rotation（旋转）": {
+    "ko": "회전",
+    "it": "Rotazione",
+    "id": "Rotasi"
+  },
+  "按": {
+    "ru": "по"
+  },
+  "上一步": {
+    "ru": "Назад"
+  },
+  "参考画布宽": {
+    "ru": "Ширина опорного холста"
+  },
+  "），正在自动转换…": {
+    "ru": "), идёт автоматическое преобразование…",
+    "uk": "), триває автоматичне перетворення…",
+    "pt": "), conversão automática em curso…",
+    "it": "), conversione automatica in corso…"
+  },
+  "实时转换": {
+    "ru": "Преобразование в реальном времени"
+  },
+  "2×（高清）": {
+    "ru": "2× (HD)"
+  },
+  "耗时": {
+    "uk": "Витрачено"
+  },
+  "使用指定颜色": {
+    "uk": "Використовувати вказаний колір"
+  },
+  "，保留子目录结构": {
+    "th": "เก็บโครงสร้างโฟลเดอร์ย่อย"
+  },
+  "条": {
+    "vi": "mục"
+  },
+  "），已按 ICO 继续解析。": {
+    "pl": "), kontynuowano analizę jako ICO."
+  },
+  "张 PNG（如被拦截请允许本页多文件下载）": {
+    "th": "PNG (หากถูกบล็อก โปรดอนุญาตให้หน้านี้ดาวน์โหลดหลายไฟล์)"
+  },
+  "SVG 加载失败：源码可能包含浏览器无法解析的内容或外部依赖。": {
+    "th": "โหลด SVG ไม่สำเร็จ: ซอร์สโค้ดอาจมีเนื้อหาที่เบราว์เซอร์ไม่สามารถแยกวิเคราะห์ได้ หรืออ้างอิงทรัพยากรภายนอก"
+  },
+  "指定行列": {
+    "ja": "行と列を指定"
+  },
+  "透明底": {
+    "ja": "透明背景"
+  },
+  "头像画布": {
+    "ja": "アバターキャンバス"
+  },
+  "全部铺满": {
+    "ja": "すべて塗りつぶし"
+  },
+  "全部顶部": {
+    "ja": "すべて上揃え"
+  },
+  "全部居中": {
+    "ja": "すべて中央"
+  },
+  "全部重置": {
+    "ja": "すべてリセット"
+  },
+  "主体": {
+    "ja": "被写体"
+  },
+  "48 px（均衡）": {
+    "ja": "48 px（バランス）"
+  },
+  "调色结果": {
+    "ja": "色調整の結果"
+  },
+  "取当前画布": {
+    "ja": "現在のキャンバスを使用"
+  },
+  "取当前尺寸": {
+    "ja": "現在のサイズを使用"
+  },
+  "移到根级": {
+    "ja": "ルート階層へ移動"
+  },
+  "青碧": {
+    "ja": "青緑"
+  },
+  "墨灰": {
+    "ja": "墨グレー"
+  },
+  "已下载 ${list.length} 张头像": {
+    "ja": "{0} 枚のアバターをダウンロードしました"
+  },
+  "选择文件夹或拖入图片，批量缩放到指定宽高（拉伸 / 完整显示 / 居中裁切；完整显示的留白支持透明纯色、模糊背景、边缘延展三种填充），保持源文件名，支持逐张下载或打包 ZIP。": {
+    "ja": "フォルダーを選択するか画像をドラッグして、指定した幅と高さに一括で拡大縮小します（ストレッチ / 全体表示 / 中央切り抜き。全体表示の余白は透明単色・ぼかし背景・端の引き伸ばしの3種類の塗りつぶしに対応）。元のファイル名を保持し、1枚ずつのダウンロードや ZIP へのまとめ保存に対応します。"
+  },
+  "双分页：生成页上传图片批量缩放打包为 .ico；解析页载入 .ico 逐条拆出内含图片预览并导出 PNG。": {
+    "ja": "2つのタブ構成：生成タブでは画像をアップロードして一括で拡大縮小し .ico にまとめます。解析タブでは .ico を読み込み、含まれる画像を1枚ずつ取り出してプレビューし、PNG として書き出します。"
+  },
+  "Rust + GPUI 构建的 Windows 极速文件管理器，GPU 渲染、标签页与双栏对照，内置文件名索引与即时搜索，无遥测、无广告。": {
+    "ja": "Rust + GPUI で作られた Windows 向け高速ファイルマネージャー。GPU レンダリング、タブと2ペイン表示、ファイル名インデックスによる即時検索を備え、テレメトリーも広告もありません。",
+    "zh-TW": "Rust + GPUI 建構的 Windows 極速檔案管理器，GPU 渲染、分頁與雙欄對照，內建檔名索引與即時搜尋，無遙測、無廣告。",
+    "en": "A blazing-fast Windows file manager built with Rust + GPUI: GPU rendering, tabs and dual-pane view, a built-in filename index with instant search, no telemetry, no ads.",
+    "ko": "Rust + GPUI로 만든 Windows용 초고속 파일 관리자. GPU 렌더링, 탭과 2분할 보기, 내장 파일 이름 인덱스와 즉시 검색, 원격 측정과 광고 없음.",
+    "fr": "Gestionnaire de fichiers ultra-rapide pour Windows, développé en Rust + GPUI : rendu GPU, onglets et double volet, index de noms de fichiers et recherche instantanée intégrés, sans télémétrie ni publicité.",
+    "de": "Ein blitzschneller Windows-Dateimanager, entwickelt mit Rust + GPUI: GPU-Rendering, Tabs und Zwei-Bereich-Ansicht, integrierter Dateinamenindex mit Sofortsuche, keine Telemetrie, keine Werbung.",
+    "es": "Un gestor de archivos ultrarrápido para Windows creado con Rust + GPUI: renderizado por GPU, pestañas y vista de doble panel, índice de nombres de archivo y búsqueda instantánea integrados, sin telemetría ni anuncios.",
+    "pt": "Um gerenciador de arquivos ultrarrápido para Windows criado com Rust + GPUI: renderização por GPU, abas e visão de dois painéis, índice de nomes de arquivos e pesquisa instantânea integrados, sem telemetria e sem anúncios.",
+    "it": "Un gestore di file ultra-veloce per Windows realizzato con Rust + GPUI: rendering GPU, schede e vista a due pannelli, indice dei nomi dei file e ricerca istantanea integrati, senza telemetria né pubblicità.",
+    "ru": "Очень быстрый файловый менеджер для Windows на Rust + GPUI: рендеринг на GPU, вкладки и двухпанельный вид, встроенный индекс имён файлов с мгновенным поиском, без телеметрии и рекламы.",
+    "uk": "Надшвидкий файловий менеджер для Windows на Rust + GPUI: GPU-рендеринг, вкладки й двопанельний вигляд, вбудований індекс імен файлів із миттєвим пошуком, без телеметрії та реклами.",
+    "th": "ตัวจัดการไฟล์ Windows ความเร็วสูงที่สร้างด้วย Rust + GPUI: เรนเดอร์ด้วย GPU, แท็บและมุมมองสองบาน, ดัชนีชื่อไฟล์และการค้นหาทันทีในตัว, ไม่เก็บข้อมูลผู้ใช้, ไม่มีโฆษณา",
+    "vi": "Trình quản lý tệp Windows siêu nhanh xây dựng bằng Rust + GPUI: kết xuất GPU, thẻ và chế độ hai khung, chỉ mục tên tệp và tìm kiếm tức thì tích hợp, không thu thập dữ liệu, không quảng cáo.",
+    "id": "Pengelola berkas Windows super cepat yang dibangun dengan Rust + GPUI: rendering GPU, tab dan tampilan dua panel, indeks nama berkas dan pencarian instan bawaan, tanpa telemetri, tanpa iklan.",
+    "tr": "Rust + GPUI ile geliştirilen, Windows için çok hızlı dosya yöneticisi: GPU ile işleme, sekmeler ve çift panel görünümü, yerleşik dosya adı dizini ve anlık arama, telemetri yok, reklam yok.",
+    "nl": "Een razendsnelle bestandsbeheerder voor Windows, gebouwd met Rust + GPUI: GPU-rendering, tabbladen en tweepaneelsweergave, ingebouwde bestandsnaamindex met directe zoekfunctie, geen telemetrie, geen advertenties.",
+    "pl": "Bardzo szybki menedżer plików dla Windows zbudowany w Rust + GPUI: renderowanie GPU, karty i widok dwupanelowy, wbudowany indeks nazw plików z natychmiastowym wyszukiwaniem, bez telemetrii i reklam."
+  },
+  "新建画布与「重置」按「${label}」取景，点「全部重置」可套用到现有画布": {
+    "ja": "新しく作成するキャンバスと「リセット」は「{0}」の構図に従います。「すべてリセット」を押すと既存のキャンバスにも適用できます"
+  },
+  "描边 + 外发光": {
+    "zh-TW": "描邊 + 外發光",
+    "ja": "縁取り + 外発光",
+    "en": "Outline + Outer Glow",
+    "ko": "윤곽선 + 외광",
+    "fr": "Contour + Lueur externe",
+    "de": "Kontur + Außenleuchten",
+    "es": "Contorno + Resplandor exterior",
+    "pt": "Contorno + Brilho externo",
+    "it": "Contorno + Bagliore esterno",
+    "ru": "Контур + внешнее свечение",
+    "uk": "Обведення + зовнішнє світіння",
+    "th": "เส้นขอบ + เรืองแสง",
+    "vi": "Viền + Phát sáng ngoài",
+    "id": "Tepi + Cahaya luar",
+    "tr": "Kontur + Dış parıltı",
+    "nl": "Omtrek + Buitengloed",
+    "pl": "Kontur + Zewnętrzna poświata"
+  },
+  "32 位 BGRA + AND 透明掩码，兼容老系统；256px 建议改用 PNG 编码。": {
+    "zh-TW": "32 位 BGRA + AND 透明遮罩，兼容舊系統；256px 建議改用 PNG 編碼。",
+    "ja": "32 ビット BGRA + AND 透過マスク、旧システムとも互換；256px には PNG エンコードを推奨。",
+    "en": "32-bit BGRA + AND transparency mask, compatible with older systems; for 256px, PNG encoding is recommended.",
+    "ko": "32비트 BGRA + AND 투명 마스크, 구형 시스템과 호환; 256px는 PNG 인코딩을 권장합니다.",
+    "fr": "Masque de transparence BGRA 32 bits + AND, compatible avec les anciens systèmes ; pour 256px, l’encodage PNG est recommandé.",
+    "de": "32-Bit-BGRA + AND-Transparenzmaske, kompatibel mit älteren Systemen; für 256px wird PNG-Kodierung empfohlen.",
+    "es": "Máscara de transparencia BGRA de 32 bits + AND, compatible con sistemas antiguos; para 256px se recomienda la codificación PNG.",
+    "pt": "Máscara de transparência BGRA de 32 bits + AND, compatível com sistemas antigos; para 256px recomenda-se codificação PNG.",
+    "it": "Maschera di trasparenza BGRA a 32 bit + AND, compatibile con i sistemi più vecchi; per 256px si consiglia la codifica PNG.",
+    "ru": "32-битная маска прозрачности BGRA + AND, совместима со старыми системами; для 256px рекомендуется кодирование PNG.",
+    "uk": "32-бітна маска прозорості BGRA + AND, сумісна зі старими системами; для 256px радимо кодування PNG.",
+    "th": "มาสก์โปร่งใส BGRA 32 บิต + AND รองรับระบบเก่า; สำหรับ 256px แนะนำให้เข้ารหัสเป็น PNG",
+    "vi": "Mặt nạ trong suốt BGRA 32 bit + AND, tương thích với hệ thống cũ; với 256px nên dùng mã hóa PNG.",
+    "id": "Masker transparan BGRA 32-bit + AND, kompatibel dengan sistem lama; untuk 256px disarankan memakai PNG.",
+    "tr": "32 bit BGRA + AND saydamlık maskesi, eski sistemlerle uyumlu; 256px için PNG kodlaması önerilir.",
+    "nl": "32-bit BGRA + AND-transparantiemasker, compatibel met oudere systemen; voor 256px wordt PNG-codering aanbevolen.",
+    "pl": "32-bitowa maska przezroczystości BGRA + AND, zgodna ze starszymi systemami; dla 256px zaleca się kodowanie PNG."
+  },
+  "现代 Windows 任务管理器（Rust + GPUI），进程树与资源占用一览，CPU / 内存 / 磁盘 / 网络 / GPU 实时曲线，端口连接与硬件传感器监控。": {
+    "pt": "Gerenciador de Tarefas moderno do Windows (Rust + GPUI): visão geral da árvore de processos e do uso de recursos, gráficos em tempo real de CPU / memória / disco / rede / GPU, conexões de portas e monitoramento de sensores de hardware.",
+    "uk": "Сучасний диспетчер завдань Windows (Rust + GPUI): дерево процесів і огляд використання ресурсів, графіки в реальному часі для CPU / пам’яті / диска / мережі / GPU, підключення портів і моніторинг апаратних сенсорів.",
+    "es": "Administrador de tareas moderno de Windows (Rust + GPUI): visión general del árbol de procesos y del uso de recursos, curvas en tiempo real de CPU / memoria / disco / red / GPU, conexiones de puertos y monitorización de sensores de hardware."
+  },
+  "应用": {
+    "ja": "適用",
+    "de": "Anwenden",
+    "pt": "Aplicar",
+    "uk": "Застосувати",
+    "nl": "Toepassen",
+    "pl": "Zastosuj"
+  },
+  "画布高 (px)": {
+    "ja": "キャンバス高さ (px)",
+    "zh-TW": "畫布高度 (px)"
+  },
+  "画布宽 (px)": {
+    "ja": "キャンバス幅 (px)",
+    "zh-TW": "畫布寬度 (px)"
+  },
+  "全部主体居中": {
+    "ja": "すべて被写体を中央に配置",
+    "en": "Center all subjects",
+    "de": "Alle Hauptmotive zentrieren",
+    "fr": "Centrer tous les sujets",
+    "es": "Centrar todos los sujetos",
+    "pt": "Centralizar todos os sujeitos",
+    "it": "Centra tutti i soggetti",
+    "ru": "Центрировать все объекты",
+    "uk": "Центрувати всі об’єкти",
+    "th": "จัดกึ่งกลางตัวแบบทั้งหมด",
+    "vi": "Căn giữa toàn bộ chủ thể",
+    "id": "Pusatkan semua subjek",
+    "tr": "Tüm ana konuları ortala",
+    "nl": "Alle onderwerpen centreren",
+    "pl": "Wyśrodkuj wszystkie obiekty"
+  },
+  "提示：导入后每张图片自动生成一个头像画布，默认铺满裁切；在画布上按住拖动即可移动构图，滚轮缩放（以鼠标位置为中心），下方滑杆可精确调缩放，「适应 / 铺满 / 顶部 / 居中 / 主体 / 重置」用于快速取景。批量导出会沿用源文件名，默认追加「_128x128」之类的尺寸后缀。": {
+    "ja": "ヒント：インポートすると、各画像ごとに自動でアバター用キャンバスが生成され、初期状態は「塗りつぶし」で切り抜かれます。キャンバス上でドラッグすると構図を移動でき、ホイールで拡大縮小（マウス位置を中心）できます。下のスライダーで倍率を細かく調整でき、「適合 / 塗りつぶし / 上揃え / 中央 / 被写体 / リセット」で素早く構図を決められます。一括エクスポートでは元のファイル名を使い、既定で「_128x128」のようなサイズ接尾辞を付けます。"
+  },
+  "批量把角色图 / 立绘裁成统一的方形头像：默认 128×128 画布，逐张拖动调整构图、滚轮或滑杆缩放，一键主体对齐，最后统一导出 PNG / WebP / JPEG 或打包 ZIP。全部在浏览器本地完成，图片不会上传。": {
+    "ja": "キャラクター画像 / 立ち絵を一括で統一サイズの正方形アイコンに切り抜きます。既定は 128×128 のキャンバスで、画像ごとにドラッグして構図を調整、ホイールやスライダーで拡大縮小、ワンクリックで被写体を揃え、最後に PNG / WebP / JPEG で一括書き出し、または ZIP にまとめて保存できます。すべてブラウザ内で処理が完結し、画像はアップロードされません。",
+    "zh-TW": "批量把角色圖 / 立繪裁成統一的方形頭像：預設 128×128 畫布，逐張拖動調整構圖、滾輪或滑桿縮放，一鍵主體對齊，最後統一匯出 PNG / WebP / JPEG 或打包 ZIP。全部在瀏覽器本地完成，圖片不會上傳。"
+  }
+}

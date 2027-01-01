@@ -51,6 +51,10 @@ build/
 *.svg
 *.zip
 
+# ===== 多语言翻译缓存 =====
+# 2.6MB 的机翻缓存，可由 `node _i18n/resync.js` 从已构建页面离线还原，不入库
+_i18n/translations.json
+
 # ===== 静态资源（开源项目图标缓存 + 公司品牌 logo），需纳入版本管理 =====
 !assets/**
 !assets/**/*.png

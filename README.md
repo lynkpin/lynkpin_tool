@@ -8,13 +8,35 @@
 - **零外部依赖**：不加载任何 CDN、字体或第三方库 / WASM，算法逻辑全部内联在页面脚本中，可离线运行。
 - **本地隐私**：图片、音频、文本等均在浏览器内处理，不发送到服务器。
 - **互不影响**：各工具相互独立，可单独使用、单独修改。
+- **18 种语言**：顶栏语言切换器一键切换简体中文 / 繁體中文 / English / 日本語 / 한국어 / Français / Deutsch / Español / Português / Italiano / Русский / Українська / ไทย / Tiếng Việt / Bahasa Indonesia / Türkçe / Nederlands / Polski，首次访问按浏览器语言自动选择并记住偏好。译文随页面内联，离线可用。
+
+## 多语言（i18n）
+
+全部页面（首页 + 25 个工具页）都已内置 18 种语言：右上角地球图标切换，选择写入 `localStorage['lp-lang']`，刷新与跨标签均保持；切回「简体中文」会逐字还原原文。
+
+- 页面源码文案统一写简体中文，作为翻译源语言；译文由 `_i18n/` 管线机翻（Bing 网页通道）+ `_i18n/overrides.json` 人工校正后**内联进页面**，运行时零网络请求。
+- 页面内三块注入：`<style id="lp-i18n-style">`、`<label class="lang-switch">`+`<select id="langSelect">`、`<script id="lp-i18n-data">`（字典）与 `<script id="lp-i18n-runtime">`（运行时 IIFE）。
+- 运行时按「精确键 → 模板键（`${0}` 占位）→ 前缀合成」顺序匹配文本节点、`title/placeholder/aria-label/alt`、`document.title`，并监听 DOM 变化翻译后续生成的节点；输入框内容与工具输出数据不会被翻译。
+- 翻译对象不含 RTL 语言（无阿拉伯语 / 希伯来语），全部按 LTR 排版。
+- 品牌名统一显示为 **Lynkpin**：`灵品工具箱` → `Lynkpin Toolbox`、`灵品工具箱首页` → `Lynkpin Toolbox home`、`灵品互娱` → `Lynkpin`，公司全称 → `Lynkpin Interactive Entertainment Information Technology Co., Ltd.`（简体中文界面仍显示「灵品工具箱」原文案）。
+
+改了中文文案或新增工具页后重跑（详见 `AGENTS.md` §4.3）：
+
+```powershell
+node _i18n/extract.js     # 抽取全部页面的中文文案
+node _i18n/translate.js   # 只为新增文案补翻译（需要联网）
+node _i18n/build.js       # 注入字典 + 切换器 + 运行时（幂等）
+node _i18n/audit.js       # 译文质检，六项指标须全为 0
+```
+
+`audit.js` 的六项指标：非中日韩语种残留汉字、繁体残留简体字、日文残留简体专用字、占位符数量不匹配、空译文、技术记号里的 `+` 丢失；另外会检查繁体界面是否混用了大陆用词（默認/設置/導出/保存/加載）。
 
 ## 工具清单
 
 | 文件 | 名称 | 功能说明 |
 | --- | --- | --- |
 | `index.html` | 灵品工具箱 | 导航首页，按分类展示全部工具，支持搜索、复制链接与新标签打开；通过本地服务器访问时自动发现新增 HTML。 |
-| `vtracer.html` | 位图转矢量图 | 本地把图片描摹成 SVG 矢量路径（颜色量化 → 去碎块 → 四连通边界跟踪 → 轮廓简化）。提供自动颜色 / 三色 / 六色 / 十六色 / 灰度 / 黑白 / 剪影 / 轮廓等预设，可调颜色数量、去碎块、路径保真度、尖角保留与轮廓平滑，转换前后对比预览，可下载 SVG 与 PNG。 |
+| `vtracer.html` | 位图转矢量图 | 本地把图片描摹成 SVG 矢量路径（颜色量化 → 去碎块 → 四连通边界跟踪 → 轮廓简化 → 三次贝塞尔曲线拟合）。提供自动颜色 / 三色 / 六色 / 十六色 / 灰度 / 黑白 / 剪影 / 轮廓等预设，可调颜色数量、去碎块、路径保真度、尖角保留与轮廓平滑，转换前后对比预览，可下载 SVG 与 PNG。 |
 | `svg-to-png.html` | 矢量图转位图 | 粘贴 SVG 源码，可选 1×–5× 倍率或自定义尺寸（留空则按倍数），渲染为高清 PNG 并下载。 |
 | `ico-generator.html` | ICO 生成与解析 | 双分页工具。**生成页**：上传 / 拖入 / 粘贴图片，批量生成 16–256px 多尺寸图标并打包为标准 `.ico`；支持尺寸预设与自定义、居中适配 / 裁切 / 拉伸、边缘留白、透明或纯色背景、PNG / BMP 内嵌编码、分步高质量缩小、单尺寸 PNG 导出与标签页图标预览。**解析页**：载入 `.ico` / `.cur`，逐条解析 ICONDIR 与目录项，拆出 PNG 内嵌与 BMP（DIB）内嵌图片（含调色板、XOR 位图、AND 透明掩码），显示尺寸 / 位深 / 编码 / 偏移等元信息，支持放大预览、单张或批量导出 PNG。 |
 | `image-grid-collage.html` | 图片排列合并 | 选择或拖入文件夹，将图片按指定行列数拼合到一张图中；超出容量自动分页，默认 PNG 透明底，支持点击放大预览。 |
@@ -112,6 +134,17 @@ Tool/
 ├── hash-tool.html          # 文件哈希计算器（MD5 / SHA 系列 / CRC32）
 ├── color-picker.html       # 拾色器
 ├── password-generator.html # 密码生成器
+├── _i18n/                  # 多语言管线（抽取 / 机翻 / 回填 / 注入 / 质检，见「多语言」小节）
+│   ├── extract.js          # 扫描页面抽中文文案 → pages.json + all.json
+│   ├── translate.js        # 缺键机翻为 17 种语言 → translations.json（需联网）
+│   ├── resync.js           # 从已构建页面离线还原 translations.json
+│   ├── build.js            # 注入字典 + 语言切换器 + 运行时（幂等）
+│   ├── audit.js            # 译文质检（残留汉字 / 占位符 / 空译文 / 丢加号 / 繁体用词）
+│   ├── runtime.js          # 页面内联的多语言运行时 IIFE
+│   ├── overrides.json      # 人工校正 / 品牌口径（优先于机翻）
+│   ├── pages.json          # 每页键列表（extract 生成）
+│   ├── all.json            # 全局去重键（extract 生成）
+│   └── translations.json   # 翻译缓存（2.6MB，不入库，resync 可离线还原）
 ├── README.md               # 项目说明
 # 以下为首页「开源工具」分组的外部项目，仅在 index.html 内置清单中以 GitHub 外链卡片展示，本地无对应 HTML：
 #   Arke / Argus / Tools3000 / MangoDisk / Roomy / marktext（见 README「开源工具」小节链接）
@@ -129,3 +162,4 @@ Tool/
 
 - `vtracer.html` 的矢量描摹在浏览器本地脚本中完成，不会把图片上传到远端。
 - 修改任一工具时，无需重新构建；保存 HTML 后刷新浏览器即可生效。
+- 多语言译文已内联到各页面，运行时不发任何请求；只有改了中文文案、新增页面时才需要联网重跑 `_i18n/translate.js`。

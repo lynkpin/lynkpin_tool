@@ -96,7 +96,8 @@ button{font-family:inherit; border-radius:8px;}
 2. **工具箱品牌链接** `.site-brand`（内联 SVG 工具箱图标 + `<span>灵品工具箱</span>`，返回首页）。
 3. 分隔符 `.site-sep`（`/`）+ 面包屑 `.site-crumb`（当前工具名，与 §1 名称一致）。
 4. 「全部工具 ↗」`.site-home` → 「公司主页 ↗」`.site-company`(`https://lynkpin.github.io/web/`，`target="_blank" rel="noopener noreferrer"`)。
-5. 主题切换按钮 `.theme-toggle`（太阳/月亮双 SVG，靠 `.icon-sun/.icon-moon` 切换显隐）+ 设置按钮 `#settingsBtn`。
+5. 语言切换器 `.lang-switch`（地球图标 + 原生 `<select id="langSelect">`，见 §2.7）—— 必须紧跟主题按钮**之前**。
+6. 主题切换按钮 `.theme-toggle`（太阳/月亮双 SVG，靠 `.icon-sun/.icon-moon` 切换显隐）+ 设置按钮 `#settingsBtn`。
 
 品牌 logo 配套 CSS（随主题切换显隐，高度 26px，宽度自适应）：
 
@@ -132,6 +133,46 @@ button{font-family:inherit; border-radius:8px;}
 
 > 新建页面**严禁自创私有主题 key 或独立主题脚本**；必须并入上述统一机制。
 
+### 2.7 多语言 i18n（18 种语言，必须内联）
+
+整站支持 18 种语言：`zh-CN`（简体，源语言）`zh-TW` `en` `ja` `ko` `fr` `de` `es` `pt` `it` `ru` `uk` `th` `vi` `id` `tr` `nl` `pl`。**不含阿拉伯语等 RTL 语言**，全部按 LTR 排版，不做镜像。
+
+**硬性约定：**
+
+- 页面**源码文案一律写简体中文**，翻译通过构建脚本注入，不手写译文。新增/修改任何中文文案后，必须重跑 `_i18n` 管线（见 §4.3）。
+- 每个页面 `<body>` 结束前必须有两块内联脚本，且 **id 固定、顺序固定**：
+
+```html
+<script id="lp-i18n-data">window.__LP_I18N={"keys":[...],"data":{"zh-TW":[...],"en":[...], ...}};</script>
+<script id="lp-i18n-runtime">/* ===== 灵品工具箱 · 多语言运行时 ===== */ ... </script>
+```
+
+- 语言切换器固定放在第一个 `<button class="theme-toggle"` **之前**，结构与基准一致：
+
+```html
+<label class="lang-switch" data-lp-ignore="1" title="切换语言" aria-label="切换语言">
+  <svg ...地球图标.../>
+  <select id="langSelect" class="lang-select"></select>
+</label>
+```
+
+- 切换器样式由 `<style id="lp-i18n-style">`（插在 `</head>` 前）提供，仿 `.theme-toggle` 尺寸与配色，全部走主题变量；**不要**给 `.lang-switch` 写私有蓝色或固定色。`≤640px` 时顶栏 `flex-wrap:wrap`，切换器 `margin-left:auto` 独占一行尾部。
+- 内置下拉选项是**各语言的原生名称**（简体中文 / 繁體中文 / English / 日本語 …），由运行时生成，不参与翻译，外层 `data-lp-ignore="1"` 用于让运行时跳过该子树。
+
+**运行时能力（`_i18n/runtime.js`，勿改语义）：**
+
+- 对外 API：`LP_T(str)` 翻译任意串、`LP_LANG()` 当前语言、`LP_SET_LANG(lang)` 切换并持久化；切换时派发 `lp-lang-change` 事件。
+- 持久化键 `localStorage['lp-lang']`；首访按 `navigator.language` 判定（`zh-Hant/zh-TW/zh-HK` → `zh-TW`，其余按主语言匹配，兜底 `zh-CN`）；同步 `<html lang>`。
+- 翻译对象：文本节点、`title/placeholder/aria-label/alt` 属性、`document.title`、以及 `MutationObserver` 新增的节点与上述属性变更。跳过 `SCRIPT/STYLE/NOSCRIPT/CODE/PRE/TEXTAREA/CANVAS/SVG/IFRAME` 与 `[data-lp-ignore]` 子树；**用户输入框的内容与工具输出的数据不会被翻译**。
+- 匹配优先级：精确键 → 模板键（键中含 `${...}`，编译为正则，按字面量长度降序）→ 前缀合成（`收藏` + 动态工具名）。用 `WeakMap` 记录原文，切回 `zh-CN` 时逐字还原。
+- 动态拼接文案（如 `当前：浅色（点击切换深色）`、`43 个工具`、`收藏 图片九宫格`）必须由 `_i18n/overrides.json` 或 `_i18n/extract.js` 里的 `COMMON`/`PER_PAGE` 补全整句键，否则会漏翻。
+
+**注意事项：**
+
+- 工具自己动态生成的内容（统计数字、文件名、示例文档、编码结果等）**允许保持原样**，不必强行翻译。
+- 新增 UI 文案若含 `<…>` 片段（如 `<b>提示</b>`），运行时按标签切段翻译，不要在文案里混排整段 HTML。
+- 翻译源语言固定 `zh-Hans`，机翻通道为 Bing 网页版 `ttranslatev3`（脚本已封装在 `_i18n/translate.js`，需要联网）；**不要**改用 `translate.googleapis.com`（不可达）或 `www.bing.com`（返回空 body）。
+
 ## 3. 文件/文件夹处理类工具：拖放模块
 
 图片/文件类工具需要处理拖入文件夹时，复用经测试的 **DataTransfer 同步快照**方案（受限预览环境只传 0 字节占位 File，且异步 `drop` 后 DataTransfer 被清空）：
@@ -164,7 +205,41 @@ button{font-family:inherit; border-radius:8px;}
 - 在「工具清单」表格追加一行：`| \`your-tool.html\` | 名称 | 功能说明 |`。
 - 在「目录结构」代码块的对应分类位置加一行注释条目。
 
-> 改名/删除工具时，同样要同步 `index.html` 与 `README.md`，并清理全站对旧文件名的残留引用。
+### 4.3 `_i18n` 多语言管线（新增/改动中文文案后必须重跑）
+
+翻译与注入全部由 `_i18n/` 下的脚本完成，**不要手工编辑页面里的 `lp-i18n-data` 块**：
+
+| 脚本 | 职责 | 是否需要联网 |
+| --- | --- | --- |
+| `extract.js` | 扫描全部 `.html` 抽取中文文案 → 生成 `pages.json`（每页键列表）与 `all.json`（去重键 + 待翻形式）。会自动跳过已注入的 i18n 块，可重复执行 | 否 |
+| `translate.js` | 读取 `all.json`，把缺失的键机翻为 17 种目标语言，累积写入 `translations.json` | **是**（Bing 网页通道） |
+| `resync.js` | 反向从已构建页面中读回字典，离线还原 `translations.json` | 否 |
+| `build.js` | 把字典 + `.lang-switch` + `<style id="lp-i18n-style">` + 运行时注入每个页面；幂等，会先剥离旧注入 | 否 |
+| `audit.js` | 译文质检：扫已注入页面，报残留汉字 / 占位符 / 空译文 / 缺 `+` / 繁体用词混用，全部为 0 才算通过 | 否 |
+
+标准流程（新增工具页或改了中文文案）：
+
+```powershell
+node _i18n/extract.js        # 1. 抽取最新中文文案
+node _i18n/translate.js      # 2. 只为新增的键补翻译（已有译文不会重复请求）
+node _i18n/build.js          # 3. 注入全站
+```
+
+- `translations.json` 是 2.6MB 级别的翻译缓存，**不入库**（已在 `.gitignore` 忽略），首次克隆仓库后先跑 `node _i18n/resync.js` 从页面还原，再执行 `build.js`。
+- **品牌名统一为 `Lynkpin`**（中文源文案写作「灵品」）。`build.js` 内置品牌改写表 `BRAND_RULES`，把机翻可能产生的 `Lingpin` / `靈品` / `霊品` / `リンピン` 等一律规范成 `Lynkpin` 系列命名：`灵品工具箱` → `Lynkpin Toolbox`（繁體同）、`灵品工具箱首页` → `Lynkpin Toolbox home`、`灵品互娱` → `Lynkpin`、公司全称 → `Lynkpin Interactive Entertainment Information Technology Co., Ltd.`。新增中文文案里若出现「灵品」，必须确认注入后的译文仍是 `Lynkpin`，必要时在 `BRAND_RULES` 加一条替换。
+- 人工校正 / 品牌口径（页面标题模板、主题按钮动态 title、简体中文/繁體中文用语差异等）写在 `_i18n/overrides.json`，优先级高于机翻且同样过一遍品牌改写；改完重跑 `build.js` 即可。
+- 单页调试：`node _i18n/build.js color-picker.html %TEMP%\out` 只构建一页到临时目录，不覆盖仓库。
+- 抽出新键但译文暂缺时，`build.js` 会跳过该键（该文案在非中文下保持原文），不会写坏页面。
+- **译文质检**：改完译文跑 `node _i18n/audit.js`，必须看到 `A 0 | B 0 | C 0 | PH 0 | EMPTY 0 | PLUS 0` 且「TW 单边用词：无」（A=非中日韩语种残留汉字、B=繁体含简体字、C=日文含简体专用字、PH=占位符不匹配、EMPTY=空译文、PLUS=技术记号里的 `+` 丢失）。
+- 机翻通病与对应兜底（都在 `build.js`，**改动前先读注释**）：
+  - `polish()`：本地化「提示：」前缀（各语种 NOTE 表 + 日文 `ヒント：`）、剥离末尾中文括注、非中日韩语种全角标点转半角。
+  - `fixPlus()` / `fixPlusPairs()`：机翻把「描边 + 外发光」「（Rust + GPUI）」里的 `+` 吞成空格，按源文补回。
+  - `TW_TERMS`：繁体用词统一为台湾习惯（檔案／匯出／儲存／設定／預設／載入／資料夾）。
+  - `REPAIR`：定点修正（串语种的俄文残词、头像统一译作 avatar 类词、「画布」在同一语种里只保留一种译法）。
+  - `COLOR_NAME`：调色板色名 `Blue · 蓝` 只取前半，避免中文尾巴。
+- 上线后若发现某条译文明显不通，**优先写 `overrides.json`**（按语种覆盖，值里用 `{0}`/`{1}` 表示占位），不要直接改页面。
+
+> 改名/删除工具时，同样要同步 `index.html` 与 `README.md`，并清理全站对旧文件名的残留引用（改完记得重跑 `extract.js` → `build.js`，避免旧键残留在字典里）。
 
 ## 5. 交互与体验细则
 
@@ -173,7 +248,7 @@ button{font-family:inherit; border-radius:8px;}
 - 结果预览：图片类结果提供点击放大灯箱（适应窗口 / 100% / 滚轮缩放 / 拖拽平移 / 多张切换 / 下载当前 / Esc 或点遮罩关闭；重跑时自动关闭）。灯箱为暗色查看器。
 - 输出默认遵循用户常用偏好：图片导出默认 **PNG + 透明底**（记忆为 `transparentPref`），切 JPEG 自动禁用透明并回退背景填充。批量下载提供「逐张下载」与零依赖手写 **ZIP（STORE + CRC32 + UTF-8 文件名标志）** 打包，包内沿用原文件名，可选保留子目录结构。
 - 不拉伸、不裁切原图；仅按原尺寸 `drawImage` 放大画布补齐；合规/未变更内容不重编码。
-- 所有文案为**简体中文**；`toast()` 用于操作反馈（主题脚本已假定其可选存在，用 `typeof toast==='function'` 兜底）。
+- 页面源码文案统一写**简体中文**（作为翻译源语言，17 种译文由 §2.7 / §4.3 的管线注入）；`toast()` 用于操作反馈（主题脚本已假定其可选存在，用 `typeof toast==='function'` 兜底）。
 
 ## 6. 完成前必须执行的验证（不得跳过）
 
@@ -184,8 +259,9 @@ button{font-family:inherit; border-radius:8px;}
 3. **DOM 引用完整性**：脚本 `getElementById`/`querySelector` 引用的 id/class 在 HTML 中都存在（尤其 §2.5 的 ID 契约）。
 4. **HTML 标签平衡**：关键容器开闭配对。
 5. **主题一致性**：`lp-settings`/`lp-theme`、`.theme-toggle`、`.site-bar` 存在且与基准页逐字一致；顶栏含 `.brand-logo` 双色品牌标志（浅/深两套图都在）、顺序为 logo → `.site-brand` → 面包屑；无硬编码强调色。
-6. **功能冒烟**（图片/算法类）：优先用本机 Chrome headless 端到端跑一遍核心链路（如 `drawImage` 像素核对、导出下载、无 JS 报错），必要时截图核对深浅两态布局。
-7. **登记一致性**：`index.html` `BUILTIN` 条目、各页 `title/h1/面包屑`、`README.md` 三处名称/描述一致；导航条目与磁盘 HTML 一一对应。
+6. **多语言完整性**：每页有 `#lp-i18n-data` / `#lp-i18n-runtime` / `.lang-switch` / `#lp-i18n-style` 且顺序正确（切换器在 `.theme-toggle` 之前）；`<html lang>` 会被运行时同步；切到 `en` 后除「工具动态生成内容、用户输入、公司法定名称、语言下拉里的原生语言名」外无残留中文；切回 `zh-CN` 必须与原文逐字一致；刷新后语言保持。
+7. **功能冒烟**（图片/算法类）：优先用本机 Chrome headless 端到端跑一遍核心链路（如 `drawImage` 像素核对、导出下载、无 JS 报错），必要时截图核对深浅两态布局。
+8. **登记一致性**：`index.html` `BUILTIN` 条目、各页 `title/h1/面包屑`、`README.md` 三处名称/描述一致；导航条目与磁盘 HTML 一一对应。
 
 ## 7. 文件安全
 
@@ -199,9 +275,10 @@ button{font-family:inherit; border-radius:8px;}
 - [ ] `<title>` = `{中文名} · 灵品工具箱`；`.site-crumb`/`h1`/首页名/README 名一致
 - [ ] 复制 §2.1 设计令牌、§2.2 主题系统 CSS + 深色覆盖
 - [ ] 无硬编码强调色，全部走 `--primary/--on-primary/--primary-text/...`
-- [ ] `.site-bar` 顶栏（品牌 logo `.brand-logo` 双色标志 / 工具箱品牌 / 面包屑 / 全部工具 / 公司主页 / 主题 / 设置）
+- [ ] `.site-bar` 顶栏（品牌 logo `.brand-logo` 双色标志 / 工具箱品牌 / 面包屑 / 全部工具 / 公司主页 / 语言切换器 / 主题 / 设置）
 - [ ] 设置抽屉 HTML + §2.5 DOM ID 齐全
 - [ ] 注入与基准页逐字一致的主题 IIFE
+- [ ] 已跑 `node _i18n/extract.js` → `translate.js` → `build.js`，页面含 `#lp-i18n-data` / `#lp-i18n-runtime` / `.lang-switch` / `#lp-i18n-style`
 - [ ] 文件类工具复用 §3 拖放同步快照模块
 - [ ] `index.html` `BUILTIN` 已登记（含 `cat`/`icon`）
 - [ ] `README.md` 工具清单 + 目录结构已更新
