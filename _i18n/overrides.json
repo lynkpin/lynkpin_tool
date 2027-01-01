@@ -1,4 +1,7 @@
 {
+  "正计时与倒计时双模式：正计时可计次记录单圈与总计，倒计时按时 / 分 / 秒设定并支持常用预设，随时暂停续计，归零时播放提示音并发送桌面通知，设置仅存本机。": {
+    "ja": "正計時とカウントダウンの2つのモード：正計時はラップごとの区間と合計を記録でき、カウントダウンは時 / 分 / 秒で設定できてよく使うプリセットも用意、いつでも一時停止と再開が可能、0 になると通知音を鳴らしてデスクトップ通知を送り、設定はこの端末内にのみ保存されます。"
+  },
   "灵品工具箱": {
     "zh-TW": "Lynkpin Toolbox",
     "en": "Lynkpin Toolbox",
@@ -375,5 +378,381 @@
   "批量把角色图 / 立绘裁成统一的方形头像：默认 128×128 画布，逐张拖动调整构图、滚轮或滑杆缩放，一键主体对齐，最后统一导出 PNG / WebP / JPEG 或打包 ZIP。全部在浏览器本地完成，图片不会上传。": {
     "ja": "キャラクター画像 / 立ち絵を一括で統一サイズの正方形アイコンに切り抜きます。既定は 128×128 のキャンバスで、画像ごとにドラッグして構図を調整、ホイールやスライダーで拡大縮小、ワンクリックで被写体を揃え、最後に PNG / WebP / JPEG で一括書き出し、または ZIP にまとめて保存できます。すべてブラウザ内で処理が完結し、画像はアップロードされません。",
     "zh-TW": "批量把角色圖 / 立繪裁成統一的方形頭像：預設 128×128 畫布，逐張拖動調整構圖、滾輪或滑桿縮放，一鍵主體對齊，最後統一匯出 PNG / WebP / JPEG 或打包 ZIP。全部在瀏覽器本地完成，圖片不會上傳。"
+  },
+  "写下要做的事，按回车添加": {
+    "th": "พิมพ์สิ่งที่ต้องทำ แล้วกด Enter เพื่อเพิ่ม"
+  },
+  "新建待办": {
+    "th": "รายการที่ต้องทำใหม่"
+  },
+  "新待办的优先级": {
+    "th": "ลำดับความสำคัญของรายการใหม่"
+  },
+  "筛选待办": {
+    "th": "กรองรายการที่ต้องทำ"
+  },
+  "搜索待办": {
+    "th": "ค้นหารายการที่ต้องทำ"
+  },
+  "待办列表": {
+    "th": "รายการที่ต้องทำ"
+  },
+  "待办清单": {
+    "zh-TW": "待辦清單",
+    "en": "To-Do List",
+    "ja": "ToDo リスト",
+    "ko": "할 일 목록",
+    "fr": "Liste de tâches",
+    "de": "To-do-Liste",
+    "es": "Lista de tareas",
+    "pt": "Lista de tarefas",
+    "it": "Lista delle attività",
+    "ru": "Список задач",
+    "uk": "Список завдань",
+    "th": "รายการที่ต้องทำ",
+    "vi": "Danh sách việc cần làm",
+    "id": "Daftar tugas",
+    "tr": "Yapılacaklar listesi",
+    "nl": "Takenlijst",
+    "pl": "Lista zadań"
+  },
+  "待办清单 · 灵品工具箱": {
+    "zh-TW": "待辦清單 · Lynkpin Toolbox",
+    "en": "To-Do List · Lynkpin Toolbox",
+    "ja": "ToDo リスト · Lynkpin Toolbox",
+    "ko": "할 일 목록 · Lynkpin Toolbox",
+    "fr": "Liste de tâches · Lynkpin Toolbox",
+    "de": "To-do-Liste · Lynkpin Toolbox",
+    "es": "Lista de tareas · Lynkpin Toolbox",
+    "pt": "Lista de tarefas · Lynkpin Toolbox",
+    "it": "Lista delle attività · Lynkpin Toolbox",
+    "ru": "Список задач · Lynkpin Toolbox",
+    "uk": "Список завдань · Lynkpin Toolbox",
+    "th": "รายการที่ต้องทำ · Lynkpin Toolbox",
+    "vi": "Danh sách việc cần làm · Lynkpin Toolbox",
+    "id": "Daftar tugas · Lynkpin Toolbox",
+    "tr": "Yapılacaklar listesi · Lynkpin Toolbox",
+    "nl": "Takenlijst · Lynkpin Toolbox",
+    "pl": "Lista zadań · Lynkpin Toolbox"
+  },
+  "已删除": {
+    "th": "ลบแล้ว"
+  },
+  "专注 / 短休息 / 长休息循环计时，可配时长与长休息间隔，自动开始下一段、结束提示音与桌面通知；支持任务清单、今日与累计番茄统计，数据仅存本地。": {
+    "ko": "집중 / 짧은 휴식 / 긴 휴식 순환 타이머. 구간 길이와 긴 휴식 간격을 설정할 수 있고 다음 구간이 자동으로 시작되며 종료 알림음과 데스크톱 알림을 지원합니다. 작업 목록과 오늘 및 누적 뽀모도로 통계를 제공하며 데이터는 로컬에만 저장됩니다.",
+    "fr": "Minuteur en cycles concentration / pause courte / pause longue, durées et intervalle de pause longue réglables, enchaînement automatique du cycle suivant, son de fin et notification sur le bureau ; liste de tâches et statistiques de pomodoros du jour et cumulées, données stockées uniquement en local.",
+    "de": "Zyklischer Timer für Fokus / kurze Pause / lange Pause mit einstellbarer Dauer und Abstand der langen Pause, automatischem Start des nächsten Abschnitts, Endton und Desktop-Benachrichtigung; Aufgabenliste sowie Tages- und Gesamtstatistik der Pomodoros, Daten nur lokal gespeichert.",
+    "es": "Temporizador cíclico de concentración / descanso corto / descanso largo, con duración e intervalo del descanso largo configurables, inicio automático del siguiente tramo, sonido de fin y notificación de escritorio; lista de tareas y estadísticas de pomodoros de hoy y acumuladas, datos solo en local.",
+    "pt": "Cronômetro em ciclos de foco / pausa curta / pausa longa, com duração e intervalo da pausa longa configuráveis, início automático do próximo trecho, som de fim e notificação na área de trabalho; lista de tarefas e estatísticas de pomodoros do dia e acumuladas, dados apenas locais.",
+    "it": "Timer a cicli di concentrazione / pausa breve / pausa lunga, con durata e intervallo della pausa lunga regolabili, avvio automatico del segmento successivo, suono di fine e notifica desktop; elenco attività e statistiche dei pomodori di oggi e totali, dati salvati solo in locale.",
+    "ru": "Циклический таймер «фокус / короткий перерыв / длинный перерыв» с настраиваемой длительностью и интервалом длинного перерыва, автозапуском следующего отрезка, звуком окончания и уведомлением на рабочем столе; список задач и статистика помидоров за сегодня и всего, данные хранятся только локально.",
+    "uk": "Циклічний таймер «фокус / коротка перерва / довга перерва» з налаштовуваною тривалістю та інтервалом довгої перерви, автозапуском наступного відрізка, звуком завершення й сповіщенням на робочому столі; список завдань і статистика помідорів за сьогодні й загалом, дані зберігаються лише локально.",
+    "th": "ตัวจับเวลาแบบวนรอบ โฟกัส / พักสั้น / พักยาว ตั้งระยะเวลาและช่วงพักยาวได้ เริ่มช่วงถัดไปอัตโนมัติ มีเสียงแจ้งเตือนเมื่อจบและแจ้งเตือนบนเดสก์ท็อป รองรับรายการงานและสถิติ pomodoro วันนี้และสะสม ข้อมูลเก็บไว้ในเครื่องเท่านั้น",
+    "vi": "Hẹn giờ theo chu kỳ tập trung / nghỉ ngắn / nghỉ dài, có thể chỉnh thời lượng và khoảng nghỉ dài, tự động bắt đầu chặng tiếp theo, có âm báo kết thúc và thông báo trên màn hình; hỗ trợ danh sách công việc và thống kê pomodoro hôm nay cùng tổng cộng, dữ liệu chỉ lưu trên máy.",
+    "id": "Timer siklus fokus / istirahat pendek / istirahat panjang, durasi dan interval istirahat panjang dapat diatur, otomatis memulai sesi berikutnya, bunyi penanda selesai dan notifikasi desktop; mendukung daftar tugas serta statistik pomodoro hari ini dan total, data hanya tersimpan lokal.",
+    "tr": "Odak / kısa mola / uzun mola döngüleriyle çalışan zamanlayıcı; süreler ve uzun mola aralığı ayarlanabilir, sonraki tur otomatik başlar, bitiş sesi ve masaüstü bildirimi vardır; görev listesi ile bugünkü ve toplam pomodoro istatistiklerini destekler, veriler yalnızca yerelde saklanır.",
+    "nl": "Cyclische timer voor focus / korte pauze / lange pauze, met instelbare duur en interval van de lange pauze, automatische start van het volgende blok, eindgeluid en bureaubladmelding; takenlijst en statistieken van pomodoro's van vandaag en totaal, gegevens worden alleen lokaal opgeslagen.",
+    "pl": "Cykliczny timer: skupienie / krótka przerwa / długa przerwa, z regulowaną długością i odstępem długiej przerwy, automatycznym startem kolejnego etapu, dźwiękiem zakończenia i powiadomieniem na pulpicie; obsługuje listę zadań oraz statystyki pomodoro z dzisiaj i łączne, dane przechowywane tylko lokalnie."
+  },
+  "极慢板": {
+    "en": "Largo",
+    "ko": "Largo",
+    "fr": "Largo",
+    "de": "Largo",
+    "es": "Largo",
+    "pt": "Largo",
+    "it": "Largo",
+    "ru": "Largo",
+    "uk": "Largo",
+    "th": "Largo",
+    "vi": "Largo",
+    "id": "Largo",
+    "tr": "Largo",
+    "nl": "Largo",
+    "pl": "Largo",
+    "ja": "ラルゴ"
+  },
+  "慢板": {
+    "en": "Larghetto",
+    "ko": "Larghetto",
+    "fr": "Larghetto",
+    "de": "Larghetto",
+    "es": "Larghetto",
+    "pt": "Larghetto",
+    "it": "Larghetto",
+    "ru": "Larghetto",
+    "uk": "Larghetto",
+    "th": "Larghetto",
+    "vi": "Larghetto",
+    "id": "Larghetto",
+    "tr": "Larghetto",
+    "nl": "Larghetto",
+    "pl": "Larghetto",
+    "ja": "ラルゲット"
+  },
+  "柔板": {
+    "en": "Adagio",
+    "ko": "Adagio",
+    "fr": "Adagio",
+    "de": "Adagio",
+    "es": "Adagio",
+    "pt": "Adagio",
+    "it": "Adagio",
+    "ru": "Adagio",
+    "uk": "Adagio",
+    "th": "Adagio",
+    "vi": "Adagio",
+    "id": "Adagio",
+    "tr": "Adagio",
+    "nl": "Adagio",
+    "pl": "Adagio",
+    "ja": "アダージョ"
+  },
+  "行板": {
+    "en": "Andante",
+    "ko": "Andante",
+    "fr": "Andante",
+    "de": "Andante",
+    "es": "Andante",
+    "pt": "Andante",
+    "it": "Andante",
+    "ru": "Andante",
+    "uk": "Andante",
+    "th": "Andante",
+    "vi": "Andante",
+    "id": "Andante",
+    "tr": "Andante",
+    "nl": "Andante",
+    "pl": "Andante",
+    "ja": "アンダンテ"
+  },
+  "中速": {
+    "en": "Moderato",
+    "ko": "Moderato",
+    "fr": "Moderato",
+    "de": "Moderato",
+    "es": "Moderato",
+    "pt": "Moderato",
+    "it": "Moderato",
+    "ru": "Moderato",
+    "uk": "Moderato",
+    "th": "Moderato",
+    "vi": "Moderato",
+    "id": "Moderato",
+    "tr": "Moderato",
+    "nl": "Moderato",
+    "pl": "Moderato",
+    "ja": "モデラート"
+  },
+  "快板": {
+    "en": "Allegro",
+    "ko": "Allegro",
+    "fr": "Allegro",
+    "de": "Allegro",
+    "es": "Allegro",
+    "pt": "Allegro",
+    "it": "Allegro",
+    "ru": "Allegro",
+    "uk": "Allegro",
+    "th": "Allegro",
+    "vi": "Allegro",
+    "id": "Allegro",
+    "tr": "Allegro",
+    "nl": "Allegro",
+    "pl": "Allegro",
+    "ja": "アレグロ"
+  },
+  "急板": {
+    "en": "Presto",
+    "ko": "Presto",
+    "fr": "Presto",
+    "de": "Presto",
+    "es": "Presto",
+    "pt": "Presto",
+    "it": "Presto",
+    "ru": "Presto",
+    "uk": "Presto",
+    "th": "Presto",
+    "vi": "Presto",
+    "id": "Presto",
+    "tr": "Presto",
+    "nl": "Presto",
+    "pl": "Presto",
+    "ja": "プレスト"
+  },
+  "最急板": {
+    "en": "Prestissimo",
+    "ko": "Prestissimo",
+    "fr": "Prestissimo",
+    "de": "Prestissimo",
+    "es": "Prestissimo",
+    "pt": "Prestissimo",
+    "it": "Prestissimo",
+    "ru": "Prestissimo",
+    "uk": "Prestissimo",
+    "th": "Prestissimo",
+    "vi": "Prestissimo",
+    "id": "Prestissimo",
+    "tr": "Prestissimo",
+    "nl": "Prestissimo",
+    "pl": "Prestissimo",
+    "ja": "プレスティッシモ"
+  },
+  "节拍器": {
+    "pl": "Metronom",
+    "th": "เมโทรนอม",
+    "vi": "Máy đánh nhịp"
+  },
+  "每小节拍数": {
+    "pl": "Uderzenia na takt"
+  },
+  "每拍细分": {
+    "pl": "Podział uderzeń"
+  },
+  "音色": {
+    "pl": "Barwa dźwięku"
+  },
+  "重音拍": {
+    "pl": "Uderzenie akcentowe",
+    "pt": "Batida acentuada",
+    "es": "Pulso acentuado",
+    "de": "Betonter Schlag",
+    "nl": "Accentslag",
+    "ru": "Акцентный удар",
+    "ko": "강박"
+  },
+  "木质点击": {
+    "pl": "Klik drewniany"
+  },
+  "电子嘀声": {
+    "pl": "Elektroniczny pisk"
+  },
+  "鼓组": {
+    "pl": "Zestaw perkusyjny"
+  },
+  "沙锤": {
+    "pl": "Grzechotka",
+    "tr": "Marakas",
+    "th": "แชคเกอร์",
+    "ko": "셰이커"
+  },
+  "牛铃": {
+    "pl": "Krowi dzwonek",
+    "ja": "カウベル",
+    "ko": "카우벨",
+    "uk": "Коров'ячий дзвіночок",
+    "id": "Lonceng sapi"
+  },
+  "Tap 测速": {
+    "pl": "Pomiar tempa (Tap)",
+    "tr": "Tap tempo ölçümü",
+    "ko": "Tap 템포 측정",
+    "es": "Medición de tempo con Tap"
+  },
+  "渐快练习": {
+    "pl": "Ćwiczenie z przyspieszaniem",
+    "uk": "Вправа з поступовим прискоренням",
+    "it": "Esercizio di accelerazione progressiva"
+  },
+  "每拍可细分 1–4 击": {
+    "pl": "Każde uderzenie można podzielić na 1–4 części",
+    "uk": "Кожен удар можна поділити на 1–4 частини"
+  },
+  "每多少小节加 1": {
+    "pl": "Co ile taktów dodać 1"
+  },
+  "1（四分音符）": {
+    "it": "1 (semiminima)",
+    "uk": "1 (четвертна нота)"
+  },
+  "2（八分音符）": {
+    "it": "2 (croma)",
+    "id": "2 (not seperdelapan)"
+  },
+  "3（三连音）": {
+    "es": "3 (tresillo)",
+    "pt": "3 (tercina)",
+    "ru": "3 (триоль)",
+    "vi": "3 (nốt chùm ba)",
+    "nl": "3 (triool)"
+  },
+  "4（十六分音符）": {
+    "it": "4 (semicroma)",
+    "id": "4 (not seperenambelas)"
+  },
+  "重音拍填拍序号，多个用逗号分隔；例如 6/8 拍常用「1, 4」。修改拍数后会按新拍数重建重音。": {
+    "de": "Nummern der betonten Schläge eintragen, mehrere durch Kommas trennen; im 6/8-Takt sind z. B. „1, 4“ üblich. Nach Änderung der Schlagzahl werden die Betonungen neu aufgebaut.",
+    "es": "Escribe el número de los pulsos acentuados, varios separados por comas; por ejemplo, en 6/8 se usa «1, 4». Al cambiar el número de pulsos se reconstruyen los acentos.",
+    "pt": "Informe os números das batidas acentuadas, separados por vírgulas; por exemplo, em 6/8 costuma-se usar «1, 4». Ao alterar o número de batidas, os acentos são recriados.",
+    "ru": "Укажите номера акцентных ударов, несколько — через запятую; например, в размере 6/8 обычно используют «1, 4». После изменения числа ударов акценты пересобираются."
+  },
+  "重音拍序号，多个用逗号分隔": {
+    "es": "Números de pulsos acentuados, separados por comas",
+    "de": "Nummern der betonten Schläge, durch Kommas getrennt",
+    "pl": "Numery uderzeń akcentowanych oddzielone przecinkami",
+    "nl": "Nummer van de accenten, gescheiden door komma’s",
+    "en": "Accent beat numbers, separated by commas"
+  },
+  "每分钟拍数": {
+    "pl": "Uderzenia na minutę"
+  },
+  "节拍与音色": {
+    "ru": "Удары и тембр"
+  },
+  "音频引擎初始化失败，请检查浏览器设置": {
+    "ru": "Ошибка инициализации аудиодвижка, проверьте настройки браузера"
+  },
+  "第 1 小节": {
+    "pl": "Takt 1",
+    "th": "ท่อนที่ 1",
+    "ko": "1마디",
+    "en": "Bar 1",
+    "id": "Bar 1"
+  },
+  "第 ${barCount + 1} 小节": {
+    "pl": "Takt {0}",
+    "th": "ท่อนที่ {0}",
+    "ko": "{0}번째 마디",
+    "en": "Bar {0}",
+    "id": "Bar {0}",
+    "it": "Battuta {0}",
+    "ru": "Такт {0}"
+  },
+  "使用提示": {
+    "zh-TW": "使用提示",
+    "en": "Usage tips",
+    "ja": "使い方のヒント",
+    "ko": "사용 팁",
+    "fr": "Astuces d'utilisation",
+    "de": "Tipps zur Nutzung",
+    "es": "Consejos de uso",
+    "pt": "Dicas de uso",
+    "it": "Suggerimenti",
+    "ru": "Подсказки",
+    "uk": "Підказки",
+    "th": "คำแนะนำการใช้งาน",
+    "vi": "Mẹo sử dụng",
+    "id": "Tips penggunaan",
+    "tr": "Kullanım ipuçları",
+    "nl": "Gebruikstips",
+    "pl": "Wskazówki"
+  },
+  "导入 JSON": {
+    "zh-TW": "匯入 JSON"
+  },
+  "双击任务文字即可修改，回车保存，Esc 取消。": {
+    "zh-TW": "雙擊任務文字即可修改，按 Enter 儲存，Esc 取消。"
+  },
+  "点任务上的「重要」「紧急」标签，可随时改变它所在的象限。": {
+    "zh-TW": "點任務上的「重要」「緊急」標籤，可隨時改變它所在的象限。"
+  },
+  "切到「四象限」视图后，还能把任务直接拖进对应象限。": {
+    "zh-TW": "切到「四象限」檢視後，還能把任務直接拖進對應象限。"
+  },
+  "列表视图中，排序方式选「手动排序」时可拖拽调整先后顺序。": {
+    "zh-TW": "列表檢視中，排序方式選「手動排序」時可拖曳調整先後順序。"
+  },
+  "数据存在本机浏览器，清理缓存或换浏览器会丢失，重要清单建议导出 JSON 备份。": {
+    "zh-TW": "資料存在本機瀏覽器，清理快取或換瀏覽器會遺失，重要清單建議匯出 JSON 備份。"
   }
 }

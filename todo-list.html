@@ -1,0 +1,1838 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>待办清单 · 灵品工具箱</title>
+<style>
+  /* ===== 灵品工具箱 · 统一视觉规范 ===== */
+  :root{
+    --bg:#f4f6f9; --card:#ffffff; --panel:#ffffff;
+    --border:#e3e8ef; --line:#e3e8ef;
+    --text:#1f2937; --muted:#6b7280;
+    --primary:#2563eb; --accent:#2563eb;
+    --primary-hover:#1d4ed8; --primary-dark:#1d4ed8; --accent-hover:#1d4ed8;
+    --primary-soft:#eff6ff; --accent-soft:#eff6ff;
+    --on-primary:#fff; --primary-text:var(--primary);
+    --radius:12px;
+    --shadow:0 1px 2px rgba(16,24,40,.04), 0 4px 14px rgba(16,24,40,.03);
+  }
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    background:var(--bg); color:var(--text); line-height:1.5; padding:0;
+  }
+  .site-bar{
+    display:flex; align-items:center; gap:9px; max-width:1200px; width:100%;
+    margin:0 auto; padding:14px 20px 0; font-size:13px; color:var(--muted);
+  }
+  .site-brand{display:inline-flex;align-items:center;gap:7px;color:var(--primary-text);font-weight:600;text-decoration:none}
+  .site-brand svg{width:16px;height:16px;flex:none}
+  .brand-logo{display:inline-flex;align-items:center;flex:none}
+  .brand-logo .company-logo{height:26px;width:auto;display:block}
+  :root[data-theme="dark"] .brand-logo .logo-light{display:none}
+  :root[data-theme="dark"] .brand-logo .logo-dark{display:block}
+  .brand-logo .logo-dark{display:none}
+  .site-brand:hover{color:var(--primary-text)}
+  .site-sep{opacity:.45}
+  .site-crumb{color:var(--muted)}
+  .site-home{margin-left:auto;color:var(--muted);text-decoration:none}
+  .site-home:hover{color:var(--primary-text)}
+  header{max-width:1200px;width:100%;margin:0 auto;padding:20px 20px 0}
+  header h1{font-size:20px;font-weight:700}
+  header p{font-size:13px;color:var(--muted);line-height:1.6;margin-top:6px}
+  button{font-family:inherit;border-radius:8px}
+
+  .wrap{max-width:1200px;margin:0 auto;padding:20px 20px 60px}
+  header{padding:0}
+  .tabs,.panel{border-radius:var(--radius);box-shadow:var(--shadow)}
+
+  /* ===== 灵品工具箱 · 主题系统 ===== */
+  :root{
+    --panel-2:#f8fafc; --surface-2:#f1f5f9; --text-2:#4b5563; --hover:#eff6ff;
+    --ok:#16a34a; --ok-soft:#f0fdf4; --danger:#dc2626; --danger-soft:#fef2f2;
+    --checker:#e9edf1; --checker-alt:#ffffff;
+  }
+  :root[data-theme="dark"]{
+    --bg:#0f1420; --card:#171e2e; --panel:#171e2e; --panel-2:#1f2739;
+    --surface-2:#1f2739; --text:#e8edf7; --text-2:#b8c4cf; --muted:#93a1bd;
+    --border:#2b3550; --line:#2b3550;
+    --primary:#4f8cff; --accent:#4f8cff;
+    --primary-hover:#6ba0ff; --primary-dark:#6ba0ff; --accent-hover:#6ba0ff;
+    --primary-soft:#1c2a45; --accent-soft:#1c2a45; --hover:#22304a;
+    --ok:#2ecc71; --ok-soft:#13362b; --warn:#f5a623; --danger:#ff5d5d; --danger-soft:#3a2029;
+    --checker:#222a3c; --checker-alt:#171e2e;
+    --shadow:0 1px 2px rgba(0,0,0,.28), 0 4px 14px rgba(0,0,0,.22);
+  }
+  .theme-toggle{
+    display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 10px;
+    border:1px solid var(--border);background:var(--panel);color:var(--muted);
+    border-radius:8px;font-size:12px;cursor:pointer;transition:.15s;flex:none;
+  }
+  .theme-toggle:hover{border-color:var(--primary);color:var(--primary-text);background:var(--primary-soft)}
+  .theme-toggle svg{width:15px;height:15px}
+  .theme-toggle .icon-moon{display:none}
+  :root[data-theme="dark"] .theme-toggle .icon-sun{display:none}
+  :root[data-theme="dark"] .theme-toggle .icon-moon{display:block}
+  .site-bar-home .theme-toggle{margin-left:auto}
+  :root[data-theme="dark"] body{background:var(--bg);color:var(--text)}
+  :root[data-theme="dark"] .site-bar{color:var(--muted)}
+
+  .site-company{color:var(--muted);text-decoration:none;white-space:nowrap}
+  .site-company:hover{color:var(--primary-text)}
+  .site-bar-home .site-company{margin-left:auto}
+  .site-bar-home .theme-toggle{margin-left:0}
+
+  /* ===== 本页样式（全部使用主题变量） ===== */
+  .td-main{margin-top:14px}
+  .td-card{
+    background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);
+    box-shadow:var(--shadow);padding:14px;
+  }
+  .td-card+.td-card{margin-top:12px}
+
+  /* 顶部一排操作按钮 */
+  .td-topbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:14px}
+  .td-topbar .td-btn{height:32px;padding:0 12px;font-size:12.5px}
+  .td-topbar-sep{width:1px;height:18px;flex:none;background:var(--border);margin:0 2px}
+  .td-btn-danger:hover{border-color:var(--danger);color:var(--danger);background:var(--danger-soft)}
+  .td-help-btn{margin-left:auto;color:var(--text-2)}
+  .td-help-btn:hover{color:var(--primary-text)}
+
+  .td-add{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .td-input{
+    flex:1;min-width:180px;height:38px;padding:0 12px;border:1px solid var(--border);
+    border-radius:8px;background:var(--panel-2);color:var(--text);font-size:14px;
+    font-family:inherit;outline:0;transition:border-color .15s,box-shadow .15s,background .15s;
+  }
+  .td-input::placeholder{color:var(--muted)}
+  .td-input:hover{border-color:var(--primary-border,var(--border))}
+  .td-input:focus{border-color:var(--primary);background:var(--panel);box-shadow:0 0 0 3px var(--primary-ring,var(--primary-soft))}
+
+  .td-seg{display:inline-flex;flex:none;border:1px solid var(--border);border-radius:8px;overflow:hidden;background:var(--panel-2)}
+  .td-seg button{
+    display:inline-flex;align-items:center;gap:5px;height:36px;padding:0 12px;border:0;border-radius:0;
+    background:transparent;color:var(--text-2);font:inherit;font-size:13px;cursor:pointer;transition:.15s;
+  }
+  .td-seg button+button{border-left:1px solid var(--border)}
+  .td-seg button:hover{color:var(--primary-text);background:var(--hover)}
+  .td-seg button.active{background:var(--primary);color:var(--on-primary);font-weight:600}
+
+  .td-btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:6px;height:38px;padding:0 14px;
+    border:1px solid var(--border);background:var(--panel-2);color:var(--text);
+    border-radius:8px;font:inherit;font-size:13px;cursor:pointer;transition:.15s;white-space:nowrap;
+  }
+  .td-btn:hover{border-color:var(--primary);color:var(--primary-text);background:var(--hover)}
+  .td-btn:active{transform:translateY(1px)}
+  .td-btn.primary{background:var(--primary);border-color:var(--primary);color:var(--on-primary);font-weight:600}
+  .td-btn.primary:hover{background:var(--primary-hover);border-color:var(--primary-hover);color:var(--on-primary)}
+  .td-btn:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+  .td-btn svg{width:15px;height:15px;flex:none}
+
+  .td-toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0 6px}
+  .td-toolbar .td-seg button{height:30px;font-size:12.5px;padding:0 10px}
+  /* 新待办的双轴开关是「多选」语义，用 .on 而不是 .active */
+  .td-seg-toggle button.on{background:var(--primary);color:var(--on-primary);font-weight:600}
+  .td-seg-toggle button.on[data-axis="urg"]{background:var(--danger);color:#fff}
+  .td-n{
+    display:inline-block;min-width:16px;padding:0 4px;border-radius:999px;font-size:11px;
+    line-height:16px;text-align:center;background:var(--surface-2);color:var(--muted);font-variant-numeric:tabular-nums;
+  }
+  .td-seg button.active .td-n{background:rgba(255,255,255,.24);color:var(--on-primary)}
+  .td-search{flex:1;min-width:120px;height:30px;font-size:12.5px}
+  .td-sort{
+    height:30px;padding:0 8px;border:1px solid var(--border);border-radius:8px;background:var(--panel-2);
+    color:var(--text);font:inherit;font-size:12.5px;outline:0;cursor:pointer;flex:none;
+  }
+  .td-sort:hover{border-color:var(--primary)}
+  .td-sort:focus{border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-ring,var(--primary-soft))}
+
+  .td-list{list-style:none;margin:0;padding:2px 0 0;display:flex;flex-direction:column;gap:8px}
+  .td-item{
+    display:flex;align-items:center;gap:10px;padding:9px 10px;border:1px solid var(--border);
+    border-radius:10px;background:var(--panel-2);transition:border-color .15s,background .15s,opacity .15s;
+  }
+  .td-item:hover{border-color:var(--primary-border,var(--primary));background:var(--hover)}
+  .td-item.done{background:var(--ok-soft)}
+  .td-item.done .td-text{color:var(--muted);text-decoration:line-through;text-decoration-thickness:1px}
+  .td-item.dragging{opacity:.4}
+  .td-item.drop-over{border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-ring,var(--primary-soft))}
+
+  .td-check{
+    width:20px;height:20px;flex:none;padding:0;display:grid;place-items:center;
+    border:1.5px solid var(--border);border-radius:6px;background:var(--panel);color:transparent;
+    cursor:pointer;transition:.15s;
+  }
+  .td-check svg{width:13px;height:13px}
+  .td-item:hover .td-check{border-color:var(--primary)}
+  .td-check:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+  .td-item.done .td-check{background:var(--ok);border-color:var(--ok);color:#fff}
+
+  .td-text{flex:1;min-width:0;font-size:14px;line-height:1.5;word-break:break-word;cursor:text;padding:2px 0}
+  .td-edit{
+    flex:1;min-width:0;height:30px;border:1px solid var(--primary);border-radius:6px;background:var(--panel);
+    color:var(--text);font:inherit;font-size:14px;padding:0 8px;outline:0;
+    box-shadow:0 0 0 3px var(--primary-ring,var(--primary-soft));
+  }
+
+  /* 重要 / 紧急 两个轴的小开关 */
+  .td-axis{
+    flex:none;height:21px;padding:0 8px;border:1px solid var(--border);border-radius:999px;
+    font:inherit;font-size:11.5px;font-weight:600;line-height:19px;cursor:pointer;transition:.15s;
+    background:var(--panel);color:var(--muted);
+  }
+  .td-axis:hover{border-color:var(--primary);color:var(--primary-text)}
+  .td-axis.on.imp{background:var(--primary-soft);color:var(--primary-text);border-color:var(--primary-border,var(--primary))}
+  .td-axis.on.urg{background:var(--danger-soft);color:var(--danger);border-color:var(--danger-soft)}
+
+  .td-del{
+    width:26px;height:26px;flex:none;padding:0;display:grid;place-items:center;border:0;border-radius:6px;
+    background:transparent;color:var(--muted);cursor:pointer;opacity:0;transition:.15s;
+  }
+  .td-item:hover .td-del,.td-del:focus-visible{opacity:1}
+  .td-del:hover{background:var(--danger-soft);color:var(--danger)}
+  .td-del svg{width:14px;height:14px}
+  @media (hover:none){.td-del{opacity:1}}
+
+  /* 四象限视图 */
+  /* [hidden] 必须压过下面 .td-quad 的 display:grid，否则切到列表时象限仍会露出 */
+  [hidden]{display:none!important}
+  .td-quad{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+  .td-q{
+    display:flex;flex-direction:column;min-height:150px;padding:10px;border:1px solid var(--border);
+    border-radius:10px;background:var(--panel-2);transition:border-color .15s,box-shadow .15s;
+  }
+  .td-q.drop-over{border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-ring,var(--primary-soft))}
+  .td-q-head{display:flex;align-items:center;gap:6px;margin-bottom:8px;flex:none}
+  .td-q-badge{
+    width:18px;height:18px;flex:none;display:grid;place-items:center;border-radius:6px;
+    font-size:11px;font-weight:700;color:#fff;background:var(--muted);
+  }
+  .td-q[data-q="1"] .td-q-badge{background:var(--danger)}
+  .td-q[data-q="2"] .td-q-badge{background:var(--primary)}
+  .td-q[data-q="3"] .td-q-badge{background:var(--warn,#d97706)}
+  .td-q-name{font-size:12.5px;font-weight:600;color:var(--text);white-space:nowrap}
+  .td-q-sub{font-size:11.5px;color:var(--muted);white-space:nowrap}
+  .td-q-count{
+    margin-left:auto;min-width:18px;padding:0 5px;border-radius:999px;background:var(--surface-2);
+    color:var(--muted);font-size:11px;line-height:16px;text-align:center;font-variant-numeric:tabular-nums;
+  }
+  .td-q-list{margin:0;padding:0;gap:6px}
+  .td-q .td-item{padding:7px 8px;gap:7px;border-radius:8px;background:var(--panel)}
+  .td-q .td-text{font-size:13px;line-height:1.4}
+  .td-q .td-check{width:18px;height:18px}
+  .td-q .td-axis{height:19px;font-size:11px;line-height:17px;padding:0 6px}
+  .td-q-empty{display:none;padding:14px 4px 6px;font-size:12px;color:var(--muted);text-align:center}
+  .td-q-empty.show{display:block}
+
+  .td-empty{display:none;padding:36px 12px;text-align:center;color:var(--muted);font-size:13px}
+  .td-empty.show{display:block}
+  .td-empty svg{width:30px;height:30px;opacity:.45;margin:0 auto 10px;display:block}
+
+  .td-foot{
+    display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px;padding-top:12px;
+    border-top:1px dashed var(--border);font-size:12.5px;color:var(--muted);
+  }
+  .td-progress{flex:1;min-width:120px;height:6px;border-radius:999px;background:var(--surface-2);overflow:hidden}
+  .td-progress i{display:block;height:100%;width:0;border-radius:999px;background:var(--primary);transition:width .25s}
+  .td-nums{white-space:nowrap;font-variant-numeric:tabular-nums}
+  .td-nums b{color:var(--text);font-weight:600}
+
+  /* 使用提示弹框 */
+  .td-mask{position:fixed;inset:0;z-index:80;background:rgba(15,23,42,.46)}
+  .td-modal{
+    position:fixed;z-index:81;left:50%;top:50%;transform:translate(-50%,-50%);
+    width:min(460px,calc(100vw - 32px));max-height:calc(100vh - 60px);overflow:auto;
+    padding:16px;background:var(--panel);border:1px solid var(--border);border-radius:14px;
+    box-shadow:0 18px 48px rgba(0,0,0,.28);
+  }
+  .td-modal-head{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+  .td-modal-head h2{margin:0;font-size:14px;font-weight:600;color:var(--text)}
+  .td-modal-x{
+    margin-left:auto;width:28px;height:28px;flex:none;padding:0;display:grid;place-items:center;
+    border:0;border-radius:7px;background:transparent;color:var(--muted);cursor:pointer;transition:.15s;
+  }
+  .td-modal-x:hover{background:var(--surface-2);color:var(--text)}
+  .td-modal-x svg{width:15px;height:15px}
+  .td-modal .td-tips{gap:9px}
+  .td-modal .td-tips li{font-size:12.5px}
+  .td-modal-foot{display:flex;justify-content:flex-end;margin-top:16px}
+  .td-modal-foot .td-btn{height:32px;padding:0 16px;font-size:12.5px}
+
+  .td-tips{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+  .td-tips li{
+    position:relative;padding-left:14px;font-size:12px;line-height:1.6;color:var(--muted);
+  }
+  .td-tips li::before{
+    content:"";position:absolute;left:2px;top:8px;width:4px;height:4px;border-radius:50%;background:var(--primary);
+  }
+
+  .td-toast{
+    position:fixed;left:50%;bottom:36px;z-index:99;transform:translate(-50%,10px);
+    max-width:80vw;padding:9px 16px;border-radius:10px;background:var(--text);color:var(--bg);
+    font-size:13px;line-height:1.4;box-shadow:0 6px 24px rgba(0,0,0,.18);
+    opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;
+  }
+  .td-toast.show{opacity:1;transform:translate(-50%,0)}
+
+  @media (max-width:900px){
+    .td-quad{grid-template-columns:1fr}
+    .td-help-btn{margin-left:0}
+  }
+  @media (max-width:640px){
+    .td-add .td-seg{flex:1 1 auto;justify-content:space-between}
+    .td-add .td-btn{flex:1 1 auto}
+    .td-foot{font-size:12px}
+    .td-topbar{gap:7px}
+    .td-topbar .td-btn{height:31px;padding:0 10px;font-size:12px}
+    .td-topbar-sep{display:none}
+    .td-help-btn{margin-left:auto}
+    .td-modal{padding:14px;border-radius:12px}
+  }
+
+  /* ===== 设置面板 ===== */
+  .settings-btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:6px;height:30px;padding:0 10px;
+    border:1px solid var(--border);background:var(--panel);color:var(--muted);
+    border-radius:8px;font-size:12px;cursor:pointer;transition:.15s;flex:none;
+  }
+  .settings-btn:hover,.settings-btn[aria-expanded="true"]{
+    border-color:var(--primary);color:var(--primary-text);background:var(--primary-soft)
+  }
+  .settings-btn svg{width:15px;height:15px}
+  .settings-btn:hover svg{transform:rotate(30deg);transition:transform .2s}
+
+  .settings-mask{
+    position:fixed;inset:0;z-index:90;background:rgba(15,20,32,.42);backdrop-filter:blur(2px);
+    opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s;
+  }
+  .settings-mask.open{opacity:1;visibility:visible}
+  .settings-drawer{
+    position:fixed;top:0;right:0;bottom:0;z-index:91;width:min(360px,100vw);
+    display:flex;flex-direction:column;background:var(--panel);border-left:1px solid var(--border);
+    box-shadow:-8px 0 32px rgba(0,0,0,.16);
+    transform:translateX(100%);transition:transform .24s cubic-bezier(.2,.8,.2,1);
+  }
+  .settings-drawer.open{transform:none}
+  .settings-head{
+    display:flex;align-items:center;justify-content:space-between;padding:18px 20px;
+    border-bottom:1px solid var(--border);flex:none;
+  }
+  .settings-head h2{font-size:16px;font-weight:600;margin:0}
+  .settings-head p{font-size:12px;color:var(--muted);margin:3px 0 0}
+  .icon-btn{
+    display:grid;place-items:center;width:30px;height:30px;border:1px solid var(--border);
+    background:var(--panel-2);color:var(--muted);border-radius:8px;cursor:pointer;transition:.15s;
+  }
+  .icon-btn:hover{border-color:var(--primary);color:var(--primary-text);background:var(--primary-soft)}
+  .icon-btn svg{width:15px;height:15px}
+  .settings-body{flex:1;overflow-y:auto;padding:8px 20px 24px}
+  .setting-group{padding:18px 0;border-bottom:1px solid var(--border)}
+  .setting-group:last-child{border-bottom:0}
+  .setting-label{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+  .setting-label strong{font-size:13px;font-weight:600}
+  .setting-label span{font-size:12px;color:var(--muted)}
+  .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;background:var(--panel-2);border-radius:9px}
+  .seg button{
+    display:inline-flex;align-items:center;justify-content:center;gap:5px;height:30px;
+    border:1px solid transparent;background:transparent;color:var(--muted);
+    border-radius:6px;font-size:12px;cursor:pointer;transition:.15s;
+  }
+  .seg button svg{width:14px;height:14px}
+  .seg button:hover{color:var(--primary-text)}
+  .seg button.active{background:var(--card);border-color:var(--border);color:var(--primary-text);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+  .swatches{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  .swatch{
+    width:28px;height:28px;border-radius:50%;border:2px solid var(--card);cursor:pointer;
+    box-shadow:0 0 0 1px var(--border);transition:transform .15s,box-shadow .15s;position:relative;
+  }
+  .swatch:hover{transform:scale(1.12)}
+  .swatch.active{box-shadow:0 0 0 2px var(--primary);}
+  .swatch.default-swatch{
+    background:linear-gradient(135deg,#2563eb 0 50%,#4f8cff 50% 100%);
+  }
+  .color-row{display:flex;align-items:center;gap:8px;margin-top:14px}
+  .color-row input[type=color]{
+    width:38px;height:34px;padding:2px;border:1px solid var(--border);border-radius:8px;
+    background:var(--panel-2);cursor:pointer;flex:none;
+  }
+  .color-row input[type=text]{
+    flex:1;height:34px;padding:0 10px;border:1px solid var(--border);border-radius:8px;
+    background:var(--panel-2);color:var(--text);font:13px/1 ui-monospace,Consolas,monospace;outline:none;
+  }
+  .color-row input[type=text]:focus{border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-ring)}
+  .slider-row{display:flex;align-items:center;gap:12px}
+  .slider-row input[type=range]{flex:1;accent-color:var(--primary);cursor:pointer}
+  .slider-row output{
+    min-width:44px;text-align:right;font:12px/1 ui-monospace,Consolas,monospace;color:var(--muted);
+  }
+  .switch-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .switch-row small{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+  .switch{
+    width:40px;height:22px;flex:none;border-radius:999px;border:1px solid var(--border);
+    background:var(--panel-2);padding:2px;cursor:pointer;transition:.18s;position:relative;
+  }
+  .switch::after{
+    content:"";position:absolute;left:2px;top:2px;width:16px;height:16px;border-radius:50%;
+    background:var(--muted);transition:transform .18s,background .18s;
+  }
+  .switch[aria-checked="true"]{background:var(--primary);border-color:var(--primary)}
+  .switch[aria-checked="true"]::after{transform:translateX(18px);background:#fff}
+  .settings-foot{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 20px;
+    border-top:1px solid var(--border);flex:none;
+  }
+  .btn-ghost{
+    border:1px solid var(--border);background:var(--panel-2);color:var(--muted);
+    height:32px;padding:0 12px;border-radius:8px;font-size:12px;cursor:pointer;transition:.15s;
+  }
+  .btn-ghost:hover{border-color:var(--primary);color:var(--primary-text)}
+  .btn-primary{
+    border:1px solid var(--primary);background:var(--primary);color:var(--on-primary);
+    height:32px;padding:0 16px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;transition:.15s;
+  }
+  .btn-primary:hover{background:var(--primary-hover);border-color:var(--primary-hover)}
+
+</style>
+<script>
+/* 外观设置（主题模式 / 主题色 / 圆角 / 密度），持久化到 localStorage 并兼容旧 lp-theme */
+(function(){
+  var KEY='lp-settings', THEME_KEY='lp-theme';
+  var DEFAULTS={mode:'auto',color:null,radius:12,compact:false};
+  var VARS=['--primary','--accent','--primary-hover','--primary-dark','--accent-hover','--accent2','--on-primary','--primary-text',
+            '--primary-soft','--accent-soft','--hover','--primary-border','--primary-ring','--primary-shadow'];
+  var mq=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)');
+  var settings=load();
+  var lastFocus=null;
+
+  function load(){
+    var s={};
+    try{s=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){}
+    var out={
+      mode:['auto','light','dark'].indexOf(s.mode)>=0?s.mode:'auto',
+      color:typeof s.color==='string'&&/^#[0-9a-fA-F]{6}$/.test(s.color)?s.color.toLowerCase():null,
+      radius:Number.isFinite(+s.radius)?Math.max(4,Math.min(20,Math.round(+s.radius))):12,
+      compact:!!s.compact
+    };
+    if(!localStorage.getItem(KEY)){
+      try{var old=localStorage.getItem(THEME_KEY);if(old==='light'||old==='dark')out.mode=old;}catch(e){}
+    }
+    return out;
+  }
+  function save(effective){
+    try{
+      localStorage.setItem(KEY,JSON.stringify(settings));
+      localStorage.setItem(THEME_KEY,effective);
+    }catch(e){}
+  }
+  function effectiveTheme(){
+    return settings.mode==='auto'?(mq&&mq.matches?'dark':'light'):settings.mode;
+  }
+  function hexToRgb(h){
+    h=h.replace('#','');
+    if(h.length===3)h=h.split('').map(function(c){return c+c;}).join('');
+    return [parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)];
+  }
+  function rgbToHex(r,g,b){
+    return '#'+[r,g,b].map(function(v){return Math.round(Math.max(0,Math.min(255,v))).toString(16).padStart(2,'0');}).join('');
+  }
+  function rgbToHsl(r,g,b){
+    r/=255;g/=255;b/=255;
+    var max=Math.max(r,g,b),min=Math.min(r,g,b),d=max-min,h=0,s=0,l=(max+min)/2;
+    if(d){
+      s=d/(1-Math.abs(2*l-1));
+      if(max===r)h=((g-b)/d)%6;else if(max===g)h=(b-r)/d+2;else h=(r-g)/d+4;
+      h*=60;if(h<0)h+=360;
+    }
+    return [h,s*100,l*100];
+  }
+  function hslToRgb(h,s,l){
+    s/=100;l/=100;
+    var c=(1-Math.abs(2*l-1))*s,x=c*(1-Math.abs((h/60)%2-1)),m=l-c/2;
+    var r=0,g=0,b=0;
+    if(h<60){r=c;g=x;}else if(h<120){r=x;g=c;}else if(h<180){g=c;b=x;}
+    else if(h<240){g=x;b=c;}else if(h<300){r=x;b=c;}else{r=c;b=x;}
+    return [(r+m)*255,(g+m)*255,(b+m)*255];
+  }
+  function shiftL(hex,delta){
+    var hsl=rgbToHsl.apply(null,hexToRgb(hex));
+    var rgb=hslToRgb(hsl[0],hsl[1],Math.max(12,Math.min(88,hsl[2]+delta)));
+    return rgbToHex.apply(null,rgb);
+  }
+  function mix(hex,bg,ratio){
+    var a=hexToRgb(hex),b=hexToRgb(bg);
+    return rgbToHex(a[0]*ratio+b[0]*(1-ratio),a[1]*ratio+b[1]*(1-ratio),a[2]*ratio+b[2]*(1-ratio));
+  }
+  function lum(hex){
+    var c=hexToRgb(hex).map(function(v){v/=255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4);});
+    return 0.2126*c[0]+0.7152*c[1]+0.0722*c[2];
+  }
+  function contrast(a,b){
+    var l1=lum(a),l2=lum(b);
+    return (Math.max(l1,l2)+0.05)/(Math.min(l1,l2)+0.05);
+  }
+  function pickInk(bg1,bg2,theme){
+    var inks=['#ffffff',theme==='dark'?'#0f1420':'#111827'];
+    var best=inks[0],bestScore=-1;
+    inks.forEach(function(ink){
+      var score=Math.min(contrast(bg1,ink),contrast(bg2,ink));
+      if(score>bestScore){bestScore=score;best=ink;}
+    });
+    return best;
+  }
+  function primaryText(hex,theme){
+    var bg=theme==='dark'?'#0f1420':'#ffffff',out=hex,guard=0;
+    while(contrast(out,bg)<4.5&&guard++<30)out=shiftL(out,theme==='dark'?2:-2);
+    return out;
+  }
+  function derive(hex,theme){
+    var l=rgbToHsl.apply(null,hexToRgb(hex))[2];
+    // 保留用户所选主题色；仅深色模式下提亮过暗主色以保证与深底对比
+    var base=theme==='dark'&&l<52?shiftL(hex,56-l):hex;
+    var bg=theme==='dark'?'#171e2e':'#ffffff';
+    var hover=shiftL(base,theme==='dark'?8:-8);
+    var soft=mix(base,bg,theme==='dark'?.20:.08);
+    var rgb=hexToRgb(base);
+    return {
+      '--primary':base,'--accent':base,'--on-primary':pickInk(base,hover,theme),
+      '--primary-text':primaryText(base,theme),
+      '--primary-hover':hover,'--primary-dark':hover,'--accent-hover':hover,'--accent2':shiftL(base,18),
+      '--primary-soft':soft,'--accent-soft':soft,'--hover':soft,
+      '--primary-border':mix(base,bg,theme==='dark'?.42:.18),
+      '--primary-ring':'rgba('+rgb.join(',')+','+(theme==='dark'?.24:.14)+')',
+      '--primary-shadow':'rgba('+rgb.join(',')+','+(theme==='dark'?.16:.10)+')'
+    };
+  }
+  function apply(){
+    var root=document.documentElement, theme=effectiveTheme();
+    root.dataset.theme=theme;
+    root.dataset.compact=settings.compact?'1':'0';
+    VARS.forEach(function(v){root.style.removeProperty(v);});
+    if(settings.color){
+      var derived=derive(settings.color,theme);
+      Object.keys(derived).forEach(function(k){root.style.setProperty(k,derived[k]);});
+    }
+    root.style.setProperty('--radius',settings.radius+'px');
+    document.querySelectorAll('.theme-toggle').forEach(function(b){
+      var t='当前：'+(theme==='dark'?'深色':'浅色')+'（点击切换'+(theme==='dark'?'浅色':'深色')+'）';
+      b.title=t;b.setAttribute('aria-label',t);
+    });
+    syncUI(theme);
+    return theme;
+  }
+  function commit(){save(apply());}
+  function syncUI(theme){
+    var drawer=document.getElementById('settingsDrawer');
+    if(!drawer)return;
+    drawer.querySelectorAll('[data-mode]').forEach(function(b){
+      b.classList.toggle('active',b.dataset.mode===settings.mode);
+    });
+    drawer.querySelectorAll('[data-color]').forEach(function(b){
+      b.classList.toggle('active',(b.dataset.color||'')===(settings.color||''));
+    });
+    var computed=getComputedStyle(document.documentElement).getPropertyValue('--primary').trim();
+    var shown=/^#[0-9a-fA-F]{6}$/.test(computed)?computed:(settings.color||'#2563eb');
+    document.getElementById('customColor').value=shown;
+    var hexInput=document.getElementById('hexInput');
+    if(document.activeElement!==hexInput)hexInput.value=shown.toUpperCase();
+    document.getElementById('radiusRange').value=settings.radius;
+    document.getElementById('radiusOutput').textContent=settings.radius+'px';
+    document.getElementById('compactSwitch').setAttribute('aria-checked',settings.compact?'true':'false');
+    document.getElementById('settingsModeHint').textContent='当前生效：'+(theme==='dark'?'深色':'浅色');
+  }
+  function openSettings(){
+    lastFocus=document.activeElement;
+    var drawer=document.getElementById('settingsDrawer');
+    drawer.removeAttribute('inert');
+    document.getElementById('settingsMask').classList.add('open');
+    drawer.classList.add('open');
+    drawer.setAttribute('aria-hidden','false');
+    document.getElementById('settingsBtn').setAttribute('aria-expanded','true');
+    document.getElementById('settingsClose').focus();
+  }
+  function closeSettings(){
+    var drawer=document.getElementById('settingsDrawer');
+    document.getElementById('settingsMask').classList.remove('open');
+    drawer.classList.remove('open');
+    drawer.setAttribute('aria-hidden','true');
+    drawer.setAttribute('inert','');
+    document.getElementById('settingsBtn').setAttribute('aria-expanded','false');
+    if(lastFocus&&lastFocus.focus)lastFocus.focus();
+  }
+  function isOpen(){return document.getElementById('settingsDrawer').classList.contains('open');}
+
+  document.addEventListener('DOMContentLoaded',function(){
+    document.querySelectorAll('.theme-toggle').forEach(function(b){
+      b.addEventListener('click',function(){
+        var now=effectiveTheme();
+        settings.mode=now==='dark'?'light':'dark';
+        commit();
+      });
+    });
+    document.getElementById('settingsBtn').addEventListener('click',function(){
+      isOpen()?closeSettings():openSettings();
+    });
+    document.getElementById('settingsClose').addEventListener('click',closeSettings);
+    document.getElementById('settingsDone').addEventListener('click',closeSettings);
+    document.getElementById('settingsMask').addEventListener('click',closeSettings);
+    document.addEventListener('keydown',function(e){
+      if(e.key==='Escape'&&isOpen()){e.preventDefault();e.stopPropagation();closeSettings();}
+    },true);
+
+    document.getElementById('settingsDrawer').addEventListener('click',function(e){
+      var modeBtn=e.target.closest('[data-mode]');
+      if(modeBtn){settings.mode=modeBtn.dataset.mode;commit();return;}
+      var swatch=e.target.closest('[data-color]');
+      if(swatch){settings.color=swatch.dataset.color||null;commit();return;}
+    });
+    document.getElementById('customColor').addEventListener('input',function(e){
+      settings.color=e.target.value.toLowerCase();commit();
+    });
+    document.getElementById('hexInput').addEventListener('input',function(e){
+      var v=e.target.value.trim();
+      if(/^#?[0-9a-fA-F]{6}$/.test(v)){
+        settings.color=(v[0]==='#'?v:'#'+v).toLowerCase();commit();
+      }
+    });
+    document.getElementById('hexInput').addEventListener('blur',function(e){
+      e.target.value=(settings.color||'#2563eb').toUpperCase();
+    });
+    document.getElementById('radiusRange').addEventListener('input',function(e){
+      settings.radius=+e.target.value;commit();
+    });
+    document.getElementById('compactSwitch').addEventListener('click',function(){
+      settings.compact=!settings.compact;commit();
+    });
+    document.getElementById('settingsReset').addEventListener('click',function(){
+      settings=Object.assign({},DEFAULTS);commit();
+      if(typeof toast==='function')toast('已恢复默认外观设置');
+    });
+    apply();
+  });
+  window.addEventListener('storage',function(e){
+    if(e.key===KEY||e.key===THEME_KEY){settings=load();apply();}
+  });
+  if(mq&&mq.addEventListener)mq.addEventListener('change',function(){
+    if(settings.mode==='auto')commit();
+  });
+  apply();
+})();
+</script>
+<style id="lp-i18n-style">
+  .lang-switch{position:relative;display:inline-flex;align-items:center;gap:5px;height:30px;padding:0 22px 0 8px;
+    border:1px solid var(--border);background:var(--panel);color:var(--muted);border-radius:8px;font-size:12px;
+    flex:none;cursor:pointer;transition:.15s}
+  .lang-switch:hover{border-color:var(--primary);color:var(--primary-text);background:var(--primary-soft)}
+  .lang-switch:focus-within{border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-soft)}
+  .lang-switch svg{width:14px;height:14px;flex:none}
+  .lang-switch .lang-select{appearance:none;-webkit-appearance:none;border:0;background:transparent;color:inherit;
+    font:inherit;font-size:12px;line-height:1.2;padding:0;margin:0;max-width:104px;cursor:pointer;outline:none;
+    text-overflow:ellipsis}
+  .lang-switch .lang-select option{background:var(--panel);color:var(--text)}
+  .lang-switch:after{content:"";position:absolute;right:9px;top:50%;width:5px;height:5px;margin-top:-4px;
+    border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg);pointer-events:none}
+  :root[data-theme="dark"] .lang-switch{color:var(--muted)}
+  :root[data-theme="dark"] .lang-switch .lang-select{color:var(--text)}
+  @media (max-width:720px){.lang-switch svg{display:none}.lang-switch{padding:0 18px 0 8px}.lang-switch .lang-select{max-width:76px}}
+  @media (max-width:640px){.site-bar{flex-wrap:wrap;row-gap:8px}.lang-switch{margin-left:auto}}
+</style>
+</head>
+<body>
+<div class="site-bar">
+    <a class="brand-logo" href="index.html" title="灵品互娱信息科技有限公司">
+    <img class="company-logo logo-light" src="assets/company-logo-black.png" alt="LYNKPIN GAME 标志">
+    <img class="company-logo logo-dark" src="assets/company-logo-white.png" alt="LYNKPIN GAME 标志">
+  </a>  <a class="site-brand" href="index.html" title="灵品工具箱首页">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M8 7V5a4 4 0 0 1 8 0v2"/></svg>
+    <span>灵品工具箱</span>
+  </a>
+  <span class="site-sep">/</span>
+  <span class="site-crumb">待办清单</span>
+  <a class="site-home" href="index.html">全部工具 ↗</a>
+  <a class="site-company" href="https://lynkpin.github.io/web/" target="_blank" rel="noopener noreferrer">公司主页 ↗</a>
+  <label class="lang-switch" data-lp-ignore="1" title="切换语言" aria-label="切换语言">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><ellipse cx="12" cy="12" rx="4.4" ry="9"/></svg>
+  <select id="langSelect" class="lang-select"></select>
+</label>
+  <button class="theme-toggle" type="button" title="切换主题（浅色 / 深色）" aria-label="切换主题"><svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg><span>主题</span></button>
+  <button class="settings-btn" id="settingsBtn" type="button" title="打开外观设置" aria-label="打开外观设置" aria-expanded="false" aria-controls="settingsDrawer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg><span>设置</span></button>
+</div>
+<div class="wrap">
+  <header>
+    <h1>待办清单</h1>
+    <p>待办只保存在本机浏览器，不上传任何数据。列表与四象限两种视图，按「重要 / 紧急」划分优先级，支持完成勾选、筛选搜索、拖拽排序，并可导入导出 JSON / Markdown 备份。</p>
+  </header>
+
+  <div class="td-topbar">
+    <button class="td-btn" type="button" id="doneAllBtn">全部完成</button>
+    <button class="td-btn" type="button" id="clearDoneBtn">清除已完成</button>
+    <span class="td-topbar-sep" aria-hidden="true"></span>
+    <button class="td-btn" type="button" id="exportJsonBtn">导出 JSON</button>
+    <button class="td-btn" type="button" id="exportMdBtn">导出 Markdown</button>
+    <button class="td-btn" type="button" id="copyMdBtn">复制 Markdown</button>
+    <button class="td-btn" type="button" id="importBtn">导入 JSON</button>
+    <span class="td-topbar-sep" aria-hidden="true"></span>
+    <button class="td-btn td-btn-danger" type="button" id="clearAllBtn">清空全部</button>
+    <button class="td-btn td-help-btn" type="button" id="helpBtn" aria-haspopup="dialog">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.2a2.5 2.5 0 1 1 3.4 2.3c-.7.3-1 .9-1 1.6v.4"/><path d="M12 16.6h.01"/></svg>
+      使用提示
+    </button>
+    <input type="file" id="fileInput" accept=".json,application/json" hidden>
+  </div>
+
+  <section class="td-card td-main">
+    <div class="td-add">
+      <input class="td-input" id="newInput" type="text" maxlength="200" autocomplete="off" placeholder="写下要做的事，按回车添加" aria-label="新建待办">
+      <div class="td-seg td-seg-toggle" id="axesSeg" role="group" aria-label="新待办的重要与紧急">
+        <button type="button" data-axis="imp" aria-pressed="false">重要</button>
+        <button type="button" data-axis="urg" aria-pressed="false">紧急</button>
+      </div>
+      <button class="td-btn primary" id="addBtn" type="button">添加</button>
+    </div>
+
+    <div class="td-toolbar">
+      <div class="td-seg" id="viewSeg" role="group" aria-label="切换视图">
+        <button type="button" data-view="list" class="active">列表</button>
+        <button type="button" data-view="quad">四象限</button>
+      </div>
+      <div class="td-seg" id="filters" role="group" aria-label="筛选待办">
+        <button type="button" data-filter="all" class="active">全部 <span class="td-n" id="cAll">0</span></button>
+        <button type="button" data-filter="todo">进行中 <span class="td-n" id="cTodo">0</span></button>
+        <button type="button" data-filter="done">已完成 <span class="td-n" id="cDone">0</span></button>
+      </div>
+      <input class="td-input td-search" id="searchInput" type="search" autocomplete="off" placeholder="搜索待办" aria-label="搜索待办">
+      <select class="td-sort" id="sortSelect" aria-label="排序方式">
+        <option value="manual">手动排序</option>
+        <option value="quad">按象限</option>
+        <option value="time">按创建时间</option>
+      </select>
+    </div>
+
+    <ul class="td-list" id="list" aria-label="待办列表"></ul>
+
+    <div class="td-quad" id="quadView" hidden>
+      <section class="td-q" data-q="1">
+        <div class="td-q-head">
+          <span class="td-q-badge">1</span>
+          <span class="td-q-name">重要且紧急</span>
+          <span class="td-q-sub">立即去做</span>
+          <span class="td-q-count">0</span>
+        </div>
+        <ul class="td-list td-q-list" aria-label="重要且紧急"></ul>
+        <div class="td-q-empty">暂无任务，可把任务拖到这里</div>
+      </section>
+      <section class="td-q" data-q="2">
+        <div class="td-q-head">
+          <span class="td-q-badge">2</span>
+          <span class="td-q-name">重要不紧急</span>
+          <span class="td-q-sub">计划去做</span>
+          <span class="td-q-count">0</span>
+        </div>
+        <ul class="td-list td-q-list" aria-label="重要不紧急"></ul>
+        <div class="td-q-empty">暂无任务，可把任务拖到这里</div>
+      </section>
+      <section class="td-q" data-q="3">
+        <div class="td-q-head">
+          <span class="td-q-badge">3</span>
+          <span class="td-q-name">紧急不重要</span>
+          <span class="td-q-sub">尽快处理</span>
+          <span class="td-q-count">0</span>
+        </div>
+        <ul class="td-list td-q-list" aria-label="紧急不重要"></ul>
+        <div class="td-q-empty">暂无任务，可把任务拖到这里</div>
+      </section>
+      <section class="td-q" data-q="4">
+        <div class="td-q-head">
+          <span class="td-q-badge">4</span>
+          <span class="td-q-name">不重要不紧急</span>
+          <span class="td-q-sub">有空再说</span>
+          <span class="td-q-count">0</span>
+        </div>
+        <ul class="td-list td-q-list" aria-label="不重要不紧急"></ul>
+        <div class="td-q-empty">暂无任务，可把任务拖到这里</div>
+      </section>
+    </div>
+
+    <div class="td-empty" id="empty">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9"/></svg>
+      <span id="emptyText">还没有待办，先在上方添加一条吧。</span>
+    </div>
+
+    <div class="td-foot">
+      <div class="td-progress"><i id="bar"></i></div>
+      <span class="td-nums"><span>已完成</span> <b id="nDone">0</b> <span>/</span> <b id="nAll">0</b></span>
+    </div>
+  </section>
+</div>
+
+<div class="td-mask" id="helpMask" hidden></div>
+<div class="td-modal" id="helpModal" role="dialog" aria-modal="true" aria-labelledby="helpTitle" hidden>
+  <div class="td-modal-head">
+    <h2 id="helpTitle">使用提示</h2>
+    <button class="td-modal-x" type="button" id="helpClose" aria-label="关闭">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12"/><path d="M18 6L6 18"/></svg>
+    </button>
+  </div>
+  <ul class="td-tips">
+    <li>双击任务文字即可修改，回车保存，Esc 取消。</li>
+    <li>点任务上的「重要」「紧急」标签，可随时改变它所在的象限。</li>
+    <li>切到「四象限」视图后，还能把任务直接拖进对应象限。</li>
+    <li>列表视图中，排序方式选「手动排序」时可拖拽调整先后顺序。</li>
+    <li>数据存在本机浏览器，清理缓存或换浏览器会丢失，重要清单建议导出 JSON 备份。</li>
+  </ul>
+  <div class="td-modal-foot">
+    <button class="td-btn primary" type="button" id="helpOk">知道了</button>
+  </div>
+</div>
+
+<script>
+'use strict';
+(function () {
+  var STORE = 'lp-todo-v1';
+  // 象限 = 重要 × 紧急：1 重要且紧急 / 2 重要不紧急 / 3 紧急不重要 / 4 不重要不紧急
+  var QUAD = {
+    1: { imp: true, urg: true, name: '重要且紧急', sub: '立即去做' },
+    2: { imp: true, urg: false, name: '重要不紧急', sub: '计划去做' },
+    3: { imp: false, urg: true, name: '紧急不重要', sub: '尽快处理' },
+    4: { imp: false, urg: false, name: '不重要不紧急', sub: '有空再说' }
+  };
+  var state = {
+    items: [], filter: 'all', sort: 'manual', q: '', view: 'list',
+    imp: false, urg: false
+  };
+  var quadCells = [];
+  var drag = { id: null, mode: null };
+
+  function $(id) { return document.getElementById(id); }
+  function uid() { return 't' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function findIndex(id) {
+    for (var i = 0; i < state.items.length; i++) if (state.items[i].id === id) return i;
+    return -1;
+  }
+  function quadrant(it) { return it.imp ? (it.urg ? 1 : 2) : (it.urg ? 3 : 4); }
+
+  var toastTimer = null;
+  function toast(msg) {
+    var t = $('tdToast');
+    if (!t) {
+      t = document.createElement('div');
+      t.className = 'td-toast';
+      t.id = 'tdToast';
+      t.setAttribute('role', 'status');
+      document.body.appendChild(t);
+    }
+    t.textContent = msg;
+    requestAnimationFrame(function () { t.classList.add('show'); });
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove('show'); }, 1900);
+  }
+
+  /* ===== 数据 ===== */
+  function normalize(it) {
+    if (!it || typeof it !== 'object') return null;
+    var text = String(it.text == null ? '' : it.text).replace(/\s+/g, ' ').trim();
+    if (!text) return null;
+    var imp, urg;
+    if (typeof it.imp === 'boolean' || typeof it.urg === 'boolean') {
+      imp = !!it.imp;
+      urg = !!it.urg;
+    } else {
+      // 兼容旧版 prio 字段：high → 重要且紧急，mid → 重要不紧急，其余 → 不重要不紧急
+      imp = it.prio === 'high' || it.prio === 'mid';
+      urg = it.prio === 'high';
+    }
+    return {
+      id: it.id ? String(it.id) : uid(),
+      text: text.slice(0, 200),
+      done: !!it.done,
+      imp: imp,
+      urg: urg,
+      at: Number(it.at) || Date.now()
+    };
+  }
+
+  function load() {
+    try {
+      var raw = localStorage.getItem(STORE);
+      if (!raw) return;
+      var d = JSON.parse(raw);
+      if (!d) return;
+      if (Array.isArray(d.items)) state.items = d.items.map(normalize).filter(Boolean);
+      if (d.filter === 'all' || d.filter === 'todo' || d.filter === 'done') state.filter = d.filter;
+      if (d.sort === 'manual' || d.sort === 'quad' || d.sort === 'time') state.sort = d.sort;
+      if (d.view === 'list' || d.view === 'quad') state.view = d.view;
+      if (typeof d.imp === 'boolean') state.imp = d.imp;
+      if (typeof d.urg === 'boolean') state.urg = d.urg;
+    } catch (e) { /* 存储损坏时按空清单启动 */ }
+  }
+
+  function save() {
+    try {
+      localStorage.setItem(STORE, JSON.stringify({
+        items: state.items, filter: state.filter, sort: state.sort, view: state.view,
+        imp: state.imp, urg: state.urg
+      }));
+    } catch (e) {
+      toast('保存失败：浏览器存储空间不足或被禁用');
+    }
+  }
+
+  /* ===== 视图 ===== */
+  function visible() {
+    var q = state.q.trim().toLowerCase();
+    var arr = state.items.filter(function (it) {
+      if (state.filter === 'todo' && it.done) return false;
+      if (state.filter === 'done' && !it.done) return false;
+      if (q && it.text.toLowerCase().indexOf(q) === -1) return false;
+      return true;
+    });
+    if (state.sort === 'quad') {
+      arr = arr.slice().sort(function (a, b) { return quadrant(a) - quadrant(b) || a.at - b.at; });
+    } else if (state.sort === 'time') {
+      arr = arr.slice().sort(function (a, b) { return a.at - b.at; });
+    }
+    return arr;
+  }
+
+  function canDragList() {
+    return state.view === 'list' && state.sort === 'manual' && state.filter === 'all' && !state.q.trim();
+  }
+
+  function emptyText(total) {
+    if (state.q.trim()) return '没有匹配的待办。';
+    if (state.filter === 'todo') return total ? '没有进行中的待办，全部完成。' : '还没有待办，先在上方添加一条吧。';
+    if (state.filter === 'done') return '还没有已完成的任务。';
+    return '还没有待办，先在上方添加一条吧。';
+  }
+
+  function axisBtn(it, key) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'td-axis ' + key + (it[key] ? ' on' : '');
+    b.textContent = key === 'imp' ? '重要' : '紧急';
+    b.setAttribute('aria-pressed', it[key] ? 'true' : 'false');
+    b.setAttribute('aria-label', (key === 'imp' ? '切换重要标记' : '切换紧急标记') + '，当前' + (it[key] ? '已标记' : '未标记'));
+    b.title = key === 'imp' ? '标记 / 取消「重要」' : '标记 / 取消「紧急」';
+    b.addEventListener('click', function () { toggleAxis(it.id, key); });
+    return b;
+  }
+
+  function itemEl(it, ctx) {
+    var li = document.createElement('li');
+    li.className = 'td-item' + (it.done ? ' done' : '');
+    li.dataset.id = it.id;
+
+    var reorder = ctx === 'list' && canDragList();
+    li.draggable = reorder || ctx === 'quad';
+    if (reorder) li.title = '按住拖拽可调整顺序';
+
+    var chk = document.createElement('button');
+    chk.type = 'button';
+    chk.className = 'td-check';
+    chk.setAttribute('aria-pressed', it.done ? 'true' : 'false');
+    chk.setAttribute('aria-label', it.done ? '标记为未完成' : '标记为已完成');
+    chk.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
+    chk.addEventListener('click', function () { toggle(it.id); });
+
+    var text = document.createElement('span');
+    text.className = 'td-text';
+    text.textContent = it.text;
+    text.title = '双击修改';
+    text.addEventListener('dblclick', function () { startEdit(li, it); });
+
+    var del = document.createElement('button');
+    del.type = 'button';
+    del.className = 'td-del';
+    del.setAttribute('aria-label', '删除这条待办');
+    del.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>';
+    del.addEventListener('click', function () { remove(it.id); });
+
+    li.appendChild(chk);
+    li.appendChild(text);
+    li.appendChild(axisBtn(it, 'imp'));
+    li.appendChild(axisBtn(it, 'urg'));
+    li.appendChild(del);
+
+    if (reorder) bindReorder(li);
+    if (ctx === 'quad') bindQuadDrag(li);
+    return li;
+  }
+
+  function renderList(arr) {
+    var list = $('list');
+    list.innerHTML = '';
+    for (var i = 0; i < arr.length; i++) list.appendChild(itemEl(arr[i], 'list'));
+  }
+
+  function renderQuad(arr) {
+    for (var qi = 0; qi < quadCells.length; qi++) {
+      var cell = quadCells[qi];
+      var q = Number(cell.dataset.q);
+      var ul = cell.querySelector('.td-q-list');
+      ul.innerHTML = '';
+      var n = 0;
+      for (var i = 0; i < arr.length; i++) {
+        if (quadrant(arr[i]) !== q) continue;
+        ul.appendChild(itemEl(arr[i], 'quad'));
+        n++;
+      }
+      cell.querySelector('.td-q-count').textContent = n;
+      cell.querySelector('.td-q-empty').classList.toggle('show', n === 0);
+    }
+  }
+
+  function render() {
+    var arr = visible();
+    var done = 0;
+    for (var k = 0; k < state.items.length; k++) if (state.items[k].done) done++;
+    var total = state.items.length;
+
+    $('cAll').textContent = total;
+    $('cTodo').textContent = total - done;
+    $('cDone').textContent = done;
+    $('nDone').textContent = done;
+    $('nAll').textContent = total;
+    $('bar').style.width = total ? Math.round((done / total) * 100) + '%' : '0%';
+
+    var quad = state.view === 'quad';
+    $('list').hidden = quad;
+    $('quadView').hidden = !quad;
+
+    if (quad) renderQuad(arr);
+    else renderList(arr);
+
+    var empty = $('empty');
+    empty.classList.toggle('show', !quad && arr.length === 0);
+    if (!quad) $('emptyText').textContent = emptyText(total);
+
+    var fb = $('filters').querySelectorAll('[data-filter]');
+    for (var b = 0; b < fb.length; b++) fb[b].classList.toggle('active', fb[b].dataset.filter === state.filter);
+    var vb = $('viewSeg').querySelectorAll('[data-view]');
+    for (var v = 0; v < vb.length; v++) vb[v].classList.toggle('active', vb[v].dataset.view === state.view);
+    var ab = $('axesSeg').querySelectorAll('[data-axis]');
+    for (var a = 0; a < ab.length; a++) {
+      var on = ab[a].dataset.axis === 'imp' ? state.imp : state.urg;
+      ab[a].classList.toggle('on', on);
+      ab[a].setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+    $('sortSelect').value = state.sort;
+  }
+
+  /* ===== 操作 ===== */
+  function toggle(id) {
+    var i = findIndex(id);
+    if (i < 0) return;
+    state.items[i].done = !state.items[i].done;
+    save();
+    render();
+  }
+
+  function toggleAxis(id, key) {
+    var i = findIndex(id);
+    if (i < 0) return;
+    state.items[i][key] = !state.items[i][key];
+    var q = QUAD[quadrant(state.items[i])];
+    save();
+    render();
+    toast('已移到「' + q.name + '」');
+  }
+
+  function setQuadrant(id, q) {
+    var i = findIndex(id);
+    if (i < 0) return;
+    var def = QUAD[q];
+    if (!def) return;
+    if (state.items[i].imp === def.imp && state.items[i].urg === def.urg) return;
+    state.items[i].imp = def.imp;
+    state.items[i].urg = def.urg;
+    save();
+    render();
+    toast('已移到「' + def.name + '」');
+  }
+
+  function remove(id) {
+    var i = findIndex(id);
+    if (i < 0) return;
+    state.items.splice(i, 1);
+    save();
+    render();
+    toast('已删除 1 条待办');
+  }
+
+  function add() {
+    var input = $('newInput');
+    var v = input.value.replace(/\s+/g, ' ').trim();
+    if (!v) { input.focus(); return; }
+    state.items.push({ id: uid(), text: v.slice(0, 200), done: false, imp: state.imp, urg: state.urg, at: Date.now() });
+    input.value = '';
+    if (state.filter === 'done') state.filter = 'all';
+    save();
+    render();
+    toast('已添加 1 条待办');
+    input.focus();
+  }
+
+  function startEdit(li, it) {
+    if (li.querySelector('.td-edit')) return;
+    var span = li.querySelector('.td-text');
+    if (!span) return;
+    var inp = document.createElement('input');
+    inp.className = 'td-edit';
+    inp.type = 'text';
+    inp.maxLength = 200;
+    inp.value = it.text;
+    li.replaceChild(inp, span);
+    inp.focus();
+    inp.select();
+
+    var finished = false;
+    function commit(keep) {
+      if (finished) return;
+      finished = true;
+      var v = inp.value.replace(/\s+/g, ' ').trim();
+      var i = findIndex(it.id);
+      if (keep && v && v !== it.text && i >= 0) {
+        state.items[i].text = v.slice(0, 200);
+        save();
+      } else if (keep && !v && i >= 0) {
+        state.items.splice(i, 1);
+        save();
+        toast('空内容已删除');
+      }
+      render();
+    }
+    inp.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') { e.preventDefault(); commit(true); }
+      else if (e.key === 'Escape') { e.preventDefault(); commit(false); }
+    });
+    inp.addEventListener('blur', function () { commit(true); });
+  }
+
+  /* ===== 拖拽：列表内排序 ===== */
+  function clearOver() {
+    var items = $('list').querySelectorAll('.td-item');
+    for (var i = 0; i < items.length; i++) items[i].classList.remove('drop-over');
+    for (var q = 0; q < quadCells.length; q++) quadCells[q].classList.remove('drop-over');
+  }
+
+  function bindReorder(li) {
+    li.addEventListener('dragstart', function (e) {
+      drag.id = li.dataset.id;
+      drag.mode = 'reorder';
+      li.classList.add('dragging');
+      try {
+        e.dataTransfer.effectAllowed = 'move';
+        e.dataTransfer.setData('text/plain', drag.id);
+      } catch (err) { /* 部分浏览器限制自定义数据 */ }
+    });
+    li.addEventListener('dragend', function () {
+      li.classList.remove('dragging');
+      clearOver();
+      drag.id = null;
+      drag.mode = null;
+    });
+    li.addEventListener('dragover', function (e) {
+      if (drag.mode !== 'reorder' || !drag.id || drag.id === li.dataset.id) return;
+      e.preventDefault();
+      if (!li.classList.contains('drop-over')) { clearOver(); li.classList.add('drop-over'); }
+    });
+    li.addEventListener('dragleave', function () { li.classList.remove('drop-over'); });
+    li.addEventListener('drop', function (e) {
+      e.preventDefault();
+      li.classList.remove('drop-over');
+      if (drag.mode !== 'reorder' || !drag.id || drag.id === li.dataset.id) return;
+      moveBefore(drag.id, li.dataset.id);
+    });
+  }
+
+  function moveBefore(srcId, tgtId) {
+    var si = findIndex(srcId);
+    var ti = findIndex(tgtId);
+    if (si < 0 || ti < 0) return;
+    var item = state.items.splice(si, 1)[0];
+    ti = findIndex(tgtId);
+    state.items.splice(ti, 0, item);
+    save();
+    render();
+  }
+
+  /* ===== 拖拽：拖进象限 ===== */
+  function bindQuadDrag(li) {
+    li.addEventListener('dragstart', function (e) {
+      drag.id = li.dataset.id;
+      drag.mode = 'quadrant';
+      li.classList.add('dragging');
+      try {
+        e.dataTransfer.effectAllowed = 'move';
+        e.dataTransfer.setData('text/plain', drag.id);
+      } catch (err) { }
+    });
+    li.addEventListener('dragend', function () {
+      li.classList.remove('dragging');
+      clearOver();
+      drag.id = null;
+      drag.mode = null;
+    });
+  }
+
+  function bindQuadCells() {
+    for (var i = 0; i < quadCells.length; i++) {
+      (function (cell) {
+        var q = Number(cell.dataset.q);
+        cell.addEventListener('dragover', function (e) {
+          if (drag.mode !== 'quadrant' || !drag.id) return;
+          e.preventDefault();
+          try { e.dataTransfer.dropEffect = 'move'; } catch (err) { }
+          if (!cell.classList.contains('drop-over')) { clearOver(); cell.classList.add('drop-over'); }
+        });
+        cell.addEventListener('dragleave', function (e) {
+          if (cell.contains(e.relatedTarget)) return;
+          cell.classList.remove('drop-over');
+        });
+        cell.addEventListener('drop', function (e) {
+          e.preventDefault();
+          cell.classList.remove('drop-over');
+          if (drag.mode !== 'quadrant' || !drag.id) return;
+          setQuadrant(drag.id, q);
+        });
+      })(quadCells[i]);
+    }
+  }
+
+  /* ===== 导入导出 ===== */
+  function stamp() {
+    var d = new Date();
+    return d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + '-' + pad(d.getHours()) + pad(d.getMinutes());
+  }
+
+  function download(name, text, mime) {
+    var blob = new Blob([text], { type: (mime || 'text/plain') + ';charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+  }
+
+  function toMarkdown() {
+    var lines = ['# 待办清单', ''];
+    if (!state.items.length) lines.push('（暂无待办）', '');
+    for (var q = 1; q <= 4; q++) {
+      var group = state.items.filter(function (i) { return quadrant(i) === q; });
+      if (!group.length) continue;
+      lines.push('## ' + q + '. ' + QUAD[q].name, '');
+      group.forEach(function (i) {
+        lines.push('- [' + (i.done ? 'x' : ' ') + '] ' + i.text);
+      });
+      lines.push('');
+    }
+    return lines.join('\n');
+  }
+
+  function exportJson() {
+    if (!state.items.length) { toast('清单还是空的，没有可导出的内容'); return; }
+    var data = {
+      app: '灵品工具箱 · 待办清单',
+      version: 2,
+      exported: new Date().toISOString(),
+      items: state.items
+    };
+    download('todo-' + stamp() + '.json', JSON.stringify(data, null, 2), 'application/json');
+    toast('已导出 JSON');
+  }
+
+  function exportMd() {
+    if (!state.items.length) { toast('清单还是空的，没有可导出的内容'); return; }
+    download('todo-' + stamp() + '.md', toMarkdown(), 'text/markdown');
+    toast('已导出 Markdown');
+  }
+
+  function copyMd() {
+    if (!state.items.length) { toast('清单还是空的，没有可复制的内容'); return; }
+    var text = toMarkdown();
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { toast('已复制 Markdown'); }, function () { fallbackCopy(text); });
+    } else {
+      fallbackCopy(text);
+    }
+  }
+
+  function fallbackCopy(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    ta.remove();
+    toast(ok ? '已复制 Markdown' : '复制失败，请手动选择文本复制');
+  }
+
+  function importFile(file) {
+    var reader = new FileReader();
+    reader.onload = function () {
+      var data;
+      try {
+        data = JSON.parse(String(reader.result));
+      } catch (e) {
+        toast('导入失败：不是有效的 JSON 文件');
+        return;
+      }
+      var arr = Array.isArray(data) ? data : (data && Array.isArray(data.items) ? data.items : null);
+      if (!arr) { toast('导入失败：文件里没有待办列表'); return; }
+      var items = arr.map(normalize).filter(Boolean);
+      if (!items.length) { toast('导入失败：文件里没有可用的待办'); return; }
+      if (state.items.length && !window.confirm('导入会替换当前全部待办，确定继续吗？')) return;
+      state.items = items;
+      save();
+      render();
+      toast('已导入 ' + items.length + ' 条待办');
+    };
+    reader.onerror = function () { toast('读取文件失败'); };
+    reader.readAsText(file, 'utf-8');
+  }
+
+  /* ===== 绑定 ===== */
+  function bind() {
+    $('axesSeg').addEventListener('click', function (e) {
+      var btn = e.target.closest('[data-axis]');
+      if (!btn) return;
+      if (btn.dataset.axis === 'imp') state.imp = !state.imp;
+      else state.urg = !state.urg;
+      save();
+      render();
+      $('newInput').focus();
+    });
+
+    $('viewSeg').addEventListener('click', function (e) {
+      var btn = e.target.closest('[data-view]');
+      if (!btn) return;
+      state.view = btn.dataset.view;
+      save();
+      render();
+    });
+
+    $('filters').addEventListener('click', function (e) {
+      var btn = e.target.closest('[data-filter]');
+      if (!btn) return;
+      state.filter = btn.dataset.filter;
+      save();
+      render();
+    });
+
+    $('addBtn').addEventListener('click', add);
+    $('newInput').addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') { e.preventDefault(); add(); }
+    });
+
+    $('searchInput').addEventListener('input', function (e) {
+      state.q = e.target.value;
+      render();
+    });
+    $('searchInput').addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') { e.target.value = ''; state.q = ''; render(); }
+    });
+
+    $('sortSelect').addEventListener('change', function (e) {
+      state.sort = e.target.value;
+      save();
+      render();
+    });
+
+    $('doneAllBtn').addEventListener('click', function () {
+      if (!state.items.length) { toast('清单还是空的'); return; }
+      state.items.forEach(function (i) { i.done = true; });
+      save();
+      render();
+      toast('已把全部待办标记为完成');
+    });
+
+    $('clearDoneBtn').addEventListener('click', function () {
+      var before = state.items.length;
+      state.items = state.items.filter(function (i) { return !i.done; });
+      var n = before - state.items.length;
+      if (!n) { toast('当前没有已完成的待办'); return; }
+      save();
+      render();
+      toast('已清除 ' + n + ' 条已完成的待办');
+    });
+
+    $('clearAllBtn').addEventListener('click', function () {
+      if (!state.items.length) { toast('清单已经是空的'); return; }
+      if (!window.confirm('确定清空全部 ' + state.items.length + ' 条待办吗？此操作不可撤销。')) return;
+      state.items = [];
+      save();
+      render();
+      toast('已清空全部待办');
+    });
+
+    $('exportJsonBtn').addEventListener('click', exportJson);
+    $('exportMdBtn').addEventListener('click', exportMd);
+    $('copyMdBtn').addEventListener('click', copyMd);
+
+    $('importBtn').addEventListener('click', function () { $('fileInput').click(); });
+    $('fileInput').addEventListener('change', function (e) {
+      var f = e.target.files && e.target.files[0];
+      if (f) importFile(f);
+      e.target.value = '';
+    });
+
+    /* 使用提示弹框 */
+    $('helpBtn').addEventListener('click', function () { openHelp(this); });
+    $('helpClose').addEventListener('click', closeHelp);
+    $('helpOk').addEventListener('click', closeHelp);
+    $('helpMask').addEventListener('click', closeHelp);
+  }
+
+  /* 弹框开着时：Esc 关闭，Tab 在框内循环 */
+  document.addEventListener('keydown', function (e) {
+    if (!helpOpen()) return;
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeHelp(); return; }
+    if (e.key !== 'Tab') return;
+    var f = $('helpModal').querySelectorAll('button');
+    if (!f.length) return;
+    var first = f[0], last = f[f.length - 1], act = document.activeElement;
+    if (e.shiftKey && (act === first || !$('helpModal').contains(act))) {
+      e.preventDefault(); last.focus({ preventScroll: true });
+    } else if (!e.shiftKey && (act === last || !$('helpModal').contains(act))) {
+      e.preventDefault(); first.focus({ preventScroll: true });
+    }
+  });
+
+  /* ===== 使用提示弹框 ===== */
+  var helpReturn = null;
+
+  function openHelp(from) {
+    helpReturn = from || document.activeElement;
+    $('helpMask').hidden = false;
+    $('helpModal').hidden = false;
+    var wrap = document.querySelector('.wrap');
+    if (wrap) wrap.inert = true;
+    document.body.style.overflow = 'hidden';
+    $('helpClose').focus({ preventScroll: true });
+  }
+
+  function closeHelp() {
+    if ($('helpModal').hidden) return;
+    $('helpModal').hidden = true;
+    $('helpMask').hidden = true;
+    var wrap = document.querySelector('.wrap');
+    if (wrap) wrap.inert = false;
+    document.body.style.overflow = '';
+    if (helpReturn && helpReturn.focus) helpReturn.focus({ preventScroll: true });
+    helpReturn = null;
+  }
+
+  function helpOpen() {
+    return !$('helpModal').hidden;
+  }
+
+  function init() {
+    quadCells = Array.prototype.slice.call(document.querySelectorAll('#quadView .td-q'));
+    load();
+    bind();
+    bindQuadCells();
+    render();
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+</script>
+
+
+<div class="settings-mask" id="settingsMask"></div>
+<aside class="settings-drawer" id="settingsDrawer" role="dialog" aria-modal="true" aria-labelledby="settingsTitle" aria-hidden="true" inert>
+  <div class="settings-head">
+    <div>
+      <h2 id="settingsTitle">外观设置</h2>
+      <p id="settingsModeHint">当前生效：浅色</p>
+    </div>
+    <button class="icon-btn" id="settingsClose" type="button" aria-label="关闭设置"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+  </div>
+
+  <div class="settings-body">
+    <div class="setting-group">
+      <div class="setting-label"><strong>主题模式</strong><span>深浅主题</span></div>
+      <div class="seg" role="group" aria-label="主题模式">
+        <button type="button" data-mode="auto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>跟随系统</button>
+        <button type="button" data-mode="light"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>浅色</button>
+        <button type="button" data-mode="dark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>深色</button>
+      </div>
+    </div>
+
+    <div class="setting-group">
+      <div class="setting-label"><strong>主题色</strong><span>自动派生悬浮与柔底色</span></div>
+      <div class="swatches" role="group" aria-label="预设主题色">
+        <button class="swatch default-swatch active" type="button" data-color="" title="默认" aria-label="默认主题色"></button>
+        <button class="swatch" type="button" data-color="#2563eb" style="background:#2563eb" title="经典蓝" aria-label="经典蓝"></button>
+        <button class="swatch" type="button" data-color="#0284c7" style="background:#0284c7" title="天空蓝" aria-label="天空蓝"></button>
+        <button class="swatch" type="button" data-color="#0369a1" style="background:#0369a1" title="深海蓝" aria-label="深海蓝"></button>
+        <button class="swatch" type="button" data-color="#4f46e5" style="background:#4f46e5" title="靛蓝" aria-label="靛蓝"></button>
+        <button class="swatch" type="button" data-color="#7c3aed" style="background:#7c3aed" title="紫色" aria-label="紫色"></button>
+        <button class="swatch" type="button" data-color="#9333ea" style="background:#9333ea" title="紫罗兰" aria-label="紫罗兰"></button>
+        <button class="swatch" type="button" data-color="#c026d3" style="background:#c026d3" title="洋红" aria-label="洋红"></button>
+        <button class="swatch" type="button" data-color="#db2777" style="background:#db2777" title="玫红" aria-label="玫红"></button>
+        <button class="swatch" type="button" data-color="#e11d48" style="background:#e11d48" title="绯红" aria-label="绯红"></button>
+        <button class="swatch" type="button" data-color="#dc2626" style="background:#dc2626" title="红色" aria-label="红色"></button>
+        <button class="swatch" type="button" data-color="#ea580c" style="background:#ea580c" title="橙色" aria-label="橙色"></button>
+        <button class="swatch" type="button" data-color="#d97706" style="background:#d97706" title="琥珀" aria-label="琥珀"></button>
+        <button class="swatch" type="button" data-color="#65a30d" style="background:#65a30d" title="橄榄绿" aria-label="橄榄绿"></button>
+        <button class="swatch" type="button" data-color="#16a34a" style="background:#16a34a" title="绿色" aria-label="绿色"></button>
+        <button class="swatch" type="button" data-color="#059669" style="background:#059669" title="翡翠" aria-label="翡翠"></button>
+        <button class="swatch" type="button" data-color="#0891b2" style="background:#0891b2" title="青色" aria-label="青色"></button>
+        <button class="swatch" type="button" data-color="#0d9488" style="background:#0d9488" title="青碧" aria-label="青碧"></button>
+        <button class="swatch" type="button" data-color="#334155" style="background:#334155" title="墨灰" aria-label="墨灰"></button>
+      </div>
+      <div class="color-row">
+        <input type="color" id="customColor" value="#2563eb" aria-label="自定义主题色取色器">
+        <input type="text" id="hexInput" value="#2563EB" maxlength="7" spellcheck="false" aria-label="自定义主题色 HEX 值">
+      </div>
+    </div>
+
+    <div class="setting-group">
+      <div class="setting-label"><strong>圆角大小</strong><span>卡片与控件</span></div>
+      <div class="slider-row">
+        <input type="range" id="radiusRange" min="4" max="20" step="1" value="12" aria-label="圆角大小">
+        <output id="radiusOutput">12px</output>
+      </div>
+    </div>
+
+    <div class="setting-group" hidden>
+      <div class="switch-row">
+        <div><strong>紧凑布局</strong><small>缩小留白与卡片间距，一屏展示更多工具</small></div>
+        <button class="switch" id="compactSwitch" type="button" role="switch" aria-checked="false" aria-label="紧凑布局"></button>
+      </div>
+    </div>
+  </div>
+
+  <div class="settings-foot">
+    <button class="btn-ghost" id="settingsReset" type="button">恢复默认</button>
+    <button class="btn-primary" id="settingsDone" type="button">完成</button>
+  </div>
+</aside>
+<script id="lp-i18n-data">window.__LP_I18N={"keys":["灵品互娱信息科技有限公司","LYNKPIN GAME 标志","灵品工具箱首页","切换语言","切换主题（浅色 / 深色）","切换主题","打开外观设置","写下要做的事，按回车添加","新建待办","新待办的重要与紧急","切换视图","筛选待办","搜索待办","排序方式","待办列表","重要且紧急","重要不紧急","紧急不重要","不重要不紧急","关闭","关闭设置","主题模式","预设主题色","默认","默认主题色","经典蓝","天空蓝","深海蓝","靛蓝","紫色","紫罗兰","洋红","玫红","绯红","红色","橙色","琥珀","橄榄绿","绿色","翡翠","青色","青碧","墨灰","自定义主题色取色器","自定义主题色 HEX 值","圆角大小","紧凑布局","待办清单 · 灵品工具箱","灵品工具箱","待办清单","全部工具 ↗","公司主页 ↗","主题","设置","待办只保存在本机浏览器，不上传任何数据。列表与四象限两种视图，按「重要 / 紧急」划分优先级，支持完成勾选、筛选搜索、拖拽排序，并可导入导出 JSON / Markdown 备份。","全部完成","清除已完成","导出 JSON","导出 Markdown","复制 Markdown","导入 JSON","清空全部","使用提示","重要","紧急","添加","列表","四象限","全部","进行中","已完成","手动排序","按象限","按创建时间","立即去做","暂无任务，可把任务拖到这里","计划去做","尽快处理","有空再说","还没有待办，先在上方添加一条吧。","双击任务文字即可修改，回车保存，Esc 取消。","点任务上的「重要」「紧急」标签，可随时改变它所在的象限。","切到「四象限」视图后，还能把任务直接拖进对应象限。","列表视图中，排序方式选「手动排序」时可拖拽调整先后顺序。","数据存在本机浏览器，清理缓存或换浏览器会丢失，重要清单建议导出 JSON 备份。","知道了","外观设置","当前生效：浅色","深浅主题","跟随系统","浅色","深色","主题色","自动派生悬浮与柔底色","卡片与控件","缩小留白与卡片间距，一屏展示更多工具","恢复默认","完成","当前：","（点击切换","当前生效：","已恢复默认外观设置","保存失败：浏览器存储空间不足或被禁用","没有匹配的待办。","没有进行中的待办，全部完成。","还没有已完成的任务。","切换重要标记","切换紧急标记","，当前","已标记","未标记","标记 / 取消「重要」","标记 / 取消「紧急」","按住拖拽可调整顺序","标记为未完成","标记为已完成","双击修改","删除这条待办","已移到「","已删除 1 条待办","已添加 1 条待办","空内容已删除","# 待办清单","（暂无待办）","清单还是空的，没有可导出的内容","灵品工具箱 · 待办清单","已导出 JSON","已导出 Markdown","清单还是空的，没有可复制的内容","已复制 Markdown","复制失败，请手动选择文本复制","导入失败：不是有效的 JSON 文件","导入失败：文件里没有待办列表","导入失败：文件里没有可用的待办","导入会替换当前全部待办，确定继续吗？","已导入","条待办","读取文件失败","清单还是空的","已把全部待办标记为完成","当前没有已完成的待办","已清除","条已完成的待办","清单已经是空的","确定清空全部","条待办吗？此操作不可撤销。","已清空全部待办","当前：浅色（点击切换深色）","当前：深色（点击切换浅色）","${0} 个工具","${0} 个","${0} 字符 / ${1} B","共 ${0} 个尺寸"],"data":{"zh-TW":["Lynkpin 互娛信息科技有限公司","LYNKPIN GAME 標誌","Lynkpin Toolbox home","切換語言","切換主題（淺色 / 深色）","切換主題","打開外觀設定","寫下要做的事，按回車添加","新建待辦","新待辦的重要與緊急","切換視圖","篩選待辦","搜索待辦","排序方式","待辦列表","重要且緊急","重要不緊急","緊急不重要","不重要不緊急","關閉","關閉設定","主題模式","預設主題色","預設","預設主題色","經典藍","天空藍","深海藍","靛藍","紫色","紫羅蘭","洋紅","玫紅","緋紅","紅色","橙色","琥珀","橄欖綠","綠色","翡翠","青色","青碧","墨灰","自訂主題色取色器","自訂主題色 HEX 值","圓角大小","緊湊佈局","待辦清單 · Lynkpin Toolbox","Lynkpin Toolbox","待辦清單","全部工具 ↗","公司主頁 ↗","主題","設定","待辦只儲存在本機瀏覽器，不上傳任何數據。列表與四象限兩種視圖，按「重要 / 緊急」劃分優先級，支持完成勾選、篩選搜索、拖拽排序，並可導入匯出 JSON / Markdown 備份。","全部完成","清除已完成","匯出 JSON","匯出 Markdown","複製 Markdown","匯入 JSON","清空全部","使用提示","重要","緊急","添加","列表","四象限","全部","進行中","已完成","手動排序","按象限","按創建時間","立即去做","暫無任務，可把任務拖到這裡","計劃去做","儘快處理","有空再說","還沒有待辦，先在上方添加一條吧。","雙擊任務文字即可修改，按 Enter 儲存，Esc 取消。","點任務上的「重要」「緊急」標籤，可隨時改變它所在的象限。","切到「四象限」檢視後，還能把任務直接拖進對應象限。","列表檢視中，排序方式選「手動排序」時可拖曳調整先後順序。","資料存在本機瀏覽器，清理快取或換瀏覽器會遺失，重要清單建議匯出 JSON 備份。","知道了","外觀設定","當前生效：淺色","深淺主題","跟隨系統","淺色","深色","主題色","自動派生懸浮與柔底色","卡片與控制項","縮小留白與卡片間距，一螢幕展示更多工具","恢復預設","完成","當前：","（點擊切換","當前生效：","已恢復預設外觀設定","儲存失敗：瀏覽器存儲空間不足或被禁用","沒有匹配的待辦。","沒有進行中的待辦，全部完成。","還沒有已完成的任務。","切換重要標記","切換緊急標記","，當前","已標記","未標記","標記 / 取消「重要」","標記 / 取消「緊急」","按住拖拽可調整順序","標記為未完成","標記為已完成","雙擊修改","刪除這條待辦","已移到「","已刪除 1 條待辦","已添加 1 條待辦","空內容已刪除","# 待辦清單","（暫無待辦）","清單還是空的，沒有可匯出的內容","Lynkpin Toolbox · 待辦清單","已匯出 JSON","已匯出 Markdown","清單還是空的，沒有可複製的內容","已複製 Markdown","複製失敗，請手動選擇文本複製","導入失敗：不是有效的 JSON 檔案","導入失敗：檔案裡沒有待辦列表","導入失敗：檔案裡沒有可用的待辦","導入會替換當前全部待辦，確定繼續嗎？","已導入","條待辦","讀取檔案失敗","清單還是空的","已把全部待辦標記為完成","當前沒有已完成的待辦","已清除","條已完成的待辦","清單已經是空的","確定清空全部","條待辦嗎？此操作不可撤銷。","已清空全部待辦","目前：淺色（點擊切換深色）","目前：深色（點擊切換淺色）","{0} 個工具","{0} 個","{0} 字符 / {1} B","共 {0} 個尺寸"],"en":["Lynkpin Interactive Entertainment Information Technology Co., Ltd.","LYNKPIN GAME logo","Lynkpin Toolbox home","Switch language","Switch Theme (Light / Dark)","Switch Theme","Open Appearance Settings","Write what needs to be done, press Enter to add","New To-Do","Importance and Urgency of New To-Do","Switch View","Filter To-Dos","Search To-Dos","Sort by","To-Do List","Important and Urgent","Important but Not Urgent","Urgent but Not Important","Not Important and Not Urgent","Close","Close Settings","Theme Mode","Preset Theme Colors","Default","Default Theme Color","Classic Blue","Sky Blue","Deep Sea Blue","Indigo","Purple","Violet","Magenta","Rose Red","Crimson","Red","Orange","Amber","Olive Green","Green","Emerald","Cyan","Turquoise","Ink Gray","Custom Theme Color Picker","Custom Theme Color HEX Value","Corner Radius","Compact Layout","To-Do List · Lynkpin Toolbox","Lynkpin Toolbox","To-Do List","All Tools ↗","Company Homepage ↗","Theme","Settings","To-dos are only stored in the local browser and no data is uploaded. The app provides both list and four-quadrant views, prioritizes tasks by \"Importance / Urgency,\" supports marking as completed, filtering and searching, drag-and-drop ordering, and allows importing and exporting JSON / Markdown backups.","All completed","Clear completed","Export JSON","Export Markdown","Copy Markdown","Import JSON","Clear all","Usage tips","Important","Urgent","Add","List","Four Quadrants","All","In Progress","Completed","Manual Sort","By Quadrants","By Creation Time","Do It Now","No tasks yet, you can drag tasks here","Plan to Do","Handle As Soon As Possible","Do It Later","No to-dos yet, add one above first.","Double-click the task text to edit, press Enter to save, Esc to cancel.","Click the \"Important\" or \"Urgent\" label on a task to change its quadrant at any time.","After switching to the \"Four Quadrants\" view, you can also drag tasks directly into the corresponding quadrant.","In the list view, when the sorting mode is set to \"Manual sort,\" you can drag to adjust the order.","Data is stored in the local browser; clearing the cache or changing browsers will lose it. Important lists are recommended to be exported as JSON for backup.","Got it","Appearance Settings","Currently Active: Light","Light/Dark Theme","Follow System","Light","Dark","Theme Color","Automatically Derive Hover and Soft Background Colors","Cards and Controls","Reduce Padding and Card Spacing, Show More Tools on One Screen","Restore Default","Done","Current:","(Click to Switch","Currently Active:","Default appearance settings restored","Save failed: insufficient browser storage space or disabled","No matching to-dos.","No ongoing to-dos, all completed.","No completed tasks yet.","Toggle Important Label","Toggle Urgent Label","Current","Marked","Unmarked","Mark / Unmark as \"Important\"","Mark / Unmark as \"Urgent\"","Hold and drag to adjust order","Mark as incomplete","Mark as complete","Double-click to edit","Delete this to-do","Moved to","1 to-do deleted","1 to-do added","Empty content deleted","# To-Do List","(No to-dos yet)","The list is still empty, no content to export","Lynkpin Toolbox · To-Do List","JSON exported","Markdown exported","The list is still empty, there is nothing to copy","Markdown copied","Copy failed, please manually select the text to copy","Import failed: Not a valid JSON file","Import failed: No to-do list in the file","Import failed: No available to-dos in the file","Importing will replace all current to-dos, are you sure you want to continue?","Imported","items to-do","Failed to read file","The list is still empty","All to-dos have been marked as completed","There are currently no completed to-dos","Cleared","items completed to-do","The list is already empty","Are you sure you want to clear all","to-dos? This action cannot be undone.","All to-dos cleared","Current: light (click to switch to dark)","Current: dark (click to switch to light)","{0} Tools","{0}","{0} characters / {1} B","Total {0} sizes"],"ja":["Lynkpin Interactive Entertainment Information Technology Co., Ltd.","LYNKPIN GAME ロゴ","Lynkpin Toolbox ホーム","言語切り替え","テーマ切り替え（ライト / ダーク）","テーマ切り替え","外観設定を開く","やることを書いて、Enterで追加","新しいタスクを作成","新しいToDoの重要性と緊急性","ビューを切り替える","タスクをフィルタ","タスクを検索","並べ替え方法","タスクリスト","重要かつ緊急","重要だが緊急ではない","緊急だが重要ではない","重要でも緊急でもない","閉じる","設定を閉じる","テーマモード","プリセットテーマカラー","デフォルト","デフォルトテーマカラー","クラシックブルー","スカイブルー","ディープブルー","インディゴ","紫色","バイオレット","マゼンタ","ローズ","クリムゾン","赤色","オレンジ","アンバー","オリーブグリーン","緑色","エメラルド","青色","青緑","墨グレー","カスタムテーマ色ピッカー","カスタムテーマ色 HEX 値","角丸サイズ","コンパクトレイアウト","ToDo リスト · Lynkpin Toolbox","Lynkpin Toolbox","ToDo リスト","すべてのツール ↗","会社ホームページ ↗","テーマ","設定","ToDoは端末のブラウザにのみ保存され、データはアップロードされません。リストビューと四象限ビューの2種類があり、「重要 / 緊急」によって優先順位を分け、完了チェック、検索フィルタ、ドラッグでの並べ替えをサポートし、JSON / Markdownでのインポート・エクスポートによるバックアップも可能です。","すべて完成","完了済みをクリア","JSONをエクスポート","Markdownをエクスポート","Markdown をコピー","JSONをインポート","すべて消去","使い方のヒント","重要","緊急","追加","リスト","四象限","全部","進行中","完了","手動並び替え","象限順","作成日時順","今すぐ行う","タスクはありません。タスクをここにドラッグできます","計画して行う","できるだけ早く処理","時間があるときに","まだタスクがありません。上で1つ追加してください。","タスクの文字をダブルクリックすると編集でき、Enterで保存、Escでキャンセル。","タスクの「重要」「緊急」ラベルをタップすると、いつでもその象限を変更できます。","「四象限」ビューに切り替えると、タスクを直接対応する象限にドラッグすることも可能です。","リストビューで並び順を「手動並び替え」に設定すると、順序をドラッグで調整できます。","データはローカルブラウザに保存されており、キャッシュをクリアしたりブラウザを変更すると失われるため、重要なリストはJSONをエクスポートしてバックアップを推奨。","わかった","外観設定","現在有効：ライト","テーマの明暗","システムに従う","ライト","ダーク","テーマカラー","ホバーと淡い背景色を自動生成","カードとコントロール","余白とカード間隔を縮小し、1画面でより多くのツールを表示","デフォルトに戻す","完了","現在：","（クリックで切替","現在有効：","デフォルトの外観設定に戻りました","保存に失敗しました：ブラウザの保存容量不足または禁止されている","一致するタスクはありません。","進行中のタスクはなく、すべて完了しています。","完了済みのタスクはまだありません。","重要マークの切り替え","緊急マークの切り替え","、現在","すでにマーク済み","未マーク","「重要」をマーク / 解除","「緊急」をマーク / 解除","ドラッグして順序を調整できます","未完了にマーク","完了にマーク","ダブルクリックで編集","このタスクを削除","「に移動済み","1件のタスクを削除済み","1件のタスクを追加済み","内容が空のため削除","# タスクリスト","（タスクはありません）","リストはまだ空で、エクスポート可能な内容はありません","Lynkpinツールボックス · タスクリスト","JSON をエクスポート済み","Markdownをエクスポート済み","リストはまだ空です、コピーできる内容はありません","Markdown をコピーしました","コピーに失敗しました、テキストを手動で選択してコピーしてください","インポートに失敗しました：有効な JSON ファイルではありません","インポートに失敗しました：ファイルにやることリストがありません","インポートに失敗しました：ファイルに利用可能なやることがありません","インポートすると現在の全てのやることが置き換えられます。続行してもよろしいですか？","インポート済み","件のやること","ファイルの読み込みに失敗しました","リストはまだ空です","全てのやることを完了済みにしました","現在完了済みのやることはありません","クリアしました","件の完了済みやること","リストはすでに空です","全て消去してよろしいですか","件のやることですか？この操作は元に戻せません。","全てのやることを消去しました","現在：ライト（クリックでダークに切り替え）","現在：ダーク（クリックでライトに切り替え）","{0} 個のツール","{0} 個","{0} 文字 / {1} B","合計 {0} 件のサイズ"],"ko":["Lynkpin Interactive Entertainment Information Technology Co., Ltd.","LYNKPIN GAME 로고","Lynkpin Toolbox 홈","언어 전환","테마 변경 (라이트 / 다크)","테마 변경","외관 설정 열기","할 일을 작성하고 엔터를 눌러 추가","새 할 일 만들기","새 할 일의 중요성과 긴급성","뷰 전환","할 일 필터링","할 일 검색","정렬 방식","할 일 목록","중요하고 긴급","중요하지만 긴급하지 않음","긴급하지만 중요하지 않음","중요하지도 긴급하지도 않음","닫기","설정 닫기","테마 모드","사전 설정 테마 색상","기본","기본 테마 색상","클래식 블루","스카이 블루","딥 씨 블루","인디고","보라색","바이올렛","마젠타","로즈 레드","진홍색","빨간색","주황색","앰버","올리브 그린","녹색","에메랄드","청색","청벽","먹회색","사용자 정의 테마 색상 선택기","사용자 정의 테마 색상 HEX 값","둥근 모서리 크기","컴팩트 레이아웃","할 일 목록 · Lynkpin Toolbox","Lynkpin Toolbox","할 일 목록","모든 도구 ↗","회사 홈페이지 ↗","테마","설정","할 일은 본인 기기 브라우저에만 저장되며, 어떠한 데이터도 업로드되지 않습니다. 목록과 4사분면 두 가지 뷰를 제공하며, '중요 / 긴급'에 따라 우선순위를 나누고, 완료 체크, 검색 필터, 드래그 정렬을 지원하며, JSON / Markdown으로 백업을 가져오거나 내보낼 수 있습니다.","모두 완료","완료된 항목 지우기","JSON 내보내기","Markdown 내보내기","Markdown 복사","JSON 가져오기","모두 비우기","사용 팁","중요","긴급","추가","목록","4사분면","전체","진행 중","완료됨","수동 정렬","사분면 기준","생성 시간별","즉시 실행","현재 할 일이 없으며, 할 일을 여기에 드래그할 수 있습니다","계획 실행","최대한 빨리 처리","시간 있을 때 처리","아직 할 일이 없습니다. 먼저 위에서 하나 추가하세요.","작업 텍스트를 더블 클릭하면 수정 가능, Enter로 저장, Esc로 취소.","할 일의 '중요', '긴급' 태그를 클릭하면 언제든지 해당 사분면을 변경할 수 있습니다.","'4사분면' 뷰로 전환하면, 할 일을 직접 해당 사분면으로 드래그할 수도 있습니다.","목록 뷰에서 정렬 방식을 '수동 정렬'로 선택하면 순서를 드래그하여 조정할 수 있습니다.","데이터는 로컬 브라우저에 저장되며, 캐시를 지우거나 브라우저를 변경하면 유실될 수 있으므로, 중요한 목록은 JSON으로 내보내 백업하는 것이 좋습니다.","알겠습니다","외관 설정","현재 적용: 밝은 색","밝고 어두운 테마","시스템 따르기","밝은 색","어두운 색","테마 색상","자동으로 플로팅 및 부드러운 배경 색상 파생","카드 및 컨트롤","여백과 카드 간격 축소, 한 화면에 더 많은 도구 표시","기본값 복원","완료","현재:","(클릭하여 전환","현재 적용:","기본 외관 설정이 복원되었습니다","저장 실패: 브라우저 저장 공간 부족 또는 사용 금지됨","일치하는 할 일이 없습니다.","진행 중인 할 일이 없으며, 모두 완료되었습니다.","아직 완료된 작업이 없습니다.","중요 표시 전환","긴급 표시 전환",", 현재","표시됨","미표시","'중요' 표시 / 해제","'긴급' 표시 / 해제","드래그하여 순서 조정 가능","미완료로 표시","완료로 표시","더블 클릭하여 수정","이 할 일 삭제","이동됨 '","1개의 할 일 삭제됨","1개의 할 일 추가됨","빈 내용 삭제됨","# 할 일 목록","(할 일이 없습니다)","목록이 비어 있어 내보낼 내용이 없습니다","Lynkpin 도구 상자 · 할 일 목록","JSON 내보내기 완료","Markdown 내보내기 완료","목록이 아직 비어 있습니다, 복사할 내용이 없습니다","Markdown 복사 완료","복사 실패, 텍스트를 수동으로 선택하여 복사하세요","가져오기 실패: 유효한 JSON 파일이 아닙니다","가져오기 실패: 파일에 할 일 목록이 없습니다","가져오기 실패: 파일에 사용할 수 있는 할 일이 없습니다","가져오기는 현재 모든 할 일을 대체합니다, 계속하시겠습니까?","이미 가져옴","할 일 항목","파일 읽기 실패","목록이 아직 비어 있습니다","모든 할 일을 완료로 표시했습니다","현재 완료된 할 일이 없습니다","지워졌습니다","완료된 할 일 항목","목록은 이미 비어 있습니다","모두 지우시겠습니까","할 일 항목? 이 작업은 취소할 수 없습니다.","모든 할 일을 지웠습니다","현재: 라이트 (클릭하면 다크로 전환)","현재: 다크 (클릭하면 라이트로 전환)","{0}개 도구","{0}개","{0} 문자 / {1} B","총 {0}개 크기"],"fr":["Lynkpin Interactive Entertainment Information Technology Co., Ltd.","Logo LYNKPIN GAME","Accueil Lynkpin Toolbox","Changer de langue","Changer de thème (clair / sombre)","Changer de thème","Ouvrir les paramètres d'apparence","Écrivez ce que vous devez faire et appuyez sur Entrée pour ajouter","Nouvelle tâche","Importance et urgence des nouvelles tâches","Changer de vue","Filtrer les tâches","Rechercher une tâche","Mode de tri","Liste des tâches","Important et urgent","Important mais pas urgent","Urgent mais pas important","Ni important ni urgent","Fermer","Fermer les paramètres","Mode de thème","Couleur de thème prédéfinie","Par défaut","Couleur de thème par défaut","Bleu classique","Bleu ciel","Bleu profond","Indigo","Violet","Violette","Fuchsia","Rose foncé","Rouge vif","Rouge","Orange","Ambre","Vert olive","Vert","Émeraude","Cyan","Turquoise","Gris encre","Sélecteur de couleur du thème personnalisé","Valeur HEX du thème personnalisé","Taille des angles arrondis","Disposition compacte","Liste de tâches · Lynkpin Toolbox","Lynkpin Toolbox","Liste de tâches","Tous les outils ↗","Page de l'entreprise ↗","Thème","Paramètres","Les tâches ne sont conservées que dans le navigateur local, aucune donnée n'est téléchargée. Deux vues disponibles: liste et quadrants, classées par priorité « important / urgent », avec possibilité de cocher les tâches comme terminées, de filtrer et rechercher, de réorganiser par glisser-déposer, et d'importer/exporter pour sauvegarde en JSON / Markdown.","Tout terminer","Effacer les terminés","Exporter en JSON","Exporter en Markdown","Copier Markdown","Importer JSON","Tout effacer","Astuces d'utilisation","Important","Urgent","Ajouter","Liste","Quadrants","Tout","En cours","Terminé","Tri manuel","Par quadrant","Par date de création","Faire maintenant","Aucune tâche pour le moment, vous pouvez glisser les tâches ici","Planifié à faire","À gérer dès que possible","En parler plus tard","Pas encore de tâches, ajoutez-en une ci-dessus.","Double-cliquez sur le texte de la tâche pour modifier, appuyez sur Entrée pour enregistrer, Échap pour annuler.","Cliquez sur les étiquettes « Important » ou « Urgent » sur une tâche pour changer son quadrant à tout moment.","En mode « Quadrants », vous pouvez également glisser directement les tâches dans le quadrant correspondant.","En vue liste, si vous choisissez « Tri manuel », vous pouvez ajuster l'ordre des tâches par glisser-déposer.","Les données sont stockées dans le navigateur local, le nettoyage du cache ou le changement de navigateur entraînera une perte, il est recommandé d'exporter JSON pour sauvegarder les listes importantes.","Compris","Paramètres d'apparence","Actuel en vigueur: clair","Thème clair et foncé","Suivre le système","Clair","Sombre","Couleur du thème","Dériver automatiquement la couleur flottante et la couleur de fond douce","Cartes et contrôles","Réduire les marges et les espacements des cartes, montrer plus d'outils sur un écran","Restaurer par défaut","Terminé","Actuel:","(cliquez pour changer","Actuel en vigueur:","Réglages d'apparence par défaut rétablis","Échec de la sauvegarde: espace de stockage du navigateur insuffisant ou désactivé","Aucune tâche correspondante.","Pas de tâche en cours, tout est terminé.","Pas encore de tâches terminées.","Basculer le marquage important","Basculer le marquage urgent",", actuellement","Marqué","Non marqué","Marquer / retirer « Important »","Marquer / retirer « Urgent »","Maintenir pour faire glisser et ajuster l'ordre","Marquer comme non terminé","Marquer comme terminé","Double-cliquer pour modifier","Supprimer cette tâche","Déplacé vers «","1 tâche supprimée","1 tâche ajoutée","Contenu vide supprimé","# Liste de tâches","(Aucune tâche pour le moment)","La liste est encore vide, rien à exporter","Lynkpin Toolbox · Liste de tâches","JSON exporté","Markdown exporté","La liste est toujours vide, rien à copier","Markdown copié","Échec de la copie, veuillez sélectionner le texte manuellement pour copier","Échec de l'importation: ce n'est pas un fichier JSON valide","Échec de l'importation: le fichier ne contient pas de liste de tâches","Échec de l'importation: le fichier ne contient pas de tâches disponibles","L'importation remplacera toutes les tâches actuelles, voulez-vous continuer ?","Images importées","Tâche(s)","Échec de la lecture du fichier","La liste est toujours vide","Toutes les tâches ont été marquées comme terminées","Il n'y a actuellement aucune tâche terminée","Effacé","Tâche(s) terminée(s)","La liste est déjà vide","Voulez-vous vraiment tout effacer ?","Tâche(s) ? Cette action est irréversible.","Toutes les tâches ont été effacées","Actuel : clair (cliquer pour passer en sombre)","Actuel : sombre (cliquer pour passer en clair)","{0} outils","{0}","{0} caractères / {1} B","Total {0} tailles"],"de":["Lynkpin Interactive Entertainment Information Technology Co., Ltd.","LYNKPIN GAME Logo","Lynkpin Toolbox Startseite","Sprache wechseln","Thema wechseln (Hell/Dunkel)","Thema wechseln","Erscheinungseinstellungen öffnen","Schreibe auf, was zu tun ist, und drücke Enter, um hinzuzufügen","Neue Aufgabe erstellen","Die Wichtigkeit und Dringlichkeit neuer Aufgaben","Ansicht wechseln","Aufgaben filtern","Aufgaben suchen","Sortiermethode","Aufgabenliste","Wichtig und dringend","Wichtig, aber nicht dringend","Dringend, aber nicht wichtig","Weder wichtig noch dringend","Schließen","Einstellungen schließen","Themenmodus","Voreingestellte Themenfarbe","Standard","Standard-Themenfarbe","Klassisches Blau","Himmelblau","Tiefseeblau","Indigo","Lila","Veilchen","Magenta","Rosa","Karmesinrot","Rot","Orange","Bernstein","Olivgrün","Grün","Smaragd","Türkis","Türkisgrün","Tinten Grau","Benutzerdefinierter Themenfarbwähler","Benutzerdefinierte Themenfarbe HEX Wert","Eckenradius","Kompaktes Layout","To-do-Liste · Lynkpin Toolbox","Lynkpin Toolbox","To-do-Liste","Alle Werkzeuge ↗","Unternehmenshomepage ↗","Thema","Einstellungen","Aufgaben werden nur im lokalen Browser gespeichert, es werden keine Daten hochgeladen. Zwei Ansichten: Liste und Vier-Quadranten, Priorität nach „Wichtig / Dringend“, unterstützt das Abhaken, Filtern und Suchen, Drag & Drop zum Sortieren, sowie Import und Export von JSON / Markdown zur Sicherung.","Alle erledigt","Erledigte löschen","Als JSON exportieren","Markdown exportieren","Markdown kopieren","JSON importieren","Alle löschen","Tipps zur Nutzung","Wichtig","Dringend","Hinzufügen","Liste","Vier-Quadranten","Alle","In Bearbeitung","Abgeschlossen","Manuelle Sortierung","Nach Quadrant","Nach Erstellungszeit","Sofort erledigen","Keine Aufgaben vorhanden, Aufgaben können hierher gezogen werden","Geplant zu erledigen","Schnell bearbeiten","Bei Gelegenheit erledigen","Es gibt noch keine Aufgaben, füge zuerst oben eine hinzu.","Doppelklicken Sie auf den Aufgabentext, um ihn zu bearbeiten, Enter zum Speichern, Esc zum Abbrechen.","Klicken Sie auf die „Wichtig“- oder „Dringend“-Etiketten einer Aufgabe, um jederzeit den Quadranten zu ändern.","Nach Wechsel zur „Vier-Quadranten“-Ansicht können Aufgaben direkt in den entsprechenden Quadranten gezogen werden.","In der Listenansicht kann beim „Manuelle Sortierung“ ausgewählt werden, um die Reihenfolge per Drag & Drop anzupassen.","Daten werden im lokalen Browser gespeichert; Cache löschen oder Browser wechseln führt zu Datenverlust. Es wird empfohlen, wichtige Listen als JSON zu sichern.","Verstanden","Aussehen-Einstellungen","Aktuell aktiv: Hell","Heller/Dunkler Modus","System folgen","Hell","Dunkel","Themenfarbe","Schwebende und weiche Hintergrundfarben automatisch ableiten","Karten und Steuerelemente","Abstand zwischen Karten und Rändern verkleinern, um mehr Werkzeuge auf einer Seite anzuzeigen","Standardeinstellungen wiederherstellen","Fertig","Aktuell:","(Zum Wechseln klicken","Aktuell aktiv:","Die Standardeinstellungen wurden wiederhergestellt","Speichern fehlgeschlagen: Browserspeicher voll oder deaktiviert","Keine passenden Aufgaben.","Keine laufenden Aufgaben, alle erledigt.","Noch keine erledigten Aufgaben.","Wichtig-Markierung wechseln","Dringend-Markierung wechseln",", aktuell","Markiert","Nicht markiert","Markieren / Aufheben „Wichtig\"","Markieren / Aufheben „Dringend\"","Zum Anpassen der Reihenfolge gedrückt halten und ziehen","Als unerledigt markieren","Als erledigt markieren","Doppelklicken zum Bearbeiten","Diese Aufgabe löschen","In „ verschoben","1 Aufgabe gelöscht","1 Aufgabe hinzugefügt","Leerer Inhalt gelöscht","# Aufgabenliste","(Keine Aufgaben)","Die Liste ist noch leer, keine Inhalte zum Exportieren","Lynkpin Werkzeugkasten · Aufgabenliste","JSON exportiert","Markdown exportiert","Die Liste ist noch leer, es gibt keinen zu kopierenden Inhalt","Markdown kopiert","Kopieren fehlgeschlagen, bitte wählen Sie den Text manuell zum Kopieren aus","Import fehlgeschlagen: ist keine gültige JSON-Datei","Import fehlgeschlagen: Datei enthält keine To-Do-Liste","Import fehlgeschlagen: Datei enthält keine verfügbaren To-Dos","Der Import wird alle aktuellen To-Dos ersetzen, fortfahren?","Importiert","To-Do-Elemente","Datei konnte nicht gelesen werden","Die Liste ist noch leer","Alle To-Dos als erledigt markiert","Zurzeit gibt es keine erledigten To-Dos","Gelöscht","Erledigte To-Do-Elemente","Die Liste ist bereits leer","Alle löschen bestätigen","To-Do-Elemente? Diese Aktion kann nicht rückgängig gemacht werden.","Alle To-Dos gelöscht","Aktuell: hell (klicken für dunkel)","Aktuell: dunkel (klicken für hell)","{0} Werkzeuge","{0}","{0} Zeichen / {1} B","Insgesamt {0} Größen"],"es":["Lynkpin Interactive Entertainment Information Technology Co., Ltd.","Logotipo de LYNKPIN GAME","Inicio de Lynkpin Toolbox","Cambiar idioma","Cambiar tema (claro / oscuro)","Cambiar tema","Abrir configuración de apariencia","Escribe lo que tienes que hacer y presiona Enter para agregar","Nueva tarea pendiente","Importancia y urgencia de las nuevas tareas pendientes","Cambiar vista","Filtrar tareas pendientes","Buscar tareas pendientes","Ordenar por","Lista de tareas","Importante y urgente","Importante pero no urgente","Urgente pero no importante","Ni importante ni urgente","Cerrar","Cerrar configuración","Modo tema","Color de tema predefinido","Predeterminado","Color de tema predeterminado","Azul clásico","Azul cielo","Azul profundo del mar","añil","morado","violeta","magenta","fucsia","Escarlata","rojo","naranja","ámbar","Verde oliva","verde","jade","Azul verdoso","Turquesa","Gris tinta","Selector de color de tema personalizado","Valor HEX del color de tema personalizado","Tamaño del radio","Diseño compacto","Lista de tareas · Lynkpin Toolbox","Lynkpin Toolbox","Lista de tareas","Todas las herramientas ↗","Página principal de la empresa ↗","Tema","Configuración","Las tareas pendientes solo se guardan en el navegador local, sin subir ningún dato. Dos vistas: lista y cuadrante, clasificando la prioridad según \"importancia / urgencia\", soporta marcar como completado, filtrar y buscar, ordenar por arrastrar y soltar, y permite importar y exportar respaldo en JSON / Markdown.","Todo completado","Borrar completados","Exportar JSON","Exportar Markdown","Copiar Markdown","Importar JSON","Borrar todo","Consejos de uso","Importante","Urgente","Agregar","Lista","Cuadrante","Todo","En progreso","Completada","Orden manual","Por cuadrante","Por fecha de creación","Hacer ahora","No hay tareas, puedes arrastrar tareas aquí","Planear hacer","Procesar lo antes posible","Decirlo cuando haya tiempo","Aún no hay tareas pendientes, primero agrega una desde arriba.","Haz doble clic en el texto de la tarea para modificarlo, Enter para guardar, Esc para cancelar.","Haz clic en las etiquetas \"Importante\" o \"Urgente\" en una tarea para cambiar en cualquier momento el cuadrante al que pertenece.","Al cambiar a la vista \"Cuadrante\", también puedes arrastrar la tarea directamente al cuadrante correspondiente.","En la vista de lista, al seleccionar \"Orden manual\" como método de ordenación, puedes arrastrar para ajustar el orden.","Los datos se almacenan en el navegador local, limpiar la caché o cambiar de navegador causará pérdida; se recomienda exportar JSON para respaldos importantes.","Entendido","Configuración de apariencia","Actualmente activo: Claro","Tema claro/oscuro","Seguir al sistema","Claro","Oscuro","Color del tema","Derivar automáticamente color flotante y color suave","Tarjetas y controles","Reducir el espacio en blanco y el espacio entre tarjetas, mostrar más herramientas en una pantalla","Restaurar predeterminado","Completo","Actual:","(Haz clic para cambiar","Actualmente activo:","Se han restaurado los ajustes de apariencia predeterminados","Error al guardar: espacio de almacenamiento del navegador insuficiente o deshabilitado","No hay tareas coincidentes.","No hay tareas en curso, todo completado.","Todavía no hay tareas completadas.","Cambiar marca de importancia","Cambiar marca de urgencia",", actualmente","Marcado","No marcado","Marcar / Desmarcar como \"Importante\"","Marcar / Desmarcar como \"Urgente\"","Mantén presionado y arrastra para ajustar el orden","Marcar como no completado","Marcar como completado","Doble clic para modificar","Eliminar esta tarea","Movido a \"","1 tarea eliminada","1 tarea agregada","Contenido vacío eliminado","# Lista de tareas","(No hay tareas)","La lista sigue vacía, no hay contenido para exportar","Caja de herramientas Lynkpin · Lista de tareas","JSON exportado","Markdown exportado","La lista sigue vacía, no hay contenido para copiar","Markdown copiado","Error al copiar, por favor seleccione el texto manualmente","Importación fallida: no es un archivo JSON válido","Importación fallida: el archivo no contiene lista de tareas","Importación fallida: el archivo no contiene tareas disponibles","La importación reemplazará todas las tareas actuales, ¿desea continuar?","Importado","Tarea pendiente","Error al leer el archivo","La lista sigue vacía","Todas las tareas han sido marcadas como completadas","Actualmente no hay tareas completadas","Se ha borrado","Tareas completadas","La lista ya está vacía","¿Seguro que desea borrar todo?","Tarea pendiente? Esta acción no se puede deshacer.","Todas las tareas se han borrado","Actual: claro (clic para cambiar a oscuro)","Actual: oscuro (clic para cambiar a claro)","{0} herramientas","{0}","{0} caracteres / {1} B","Total {0} tamaños"],"pt":["Lynkpin Interactive Entertainment Information Technology Co., Ltd.","Logotipo da LYNKPIN GAME","Início do Lynkpin Toolbox","Alterar idioma","Alternar tema (claro / escuro)","Alternar tema","Abrir configurações de aparência","Escreva o que precisa fazer e pressione Enter para adicionar","Nova tarefa","Importância e urgência das novas tarefas","Alternar visão","Filtrar tarefas","Pesquisar tarefas","Modo de classificação","Lista de tarefas","Importante e urgente","Importante, mas não urgente","Urgente, mas não importante","Nem importante nem urgente","Fechar","Fechar configurações","Modo de tema","Cores de tema predefinidas","Padrão","Cor de tema padrão","Azul clássico","Azul céu","Azul profundo","Índigo","Roxo","Violeta","Magenta","Rosa","Vermelho escuro","Vermelho","Laranja","Âmbar","Verde oliva","Verde","Esmeralda","Azul","Verde-azulado","Cinza escuro","Seletor de cor do tema personalizado","Valor HEX da cor do tema personalizado","Tamanho do canto arredondado","Layout compacto","Lista de tarefas · Lynkpin Toolbox","Lynkpin Toolbox","Lista de tarefas","Todas as ferramentas ↗","Página inicial da empresa ↗","Tema","Configurações","As tarefas só são salvas no navegador do dispositivo, sem enviar nenhum dado. Dois modos de visualização: lista e quatro quadrantes, com prioridade definida por \"importante/urgente\", suportando marcar como concluído, filtrar, pesquisar, arrastar para ordenar e possibilitando importar e exportar backups em JSON / Markdown.","Tudo concluído","Limpar concluídos","Exportar JSON","Exportar Markdown","Copiar Markdown","Importar JSON","Limpar tudo","Dicas de uso","Importante","Urgente","Adicionar","Lista","Quatro quadrantes","Tudo","Em andamento","Concluído","Ordenação manual","Por quadrante","Por data de criação","Fazer agora","Sem tarefas, você pode arrastar tarefas para cá","Planejar para fazer","Tratar o quanto antes","Fazer quando tiver tempo","Ainda não há tarefas, adicione uma acima primeiro.","Clique duas vezes no texto da tarefa para editar, pressione Enter para salvar, Esc para cancelar.","Clique nas etiquetas \"Importante\" ou \"Urgente\" na tarefa para alterar a qual quadrante ela pertence a qualquer momento.","Ao mudar para a visualização \"Quatro quadrantes\", também é possível arrastar a tarefa diretamente para o quadrante correspondente.","Na visualização de lista, ao escolher \"Ordenação manual\", você pode arrastar para ajustar a ordem.","Os dados estão armazenados apenas no navegador; limpar o cache ou trocar de navegador fará com que sejam perdidos. É recomendado exportar JSON como backup de listas importantes.","Entendi","Configurações de aparência","Ativo atualmente: Claro","Tema claro e escuro","Seguir o sistema","Claro","Escuro","Cor do tema","Gerar automaticamente cor de destaque e fundo suave","Cartões e controles","Reduzir margens e espaçamento entre cartões, mostrar mais ferramentas em uma tela","Restaurar padrão","Concluído","Atual:","(clique para alternar","Ativo atualmente:","As configurações de aparência foram restauradas para o padrão","Falha ao salvar: espaço de armazenamento do navegador insuficiente ou desativado","Nenhuma tarefa correspondente.","Nenhuma tarefa em andamento, tudo concluído.","Ainda não há tarefas concluídas.","Alternar marcação de importância","Alternar marcação de urgência",", atual","Marcado","Não marcado","Marcar / Desmarcar \"Importante\"","Marcar / Desmarcar \"Urgente\"","Segure e arraste para ajustar a ordem","Marcar como não concluído","Marcar como concluído","Clique duas vezes para editar","Excluir esta tarefa","Movido para \"","1 tarefa excluída","1 tarefa adicionada","Conteúdo vazio foi excluído","# Lista de Tarefas","(Nenhuma tarefa no momento)","A lista ainda está vazia, nada para exportar","Caixa de ferramentas Lynkpin · Lista de Tarefas","JSON exportado","Markdown exportado","A lista ainda está vazia, não há conteúdo para copiar","Markdown copiado","Falha ao copiar, por favor selecione o texto manualmente para copiar","Falha ao importar: não é um arquivo JSON válido","Falha ao importar: o arquivo não contém lista de tarefas","Falha ao importar: nenhum item de tarefa disponível no arquivo","A importação substituirá todas as tarefas atuais, tem certeza de que deseja continuar?","Importado","item de tarefa","Falha ao ler o arquivo","A lista ainda está vazia","Todas as tarefas foram marcadas como concluídas","Não há tarefas concluídas no momento","Limpo","item de tarefa concluída","A lista já está vazia","Tem certeza de que deseja limpar todas","itens de tarefa? Esta ação não pode ser desfeita.","Todas as tarefas foram limpas","Atual: claro (clique para mudar para escuro)","Atual: escuro (clique para mudar para claro)","{0} ferramentas","{0} unidades","{0} caracteres / {1} B","Total de {0} tamanhos"],"it":["Lynkpin Interactive Entertainment Information Technology Co., Ltd.","Logo LYNKPIN GAME","Home di Lynkpin Toolbox","Cambia lingua","Cambia tema (chiaro / scuro)","Cambia tema","Apri impostazioni aspetto","Scrivi ciò che devi fare e premi Invio per aggiungere","Nuovo task","Importanza e urgenza dei nuovi To-Do","Cambia vista","Filtra task","Cerca task","Modalità di ordinamento","Elenco task","Importante e urgente","Importante non urgente","Urgente non importante","Non importante né urgente","Chiudi","Chiudi impostazioni","Modalità tema","Colori tema preimpostati","Predefinito","Colore tema predefinito","Blu classico","Blu cielo","Blu profondo","Indaco","Viola","Violetto","Fucsia","Rosa acceso","Rosso intenso","Rosso","Arancione","Ambra","Verde oliva","Verde","Smeraldo","Ciano","Blu-verde","Grigio inchiostro","Selettore colore tema personalizzato","Valore HEX del tema personalizzato","Dimensione angolo arrotondato","Layout compatto","Lista delle attività · Lynkpin Toolbox","Lynkpin Toolbox","Lista delle attività","Tutti gli strumenti ↗","Pagina aziendale ↗","Tema","Impostazioni","I To-Do vengono salvati solo nel browser locale, senza caricare alcun dato. Visualizzazione a lista e a quattro quadranti, suddivisa in priorità secondo 'Importante / Urgente', con supporto per completamento, filtraggio e ricerca, trascinamento per ordinare, e possibilità di importare ed esportare backup in JSON / Markdown.","Tutto completato","Cancella completati","Esporta JSON","Esporta in Markdown","Copia Markdown","Importa JSON","Svuota tutto","Suggerimenti","Importante","Urgente","Aggiungi","Lista","Quattro quadranti","Tutto","In corso","Completato","Ordinamento manuale","Per quadrante","Per data di creazione","Fallo subito","Nessun compito, puoi trascinarne uno qui","Programmare per fare","Gestire il prima possibile","Fai quando hai tempo","Ancora nessun task, aggiungi uno in alto.","Fai doppio clic sul testo del compito per modificare, premi Invio per salvare, Esc per annullare.","Tocca le etichette 'Importante' o 'Urgente' sul compito per cambiare immediatamente il quadrante in cui si trova.","Passando alla visualizzazione 'Quattro quadranti', puoi anche trascinare direttamente il compito nel quadrante corrispondente.","Nella visualizzazione a lista, scegliendo 'Ordinamento manuale' puoi trascinare per modificare l'ordine.","I dati sono salvati nel browser locale; cancellare la cache o cambiare browser comporterà la perdita dei dati. Si consiglia di esportare l'elenco JSON per fare il backup dei contenuti importanti.","Capito","Impostazioni aspetto","Attivo corrente: Chiaro","Tema chiaro o scuro","Segui il sistema","Chiaro","Scuro","Colore tema","Genera automaticamente colore hover e colore di sfondo morbido","Schede e controlli","Riduci spazi bianchi e distanza tra le schede, mostra più strumenti a schermo","Ripristina predefinito","Completa","Corrente:","(Clicca per cambiare","Attivo corrente:","Impostazioni dell'aspetto predefinito ripristinate","Salvataggio fallito: spazio di archiviazione del browser insufficiente o disabilitato","Nessuna attività corrispondente.","Nessuna attività in corso, tutto completato.","Ancora nessun compito completato.","Alterna etichetta importante","Alterna etichetta urgente",", attuale","Etichettato","Non etichettato","Etichetta / rimuovi 'Importante'","Etichetta / rimuovi 'Urgente'","Tieni premuto e trascina per cambiare l'ordine","Segna come non completato","Segna come completato","Doppio clic per modificare","Elimina questo compito","Spostato in '","1 compito eliminato","1 compito aggiunto","Contenuto vuoto eliminato","# Elenco delle attività","(Ancora nessuna attività)","L'elenco è ancora vuoto, nessun contenuto da esportare","Lynkpin Toolbox · Elenco delle attività","JSON esportato","Esportato in Markdown","La lista è ancora vuota, nessun contenuto da copiare","Markdown copiato","Copia fallita, selezionare manualmente il testo per copiare","Importazione fallita: il file non è un JSON valido","Importazione fallita: il file non contiene elenchi di cose da fare","Importazione fallita: il file non contiene cose da fare disponibili","L'importazione sostituirà tutte le cose da fare attuali, vuoi continuare?","Importate","compito","Lettura del file fallita","La lista è ancora vuota","Tutte le cose da fare sono state contrassegnate come completate","Attualmente non ci sono cose da fare completate","Pulito","compito completato","La lista è già vuota","Confermi di voler svuotare tutto","compito da fare? Questa operazione non può essere annullata.","Tutte le cose da fare sono state svuotate","Attuale: chiaro (clicca per passare a scuro)","Attuale: scuro (clicca per passare a chiaro)","{0} strumenti","{0}","{0} caratteri / {1} B","Totale {0} dimensioni"],"ru":["Lynkpin Interactive Entertainment Information Technology Co., Ltd.","Логотип LYNKPIN GAME","Главная Lynkpin Toolbox","Сменить язык","Переключить тему (светлая / тёмная)","Переключить тему","Открыть настройки внешнего вида","Введите задачу и нажмите Enter для добавления","Создать задачу","Новые задачи по важности и срочности","Переключить вид","Фильтр задач","Поиск задач","Сортировка","Список задач","Важно и срочно","Важно, но не срочно","Срочно, но не важно","Не важно и не срочно","Закрыть","Закрыть настройки","Режим темы","Предустановленные цвета темы","По умолчанию","Цвет темы по умолчанию","Классический синий","Небесно-голубой","Глубокий синий","Индиго","Фиолетовый","Фиалковый","Маджента","Розовый","Алый","Красный","Оранжевый","Янтарный","Оливково-зелёный","Зелёный","Изумрудный","Голубой","Бирюзовый","Темно-серый","Настраиваемый выбор цвета темы","HEX значение настраиваемого цвета темы","Размер скругления углов","Компактная компоновка","Список задач · Lynkpin Toolbox","Lynkpin Toolbox","Список задач","Все инструменты ↗","Главная страница компании ↗","Тема","Настройки","Задачи сохраняются только в браузере на устройстве, данные не отправляются. Доступны два вида: список и четыре квадранта, приоритет определяется по «важно / срочно», поддерживается отметка выполнения, фильтр поиска, перетаскивание для сортировки, а также импорт и экспорт резервных копий в формате JSON / Markdown.","Всё выполнено","Очистить выполненные","Экспорт JSON","Экспортировать Markdown","Копировать Markdown","Импортировать JSON","Очистить все","Подсказки","Важно","Срочно","Добавить","Список","Четыре квадранта","все","В процессе","Завершено","Сортировка вручную","По квадрантам","По дате создания","Сделать немедленно","Нет задач, сюда можно перетащить задачи","Планирую сделать","Обработать как можно скорее","Сделаю позже","Ещё нет задач, сначала создайте одну сверху.","Дважды щёлкните по тексту задачи, чтобы изменить, Enter для сохранения, Esc для отмены.","Нажмите на метки «Важно» или «Срочно» на задаче, чтобы в любой момент изменить её квадрант.","После переключения на вид «четыре квадранта» задачи можно прямо перетаскивать в соответствующий квадрант.","В списке, при выборе «ручной сортировки», порядок задач можно менять перетаскиванием.","Данные хранятся в браузере на устройстве; очистка кэша или смена браузера приведет к их потере, рекомендуется экспортировать JSON для резервного копирования.","Понял","Настройки внешнего вида","Текущее: светлая тема","Светлая/темная тема","Следовать системе","Светлая","Темная","Цвет темы","Автоматически создавать цвета при наведении и мягкие цвета фона","Карточки и элементы управления","Уменьшить отступы и расстояние между карточками, чтобы разместить больше инструментов на одном экране","Восстановить по умолчанию","Готово","Текущее:","(нажмите для переключения","Текущее:","Восстановлены настройки внешнего вида по умолчанию","Сохранение не удалось: недостаточно места для хранения в браузере или оно отключено","Соответствующих задач нет.","Нет текущих задач, все выполнены.","Пока нет выполненных задач.","Переключить важную метку","Переключить срочную метку",", текущий","Отмечено","Не отмечено","Отметить / снять «Важное»","Отметить / снять «Срочное»","Удерживайте и перетаскивайте для изменения порядка","Отметить как невыполненное","Отметить как выполненное","Дважды щёлкните для изменения","Удалить эту задачу","Перемещено в «","Удалена 1 задача","Добавлена 1 задача","Пустое содержимое удалено","# Список задач","(пока нет задач)","Список всё ещё пуст, нет содержимого для экспорта","Инструменты Lynkpin · Список задач","JSON экспортирован","Markdown экспортирован","Список всё ещё пуст, нет содержимого для копирования","Скопирован Markdown","Не удалось скопировать, пожалуйста, выберите текст вручную для копирования","Не удалось импортировать: Это не действительный JSON-файл","Не удалось импортировать: В файле нет списка дел","Не удалось импортировать: В файле нет доступных дел","Импорт заменит все текущие дела, продолжить?","Импортировано","дело","Не удалось прочитать файл","Список всё ещё пуст","Все дела отмечены как выполненные","В данный момент нет выполненных дел","Очищено","Выполненные дела","Список уже пуст","Подтвердить очистку всех дел?","дел? Это действие необратимо.","Все дела очищены","Сейчас: светлая (нажмите, чтобы переключить на тёмную)","Сейчас: тёмная (нажмите, чтобы переключить на светлую)","{0} инструментов","{0} штук","{0} символов / {1} B","Всего {0} размеров"],"uk":["Lynkpin Interactive Entertainment Information Technology Co., Ltd.","Логотип LYNKPIN GAME","Головна Lynkpin Toolbox","Змінити мову","Змінити тему (світла / темна)","Змінити тему","Відкрити налаштування зовнішнього вигляду","Запишіть, що потрібно зробити, натисніть Enter, щоб додати","Нова задача","Нові справи, що важливі та термінові","Перемкнути вид","Фільтр задач","Пошук задач","Сортування","Список задач","Важливо і терміново","Важливо, не терміново","Терміново, не важливо","Не важливо і не терміново","Закрити","Закрити налаштування","Режим теми","Попередньо встановлені кольори теми","За замовчуванням","Колір теми за замовчуванням","Класичний синій","Небесно-блакитний","Темно-синій","Індиго","Фіолетовий","Фіалковий","Малиновий","Рожевий","Яскраво-червоний","Червоний","Помаранчевий","бурштиновий","Оливково-зелений","Зелений","Смарагдовий","Блакитний","Тіффані","Темно-сірий","Вибір кольору теми користувача","HEX-значення кольору теми користувача","Розмір заокруглення","Компактне розташування","Список завдань · Lynkpin Toolbox","Lynkpin Toolbox","Список завдань","Усі інструменти ↗","Головна сторінка компанії ↗","Тема","Налаштування","Справи зберігаються лише у браузері пристрою, жодні дані не завантажуються. Доступні два види перегляду: список та чотири квадранти, пріоритет визначається за «Важливість / Терміновість», підтримується відмітка виконаних, фільтрація та пошук, перетягування для сортування та можливість імпорту/експорту у форматі JSON / Markdown.","Усе виконано","Очистити виконане","Експорт JSON","Експортувати в Markdown","Копіювати Markdown","Імпортувати JSON","Очистити всі","Підказки","Важливо","Терміново","Додати","Список","Чотири квадранти","весь","В процесі","Виконано","Ручне сортування","За квадрантами","За датою створення","Робити зараз","Немає задач, ви можете перетягнути сюди задачі","Планую виконати","Виконати якнайшвидше","Поговоримо, коли буде час","Ще немає задач, спочатку додайте одну зверху.","Двічі клацніть по тексту завдання, щоб змінити його, натисніть Enter для збереження, Esc для скасування.","Натискаючи на мітки «Важливо» та «Терміново» на задачі, можна змінити її квадрант у будь-який час.","У режимі «Чотири квадранти», також можна перетягувати задачі безпосередньо у відповідний квадрант.","У вигляді списку, при виборі сортування «ручне сортування», можна перетягувати для впорядкування послідовності.","Дані зберігаються у браузері на пристрої, очистка кешу або зміна браузера призведе до втрати, важливі списки рекомендується експортувати у JSON для резервного копіювання.","Зрозумів","Налаштування зовнішнього вигляду","Поточне застосування: світла тема","Темна і світла тема","Слідувати системі","Світла","Темна","Колір теми","Автоматичне виведення колірного ефекту при наведенні та м’який фон","Карти та елементи управління","Зменшити поля та відстань між картками, щоб показати більше інструментів на одному екрані","Відновити стандартні налаштування","Завершити","Поточне:","(клік для перемикання","Поточне застосування:","Відновлено налаштування зовнішнього вигляду за замовчуванням","Помилка збереження: недостатньо місця для зберігання у браузері або воно вимкнене","Не знайдено жодного виконуваного завдання.","Немає незавершених завдань, усе виконано.","Ще немає виконаних завдань.","Перемкнути важливу мітку","Перемкнути термінову мітку",", поточний","Вже позначено","Не позначено","Позначити / Зняти «Важливо»","Позначити / Зняти «Терміново»","Утримуйте і перетягуйте, щоб змінити порядок","Позначити як незавершене","Позначити як виконане","Двічі клацніть для редагування","Видалити це завдання","Переміщено в «","Видалено 1 завдання","Додано 1 завдання","Порожній вміст видалено","# Список завдань","(немає завдань)","Список все ще порожній, нічого для експорту немає","Лінгпін інструментальний набір · Список завдань","JSON експортовано","Markdown експортовано","Список все ще порожній, немає нічого для копіювання","Скопійовано у форматі Markdown","Не вдалося скопіювати, будь ласка, виберіть текст вручну","Не вдалося імпортувати: файл не є дійсним JSON","Не вдалося імпортувати: у файлі немає списку справ","Не вдалося імпортувати: у файлі немає доступних справ","Імпорт замінить усі поточні справи, продовжити?","Вже імпортовано","справа","Не вдалося прочитати файл","Список все ще порожній","Позначено всі справи як виконані","Зараз немає виконаних справ","Очистити","виконані справи","Список вже порожній","Впевнені, що хочете очистити всі","справи? Цю дію не можна скасувати.","Очистити всі справи","Зараз: світла (натисніть, щоб перемкнути на темну)","Зараз: темна (натисніть, щоб перемкнути на світлу)","{0} інструментів","{0} штук","{0} символів / {1} B","Всього {0} розмірів"],"th":["Lynkpin Interactive Entertainment Information Technology Co., Ltd.","โลโก้ LYNKPIN GAME","หน้าแรก Lynkpin Toolbox","สลับภาษา","สลับธีม (สว่าง / มืด)","สลับธีม","เปิดการตั้งค่าลักษณะ","พิมพ์สิ่งที่ต้องทำ แล้วกด Enter เพื่อเพิ่ม","รายการที่ต้องทำใหม่","งานสำคัญและเร่งด่วนใหม่","สลับมุมมอง","กรองรายการที่ต้องทำ","ค้นหารายการที่ต้องทำ","วิธีจัดเรียง","รายการที่ต้องทำ","สำคัญและเร่งด่วน","สำคัญแต่ไม่เร่งด่วน","เร่งด่วนแต่ไม่สำคัญ","ไม่สำคัญและไม่เร่งด่วน","ปิด","ปิดการตั้งค่า","โหมดธีม","สีธีมที่ตั้งล่วงหน้า","ค่าเริ่มต้น","สีธีมเริ่มต้น","สีน้ำเงินคลาสสิก","สีน้ำเงินท้องฟ้า","สีน้ำเงินเข้ม","สีน้ำเงินคราม","สีม่วง","สีม่วงอ่อน","สีม่วงแดง","สีแดงกุหลาบ","สีแดงสด","สีแดง","สีส้ม","สีอำพัน","สีเขียวมะกอก","สีเขียว","สีมรกต","สีน้ำเงิน","สีฟ้าอมเขียว","สีเทาเข้ม","ตัวเลือกสีธีมกำหนดเอง","ค่า HEX ของสีธีมกำหนดเอง","ขนาดมุมโค้ง","เค้าโครงแบบกระชับ","รายการที่ต้องทำ · Lynkpin Toolbox","Lynkpin Toolbox","รายการที่ต้องทำ","เครื่องมือทั้งหมด ↗","หน้าแรกของบริษัท ↗","ธีม","การตั้งค่า","งานจะถูกบันทึกเฉพาะในเบราว์เซอร์ของเครื่องนี้ ไม่อัปโหลดข้อมูลใด ๆ มีมุมมองเป็นรายชื่อและสี่ส่วน แบ่งลำดับความสำคัญตาม \"สำคัญ / เร่งด่วน\" รองรับการทำเครื่องหมายว่าเสร็จแล้ว การกรองค้นหา การลากแล้ววางจัดลำดับ และสามารถนำเข้าและส่งออกสำรองเป็น JSON / Markdown","ทำทั้งหมดแล้ว","ล้างสิ่งที่ทำเสร็จแล้ว","ส่งออกเป็น JSON","ส่งออกเป็น Markdown","คัดลอก Markdown","นำเข้า JSON","ล้างทั้งหมด","คำแนะนำการใช้งาน","สำคัญ","เร่งด่วน","เพิ่ม","รายการ","สี่ส่วน","ทั้งหมด","กำลังดำเนินการ","เสร็จแล้ว","จัดเรียงด้วยมือ","ตามส่วน","ตามวันเวลาที่สร้าง","ทำทันที","ยังไม่มีงาน ลากงานมาวางที่นี่ได้","วางแผนจะทำ","จัดการโดยเร็ว","ค่อยทำเมื่อมีเวลา","ยังไม่มีงานที่ต้องทำ ลองเพิ่มรายการข้างบนก่อน","ดับเบิลคลิกที่ข้อความงานเพื่อแก้ไข, กด Enter เพื่อบันทึก, Esc เพื่อยกเลิก","คลิกที่ป้าย \"สำคัญ\" หรือ \"เร่งด่วน\" บนงาน สามารถเปลี่ยนส่วนของมันได้ตลอดเวลา","เมื่อตัดไปยังมุมมอง \"สี่ส่วน\" ยังสามารถลากงานไปยังส่วนที่ตรงกันได้โดยตรง","ในมุมมองรายการ เมื่อเลือกวิธีการเรียงลำดับเป็น \"เรียงลำดับด้วยมือ\" สามารถลากเพื่อปรับลำดับได้","ข้อมูลจะเก็บอยู่ในเบราว์เซอร์ของเครื่อง, ล้างแคชหรือเปลี่ยนเบราว์เซอร์จะทำให้ข้อมูลหาย, รายการสำคัญแนะนำให้ส่งออก JSON เพื่อสำรอง","รู้แล้ว","การตั้งค่าหน้าตา","ใช้งานปัจจุบัน: สีอ่อน","ธีมเข้ม-อ่อน","ตามระบบ","สีอ่อน","สีเข้ม","สีธีม","สร้างสีลอยและสีพื้นอ่อนโดยอัตโนมัติ","การ์ดและเครื่องควบคุม","ลดช่องว่างและระยะระหว่างการ์ด แสดงเครื่องมือมากขึ้นในหน้าจอเดียว","คืนค่าเริ่มต้น","เสร็จสิ้น","ปัจจุบัน:","(คลิกเพื่อสลับ","ใช้งานปัจจุบัน:","ได้คืนค่าเป็นการตั้งค่ารูปลักษณ์เริ่มต้นแล้ว","บันทึกล้มเหลว: พื้นที่เก็บข้อมูลในเบราว์เซอร์ไม่เพียงพอหรือถูกปิดใช้งาน","ไม่พบสิ่งที่ต้องทำที่ตรงกัน","ไม่มีสิ่งที่กำลังทำอยู่, ทำทั้งหมดเสร็จแล้ว","ยังไม่มีงานที่ทำเสร็จแล้ว","สลับเครื่องหมายสำคัญ","สลับเครื่องหมายด่วน",", ปัจจุบัน","ถูกทำเครื่องหมาย","ยังไม่ได้ทำเครื่องหมาย","ทำเครื่องหมาย / ยกเลิก \"สำคัญ\"","ทำเครื่องหมาย / ยกเลิก \"ด่วน\"","กดค้างแล้วลากเพื่อปรับลำดับ","ทำเครื่องหมายว่า ยังไม่เสร็จ","ทำเครื่องหมายว่า เสร็จแล้ว","ดับเบิลคลิกเพื่อแก้ไข","ลบรายการสิ่งที่ต้องทำนี้","ถูกย้ายไปที่ \"","ลบสิ่งที่ต้องทำ 1 รายการแล้ว","เพิ่มสิ่งที่ต้องทำ 1 รายการแล้ว","ลบเนื้อหาว่างแล้ว","# รายการสิ่งที่ต้องทำ","(ยังไม่มีสิ่งที่ต้องทำ)","รายการยังว่าง, ไม่มีเนื้อหาที่สามารถส่งออกได้","Lynkpin Toolbox · รายการสิ่งที่ต้องทำ","ส่งออก JSON แล้ว","ส่งออกเป็น Markdown แล้ว","รายการยังว่าง ไม่มีเนื้อหาที่สามารถคัดลอกได้","คัดลอก Markdown แล้ว","คัดลอกล้มเหลว กรุณาเลือกข้อความด้วยตนเองเพื่อคัดลอก","นำเข้าล้มเหลว: ไม่ใช่ไฟล์ JSON ที่ถูกต้อง","นำเข้าล้มเหลว: ไฟล์ไม่มีรายการที่ต้องทำ","นำเข้าล้มเหลว: ไฟล์ไม่มีรายการที่ต้องทำที่ใช้ได้","การนำเข้าจะทำให้รายการที่ต้องทำทั้งหมดในปัจจุบันถูกแทนที่ คุณแน่ใจว่าต้องการดำเนินการต่อหรือไม่?","นำเข้าภาพแล้ว","รายการที่ต้องทำ","อ่านไฟล์ล้มเหลว","รายการยังว่าง","ได้ทำเครื่องหมายรายการที่ต้องทำทั้งหมดว่าเสร็จแล้ว","ตอนนี้ไม่มีรายการที่เสร็จแล้ว","ได้ล้างแล้ว","รายการที่เสร็จแล้ว","รายการว่างแล้ว","แน่ใจว่าจะล้างทั้งหมดหรือไม่","จำนวนรายการที่ต้องทำ? การดำเนินการนี้ไม่สามารถยกเลิกได้","ได้ล้างรายการที่ต้องทำทั้งหมดแล้ว","ปัจจุบัน: สว่าง (คลิกเพื่อสลับเป็นมืด)","ปัจจุบัน: มืด (คลิกเพื่อสลับเป็นสว่าง)","{0} เครื่องมือ","{0} รายการ","{0} ตัวอักษร / {1} B","รวม {0} ขนาด"],"vi":["Lynkpin Interactive Entertainment Information Technology Co., Ltd.","Logo LYNKPIN GAME","Trang chủ Lynkpin Toolbox","Chuyển ngôn ngữ","Chuyển chủ đề (Sáng / Tối)","Chuyển chủ đề","Mở cài đặt giao diện","Viết những việc cần làm, nhấn Enter để thêm","Tạo công việc mới","Công việc chưa làm có quan trọng và khẩn cấp","Chuyển đổi chế độ xem","Lọc công việc","Tìm kiếm công việc","Cách sắp xếp","Danh sách công việc","Quan trọng và khẩn cấp","Quan trọng không khẩn cấp","Khẩn cấp không quan trọng","Không quan trọng không khẩn cấp","Đóng","Đóng cài đặt","Chế độ chủ đề","Màu chủ đề mặc định","Mặc định","Màu chủ đề mặc định","Xanh lam cổ điển","Xanh da trời","Xanh biển sâu","Chàm","Tím","Tím nhạt","Hồng đỏ","Hồng đậm","Đỏ tươi","Đỏ","Cam","Hổ phách","Xanh ô liu","Xanh lá","Ngọc lục bảo","Xanh lam","Xanh lam ngọc","Xám mực","Bộ chọn màu chủ đề tùy chỉnh","Giá trị HEX màu chủ đề tùy chỉnh","Kích thước bo góc","Bố cục gọn gàng","Danh sách việc cần làm · Lynkpin Toolbox","Lynkpin Toolbox","Danh sách việc cần làm","Tất cả công cụ ↗","Trang chủ công ty ↗","Chủ đề","Cài đặt","Công việc chỉ được lưu trên trình duyệt máy tính, không tải lên dữ liệu nào. Hai chế độ xem: danh sách và bốn ô, phân loại ưu tiên theo \"Quan trọng / Khẩn cấp\", hỗ trợ đánh dấu hoàn thành, lọc tìm kiếm, kéo thả sắp xếp, và có thể nhập/xuất dữ liệu sao lưu JSON / Markdown.","Hoàn tất tất cả","Xóa đã hoàn thành","Xuất JSON","Xuất Markdown","Sao chép Markdown","Nhập JSON","Xóa tất cả","Mẹo sử dụng","Quan trọng","Khẩn cấp","Thêm","Danh sách","Bốn ô","Tất cả","Đang tiến hành","Đã hoàn thành","Sắp xếp thủ công","Theo ô","Theo thời gian tạo","Làm ngay","Hiện chưa có nhiệm vụ, bạn có thể kéo nhiệm vụ vào đây","Dự định làm","Xử lý sớm","Khi có thời gian","Chưa có công việc nào, hãy thêm một công việc ở phía trên.","Nhấp đúp vào văn bản nhiệm vụ để chỉnh sửa, nhấn Enter để lưu, Esc để hủy.","Nhấn vào nhãn \"Quan trọng\" hoặc \"Khẩn cấp\" trên nhiệm vụ để thay đổi ô mà nó thuộc.","Chuyển sang chế độ xem \"Bốn ô\", bạn còn có thể kéo nhiệm vụ trực tiếp vào ô tương ứng.","Trong chế độ xem danh sách, khi chọn \"Sắp xếp thủ công\", có thể kéo thả để điều chỉnh thứ tự.","Dữ liệu tồn tại trên trình duyệt cục bộ, xóa bộ nhớ đệm hoặc đổi trình duyệt sẽ mất, nên xuất JSON sao lưu danh sách quan trọng.","Biết rồi","Cài đặt giao diện","Hiện áp dụng: Sáng","Chủ đề sáng - tối","Theo hệ thống","Sáng","Tối","Màu chủ đề","Tự động sinh màu nổi khi di chuột và màu nền mềm","Thẻ và công cụ","Thu nhỏ khoảng trống và khoảng cách giữa các thẻ, hiển thị nhiều công cụ hơn trên một màn hình","Khôi phục mặc định","Hoàn tất","Hiện tại:","(nhấp để chuyển đổi","Hiện áp dụng:","Đã khôi phục cài đặt giao diện mặc định","Lưu thất bại: Không đủ dung lượng lưu trữ trình duyệt hoặc bị vô hiệu hóa","Không có nhiệm vụ nào phù hợp.","Không có nhiệm vụ đang tiến hành, tất cả đã hoàn thành.","Chưa có nhiệm vụ nào đã hoàn thành.","Chuyển đổi đánh dấu quan trọng","Chuyển đổi đánh dấu khẩn cấp",", hiện tại","Đã đánh dấu","Chưa đánh dấu","Đánh dấu / Bỏ đánh dấu «Quan trọng»","Đánh dấu / Bỏ đánh dấu «Khẩn cấp»","Giữ kéo để điều chỉnh thứ tự","Đánh dấu là chưa hoàn thành","Đánh dấu là đã hoàn thành","Nhấp đúp để chỉnh sửa","Xóa nhiệm vụ này","Đã chuyển đến «","Đã xóa 1 nhiệm vụ","Đã thêm 1 nhiệm vụ","Nội dung trống đã bị xóa","# Danh sách nhiệm vụ","(Chưa có nhiệm vụ)","Danh sách vẫn trống, không có nội dung để xuất","Lynkpin Toolbox · Danh sách nhiệm vụ","Đã xuất JSON","Đã xuất Markdown","Danh sách vẫn đang trống, không có nội dung nào để sao chép","Đã sao chép Markdown","Sao chép thất bại, vui lòng chọn văn bản để sao chép thủ công","Nhập thất bại: không phải tệp JSON hợp lệ","Nhập thất bại: tệp không có danh sách công việc","Nhập thất bại: tệp không có công việc nào có thể sử dụng","Việc nhập sẽ thay thế toàn bộ công việc hiện tại, bạn có chắc muốn tiếp tục không?","Đã nhập","Mục công việc","Đọc tệp thất bại","Danh sách vẫn đang trống","Đã đánh dấu tất cả công việc là hoàn thành","Hiện tại không có công việc đã hoàn thành","Đã xóa","Mục công việc đã hoàn thành","Danh sách đã trống","Bạn có chắc chắn muốn xóa toàn bộ không?","Mục công việc này? Hành động này không thể hoàn tác.","Đã xóa toàn bộ công việc","Hiện tại: sáng (nhấp để chuyển sang tối)","Hiện tại: tối (nhấp để chuyển sang sáng)","{0} công cụ","{0} cái","{0} ký tự / {1} B","Tổng cộng {0} kích thước"],"id":["Lynkpin Interactive Entertainment Information Technology Co., Ltd.","Logo LYNKPIN GAME","Beranda Lynkpin Toolbox","Ganti bahasa","Ganti Tema (Terang / Gelap)","Ganti Tema","Buka Pengaturan Tampilan","Tuliskan hal yang ingin dilakukan, tekan Enter untuk menambahkan","Buat to-do baru","Prioritas baru untuk tugas yang penting dan mendesak","Beralih Tampilan","Filter to-do","Cari to-do","Cara pengurutan","Daftar to-do","Penting dan mendesak","Penting tapi tidak mendesak","Mendesak tapi tidak penting","Tidak penting dan tidak mendesak","Tutup","Tutup Pengaturan","Mode Tema","Warna Tema Bawaan","Default","Warna Tema Default","Biru Klasik","Biru Langit","Biru Laut Dalam","Indigo","Ungu","Violet","Magenta","Merah Muda","Merah Tua","Merah","Oranye","Amber","Hijau Zaitun","Hijau","Permata","Biru","Biru kehijauan","Abu-abu tinta","Pemilih warna tema kustom","Nilai HEX warna tema kustom","Ukuran sudut melengkung","Tata letak kompak","Daftar tugas · Lynkpin Toolbox","Lynkpin Toolbox","Daftar tugas","Semua alat ↗","Beranda perusahaan ↗","Tema","Pengaturan","Tugas hanya disimpan di browser lokal, tidak mengunggah data apa pun. Tersedia tampilan daftar dan empat kuadran, prioritas dibagi berdasarkan \"Penting / Mendesak\", mendukung penandaan selesai, pencarian, penyaringan, drag-and-drop untuk menyusun urutan, serta ekspor dan impor cadangan JSON / Markdown.","Selesai Semua","Hapus yang Selesai","Ekspor JSON","Ekspor Markdown","Salin Markdown","Impor JSON","Hapus semua","Tips penggunaan","Penting","Mendesak","Tambah","Daftar","Empat kuadran","Semua","Sedang berlangsung","Selesai","Urutkan manual","Menurut kuadran","Berdasarkan waktu dibuat","Lakukan sekarang","Tidak ada tugas, seret tugas ke sini","Berencana untuk melakukan","Tangani secepatnya","Nanti saja","Belum ada to-do, tambahkan satu di atas dulu.","Klik dua kali teks tugas untuk mengubah, tekan Enter untuk menyimpan, Esc untuk membatalkan.","Klik label \"Penting\" atau \"Mendesak\" pada tugas untuk mengubah kuadrannya kapan saja.","Di tampilan \"empat kuadran\", Anda juga bisa menyeret tugas langsung ke kuadran yang sesuai.","Di tampilan daftar, saat memilih \"pengurutan manual\" sebagai metode pengurutan, Anda bisa menyeret untuk menyesuaikan urutan.","Data disimpan di browser lokal, membersihkan cache atau mengganti browser akan menghilangkan data, disarankan mengekspor JSON untuk cadangan daftar penting.","Tahu","Pengaturan tampilan","Saat ini berlaku: Tema terang","Tema terang dan gelap","Ikuti sistem","Terang","Gelap","Warna tema","Otomatis menurunkan kecerahan hover dan warna dasar","Kartu dan kontrol","Perkecil margin dan jarak antar kartu, tampilkan lebih banyak alat dalam satu layar","Kembalikan ke default","Selesai","Saat ini:","(Klik untuk mengganti","Saat ini berlaku:","Pengaturan tampilan default telah dipulihkan","Simpan gagal: ruang penyimpanan browser tidak cukup atau dinonaktifkan","Tidak ada daftar yang cocok.","Tidak ada daftar yang sedang berlangsung, semua selesai.","Belum ada tugas yang selesai.","Beralih tanda penting","Beralih tanda darurat",", saat ini","Telah ditandai","Belum ditandai","Tandai / Batalkan \"Penting\"","Tandai / Batalkan \"Darurat\"","Tahan dan seret untuk menyesuaikan urutan","Tandai sebagai belum selesai","Tandai sebagai selesai","Klik dua kali untuk mengubah","Hapus tugas ini","Telah dipindahkan ke \"","1 tugas telah dihapus","1 tugas telah ditambahkan","Konten kosong telah dihapus","# Daftar Tugas","(Tidak ada tugas)","Daftar masih kosong, tidak ada konten yang bisa diekspor","Lynkpin Toolbox · Daftar Tugas","JSON telah diekspor","Markdown telah diekspor","Daftar masih kosong, tidak ada konten yang bisa disalin","Markdown telah disalin","Salin gagal, silakan pilih teks secara manual untuk disalin","Impor gagal: Bukan file JSON yang valid","Impor gagal: File tidak berisi daftar tugas","Impor gagal: File tidak berisi tugas yang tersedia","Impor akan menggantikan semua tugas saat ini, yakin ingin melanjutkan?","Telah diimpor","Tugas item","Gagal membaca file","Daftar masih kosong","Semua tugas telah ditandai selesai","Saat ini tidak ada tugas yang selesai","Telah dibersihkan","Item tugas selesai","Daftar sudah kosong","Yakin ingin mengosongkan semua","item tugas? Tindakan ini tidak dapat dibatalkan.","Semua tugas telah dikosongkan","Saat ini: terang (klik untuk beralih ke gelap)","Saat ini: gelap (klik untuk beralih ke terang)","{0} alat","{0}","{0} karakter / {1} B","Total {0} ukuran"],"tr":["Lynkpin Interactive Entertainment Information Technology Co., Ltd.","LYNKPIN GAME logosu","Lynkpin Toolbox ana sayfa","Dili değiştir","Temayı Değiştir (Açık / Koyu)","Temayı Değiştir","Görünüm Ayarlarını Aç","Yapılacakları yazın, eklemek için Enter tuşuna basın","Yeni yapılacak","Yeni yapılacakların önemi ve aciliyeti","Görünümü değiştir","Yapılacakları filtrele","Yapılacakları ara","Sıralama şekli","Yapılacaklar listesi","Önemli ve acil","Önemli ama acil değil","Acil ama önemli değil","Ne önemli ne de acil","Kapat","Ayarları Kapat","Tema Modu","Önceden Belirlenmiş Tema Renkleri","Varsayılan","Varsayılan Tema Rengi","Klasik Mavi","Gökyüzü Mavisi","Derin Deniz Mavisi","Çivit Mavisi","Mor","Menekşe","Macenta","Gül Kırmızısı","Kızıl","Kırmızı","Turuncu","Kehribar","Zeytin Yeşili","Yeşil","Zümrüt","Mavi","Turkuaz","Kömür Grisi","Özel Tema Rengi Seçici","Özel Tema Rengi HEX Değeri","Yuvarlatılmış Köşe Boyutu","Kompakt Düzen","Yapılacaklar listesi · Lynkpin Toolbox","Lynkpin Toolbox","Yapılacaklar listesi","Tüm Araçlar ↗","Şirket Ana Sayfası ↗","Tema","Ayarlar","Yapılacaklar sadece yerel tarayıcıda saklanır, hiçbir veri yüklenmez. Liste ve dört alan olmak üzere iki görünüm vardır, \"Önem / Acil\" ile öncelik belirlenir, tamamlanma işaretleme, filtreleme, arama, sürükle-sıralama desteklenir ve JSON / Markdown yedekleme özelliği vardır.","Tümü tamamlandı","Tamamlananları temizle","JSON dışa aktar","Markdown olarak dışa aktar","Markdown'u kopyala","JSON olarak içe aktar","Tümünü temizle","Kullanım ipuçları","Önemli","Acil","Ekle","Liste","Dört alan","Hepsi","Devam ediyor","Tamamlandı","Elle sıralama","Alanlara göre","Oluşturulma tarihine göre","Hemen yap","Şu anda görev yok, görevleri buraya sürükleyebilirsiniz","Planlanan görev","Mümkün olan en kısa sürede işleme","Boş vakitte","Henüz yapılacak yok, önce üstten bir tane ekleyin.","Görev metnine çift tıklayarak düzenleyebilir, Enter ile kaydedebilir, Esc ile iptal edebilirsiniz.","Görev üzerindeki \"Önemli\" veya \"Acil\" etiketlerine tıklayarak bulunduğu alanı her zaman değiştirebilirsiniz.","\"Dört alan\" görünümüne geçtikten sonra görevleri doğrudan ilgili alana sürükleyebilirsiniz.","Liste görünümünde, sıralama yöntemi \"Elle sıralama\" seçildiğinde önceki ve sonraki sırayı sürükleyerek ayarlayabilirsiniz.","Veriler tarayıcıda yerel olarak saklanır, önbelleği temizler veya tarayıcı değiştirirseniz kaybolur, önemli listelerin JSON olarak yedeklenmesi önerilir.","Anladım","Görünüm ayarları","Mevcut geçerli: Açık renk","Açık koyu tema","Sistemi takip et","Açık renk","Koyu renk","Tema rengi","Otomatik olarak yüzen ve hafif zemin renklerini türet","Kartlar ve kontroller","Boşluk ve kart aralığını küçült, bir ekranda daha fazla araç göster","Varsayılanı geri yükle","Tamamlandı","Mevcut:","(Tıklayarak değiştir","Mevcut geçerli:","Varsayılan görünüm ayarları geri yüklendi","Kaydetme başarısız: Tarayıcı depolama alanı yetersiz veya devre dışı","Eşleşen görev yok.","Devam eden görev yok, hepsi tamamlandı.","Henüz tamamlanmış görev yok.","Önemli işareti değiştir","Acil işareti değiştir",", mevcut","İşaretlendi","İşaretlenmedi","\"Önemli\"yi işaretle / işareti kaldır","\"Acil\"i işaretle / işareti kaldır","Sıralamayı ayarlamak için sürükleyip bırakın","Tamamlanmamış olarak işaretle","Tamamlandı olarak işaretle","Çift tıklayarak düzenle","Bu görevi sil","Taşındı \"}","1 görev silindi","1 görev eklendi","Boş içerik silindi","# Yapılacaklar Listesi","(Henüz yapılacak görev yok)","Liste hala boş, dışa aktarılacak içerik yok","Lynkpin Araç Kutusu · Yapılacaklar Listesi","JSON dışa aktarıldı","Markdown olarak dışa aktarıldı","Liste hâlâ boş, kopyalanacak içerik yok","Markdown kopyalandı","Kopyalama başarısız, lütfen metni manuel olarak seçip kopyalayın","İçe aktarma başarısız: Geçerli bir JSON dosyası değil","İçe aktarma başarısız: Dosyada yapılacaklar listesi yok","İçe aktarma başarısız: Dosyada kullanılabilir yapılacak yok","İçe aktarma mevcut tüm yapılacakları değiştirecek, devam etmek istiyor musunuz?","İçe aktarıldı","adet yapılacak","Dosya okunamadı","Liste hâlâ boş","Tüm yapılacaklar tamamlandı olarak işaretlendi","Şu anda tamamlanmış yapılacak yok","Temizlendi","adet tamamlanan yapılacak","Liste zaten boş","Tümünü temizlemek istediğinizden emin misiniz","adet yapılacak? Bu işlem geri alınamaz.","Tüm yapılacaklar temizlendi","Şu an: açık (koyuya geçmek için tıklayın)","Şu an: koyu (açığa geçmek için tıklayın)","{0} araç","{0} adet","{0} karakter / {1} B","Toplam {0} boyut"],"nl":["Lynkpin Interactive Entertainment Information Technology Co., Ltd.","LYNKPIN GAME-logo","Lynkpin Toolbox startpagina","Wissel van taal","Schakel thema (licht / donker)","Schakel thema","Open uiterlijkinstellingen","Schrijf wat je moet doen, druk op Enter om toe te voegen","Nieuwe taak","Nieuwe belangrijke en urgente taken","Schakel weergave","Filter taken","Zoek taken","Sorteeropties","Takenlijst","Belangrijk en urgent","Belangrijk maar niet urgent","Urgent maar niet belangrijk","Niet belangrijk en niet urgent","Sluiten","Sluit instellingen","Thema-modus","Vooraf ingestelde themakleuren","Standaard","Standaard themakleur","Klassiek blauw","Hemelsblauw","Diepzee blauw","Indigo","Paars","Violet","Magenta","Roze","Karmijn","Rood","Oranje","Amber","Olijfgroen","Groen","Smaragd","Cyaan","Azuur","Inktgrijs","Aangepaste themakleur-kiezer","Aangepaste themakleur HEX-waarde","Hoekradius","Compacte lay-out","Takenlijst · Lynkpin Toolbox","Lynkpin Toolbox","Takenlijst","Alle tools ↗","Bedrijfspagina ↗","Thema","Instellingen","Taken worden alleen in de browser op dit apparaat opgeslagen, er worden geen gegevens geüpload. Lijst- en vierkwadrantweergave, prioriteit op basis van 'belangrijk / urgent', ondersteunt voltooien, filteren, zoeken, slepen en sorteren, en kan JSON / Markdown-back-up importeren en exporteren.","Alles volbracht","Wis voltooide items","Exporteer JSON","Exporteer Markdown","Markdown kopiëren","Importeer JSON","Alles wissen","Gebruikstips","Belangrijk","Urgent","Toevoegen","Lijst","Vierkwadrant","Alles","Bezig","Voltooid","Handmatige volgorde","Per kwadrant","Op aanmaakdatum","Direct doen","Geen taken, je kunt taken hierheen slepen","Plannen om te doen","Zo snel mogelijk afhandelen","Wanneer mogelijk","Er zijn nog geen taken, voeg er eerst een toe bovenaan.","Dubbelklik op de taaktekst om te bewerken, druk op Enter om op te slaan, Esc om te annuleren.","Klik op de tags 'Belangrijk' en 'Urgent' op de taak om het kwadrant te wijzigen.","In de vierkwadrantweergave kun je taken direct naar het bijbehorende kwadrant slepen.","In de lijstweergave, wanneer de sorteermethode is ingesteld op 'Handmatig sorteren', kun je taken slepen om de volgorde aan te passen.","Gegevens worden opgeslagen in de lokale browser; het wissen van de cache of het gebruik van een andere browser zal verlies veroorzaken. Het wordt aangeraden belangrijke lijsten te exporteren als JSON-back-up.","Begrepen","Uiterlijk instellingen","Huidig actief: Licht","Licht/donker thema","Volg systeem","Licht","Donker","Themakleur","Automatisch afgeleide zwevende en zachte achtergrondkleur","Kaarten en besturingselementen","Kleinere marges en kaartspatiëring, meer tools op één scherm weergeven","Herstel standaard","Voltooi","Huidig:","(Klik om te wisselen","Huidig actief:","Herstellen van standaard uiterlijk instellingen voltooid","Opslaan mislukt: onvoldoende browseropslag of uitgeschakeld","Geen overeenkomende taken.","Geen lopende taken, alles voltooid.","Er zijn nog geen voltooide taken.","Schakel belangrijk markeren in","Schakel urgent markeren in",", momenteel","Gemerkt","Niet gemerkt","Markeer / demarkeer 'Belangrijk'","Markeer / demarkeer 'Urgent'","Houd vast om te slepen om de volgorde aan te passen","Markeer als onvoltooid","Markeer als voltooid","Dubbelklik om te bewerken","Verwijder deze taak","Verplaatst naar '","1 taak verwijderd","1 taak toegevoegd","Lege inhoud verwijderd","# Takenlijst","(nog geen taken)","De lijst is nog leeg, er is niets om te exporteren","Lynkpin Toolbox · Takenlijst","JSON geëxporteerd","Markdown geëxporteerd","De lijst is nog steeds leeg, er is geen inhoud om te kopiëren","Markdown gekopieerd","Kopiëren mislukt, selecteer de tekst handmatig om te kopiëren","Importeren mislukt: geen geldig JSON-bestand","Importeren mislukt: het bestand bevat geen takenlijst","Importeren mislukt: het bestand bevat geen beschikbare taken","Importeren zal alle huidige taken vervangen, weet je zeker dat je wilt doorgaan?","Geïmporteerd","Taken","Fout bij het lezen van bestand","De lijst is nog steeds leeg","Alle taken gemarkeerd als voltooid","Er zijn momenteel geen voltooide taken","Gecleard","Voltooide taken","De lijst is al leeg","Weet je zeker dat je alles wilt wissen","Taken? Deze actie kan niet ongedaan worden gemaakt.","Alle taken gewist","Nu: licht (klik om naar donker te schakelen)","Nu: donker (klik om naar licht te schakelen)","{0} gereedschappen","{0} stuks","{0} tekens / {1} B","In totaal {0} afmetingen"],"pl":["Lynkpin Interactive Entertainment Information Technology Co., Ltd.","Logo LYNKPIN GAME","Strona główna Lynkpin Toolbox","Zmień język","Przełącz motyw (jasny / ciemny)","Przełącz motyw","Otwórz ustawienia wyglądu","Zapisz, co masz do zrobienia, naciśnij Enter, aby dodać","Nowe zadanie","Nowe zadania do zrobienia: ważne i pilne","Przełącz widok","Filtruj zadania","Szukaj zadań","Tryb sortowania","Lista zadań","ważne i pilne","ważne, ale nie pilne","Pilne, ale nieważne","Nieważne i niepilne","Zamknij","Zamknij ustawienia","Tryb motywu","Wstępnie ustawione kolory motywu","Domyślny","Domyślny kolor motywu","Klasyczny niebieski","Błękit nieba","Głęboki niebieski","Indygo","Fioletowy","Fiolet","Magenta","Różowy","Skarłatny","Czerwony","Pomarańczowy","Bursztynowy","Oliwkowozielony","Zielony","Szmaragdowy","Błękitny","Błękitno-zielony","Ciemnoszary","Własny wybór koloru motywu","HEX wartości własnego koloru motywu","Rozmiar zaokrąglenia","Kompaktowy układ","Lista zadań · Lynkpin Toolbox","Lynkpin Toolbox","Lista zadań","Wszystkie narzędzia ↗","Strona firmowa ↗","Motyw","Ustawienia","Lista rzeczy do zrobienia jest przechowywana tylko w przeglądarce lokalnej, nie wysyła żadnych danych. Dostępne są dwa widoki: lista i macierz czterech kwadrantów, priorytety są ustalane według „ważne / pilne”, obsługiwane jest zaznaczanie ukończonych zadań, filtrowanie i wyszukiwanie, przeciąganie i sortowanie, a także możliwość importu i eksportu kopii zapasowej w formacie JSON / Markdown.","Wszystko ukończone","Wyczyść ukończone","Eksportuj JSON","Eksportuj do Markdown","Kopiuj Markdown","Importuj JSON","Wyczyść wszystko","Wskazówki","ważne","Pilne","Dodaj","lista","Cztery kwadranty","Wszystko","W toku","Ukończone","Sortowanie ręczne","Według ćwiartek","Według daty utworzenia","Zrób to od razu","Brak zadań, możesz przeciągnąć zadania tutaj","Planuję to zrobić","Załatwić jak najszybciej","Pogadamy, gdy będziemy mieli czas","Nie ma jeszcze zadań, najpierw dodaj jedno powyżej.","Kliknij dwukrotnie tekst zadania, aby edytować, Enter, aby zapisać, Esc, aby anulować.","Klikając etykiety „Ważne” i „Pilne” przy zadaniu, można w dowolnym momencie zmienić jego kwadrant.","Po przejściu do widoku „cztery kwadranty” można również przeciągać zadania bezpośrednio do odpowiedniego kwadrantu.","W widoku listy, gdy wybrano „ręczne sortowanie”, można przeciągać elementy, aby zmienić ich kolejność.","Dane znajdują się w przeglądarce lokalnej, wyczyszczenie pamięci podręcznej lub zmiana przeglądarki spowoduje ich utratę, zaleca się eksportowanie ważnych list do JSON jako kopii zapasowej.","Wiedziałem","Ustawienia wyglądu","Obecnie aktywne: jasny","Motyw jasny/ciemny","Podążaj za systemem","Jasny","Ciemny","Kolor motywu","Automatyczne pochodzenie dla efektu unoszenia i delikatnego tła","Karty i kontrolki","Zmniejsz marginesy i odstępy między kartami, aby wyświetlić więcej narzędzi na ekranie","Przywróć domyślne","Zakończ","Obecnie:","(kliknij, aby zmienić)","Obecnie aktywne:","Przywrócono domyślne ustawienia wyglądu","Zapis nie powiódł się: brak miejsca w przeglądarce lub jest wyłączone","Brak pasujących zadań do wykonania.","Brak aktywnych zadań, wszystkie ukończone.","Jeszcze nie ma ukończonych zadań.","Przełącz ważne oznaczenie","Przełącz oznaczenie awaryjne",", aktualny","Oznaczone","Nieoznaczone","Oznacz / Usuń oznaczenie „Ważne”","Oznacz / Usuń oznaczenie „Pilne”","Przytrzymaj i przeciągnij, aby zmienić kolejność","Oznacz jako nieukończone","Oznacz jako ukończone","Kliknij dwukrotnie, aby edytować","Usuń to zadanie","Przeniesiono do „","Usunięto 1 zadanie","Dodano 1 zadanie","Pusta zawartość została usunięta","# Lista zadań","(Brak zadań)","Lista nadal jest pusta, brak zawartości do eksportu","Lynkpin Toolbox · Lista zadań","JSON wyeksportowano","Eksportowano do Markdown","Lista wciąż jest pusta, brak treści do skopiowania","Skopiowano Markdown","Kopiowanie nie powiodło się, proszę ręcznie zaznaczyć tekst do skopiowania","Import nie powiódł się: nie jest to prawidłowy plik JSON","Import nie powiódł się: w pliku nie ma listy zadań","Import nie powiódł się: w pliku nie ma dostępnych zadań","Import zastąpi wszystkie bieżące zadania, czy na pewno kontynuować?","Zaimportowano","zadania","Nie udało się odczytać pliku","Lista wciąż jest pusta","Oznaczono wszystkie zadania jako ukończone","Obecnie brak ukończonych zadań","Wyczyszczono","Ukończone zadania","Lista jest już pusta","Czy na pewno wyczyścić wszystko?","zadania? Ta operacja jest nieodwracalna.","Wyczyszczono wszystkie zadania","Teraz: jasny (kliknij, aby przełączyć na ciemny)","Teraz: ciemny (kliknij, aby przełączyć na jasny)","{0} narzędzi","{0}","{0} znaków / {1} B","Łącznie {0} rozmiarów"]}};</script>
+<script id="lp-i18n-runtime">
+/* 灵品工具箱 · 多语言运行时（构建脚本会把它内联进每个工具页） */
+(function () {
+  var NS = window.__LP_I18N;
+  if (!NS || !NS.keys) return;
+
+  var KEYS = NS.keys;
+  var TRANS = NS.data || {};
+  var LANGS = [
+    ['zh-CN', '简体中文'], ['zh-TW', '繁體中文'], ['en', 'English'], ['ja', '日本語'],
+    ['ko', '한국어'], ['fr', 'Français'], ['de', 'Deutsch'], ['es', 'Español'],
+    ['pt', 'Português'], ['it', 'Italiano'], ['ru', 'Русский'], ['uk', 'Українська'],
+    ['th', 'ไทย'], ['vi', 'Tiếng Việt'], ['id', 'Bahasa Indonesia'], ['tr', 'Türkçe'],
+    ['nl', 'Nederlands'], ['pl', 'Polski']
+  ];
+  var STORE = 'lp-lang';
+  var CUR = 'zh-CN';
+  var CJK = /[\u4e00-\u9fff\u3400-\u4dbf]/;
+  var ATTRS = ['title', 'placeholder', 'aria-label', 'alt'];
+  var SKIP_TAGS = { SCRIPT: 1, STYLE: 1, NOSCRIPT: 1, CODE: 1, PRE: 1, TEXTAREA: 1, CANVAS: 1, SVG: 1, IFRAME: 1 };
+
+  var exact = Object.create(null);
+  var tpl = [];
+  var prefixKeys = [];
+  var textRec = new WeakMap();
+  var attrRec = new WeakMap();
+  var titleSrc = document.title || '';
+  var applying = false;
+
+  function normText(s) {
+    return s.replace(/\u00a0/g, ' ').replace(/\s+/g, ' ').trim();
+  }
+
+  function escRe(c) {
+    return /[.*+?^${}()|[\]\\]/.test(c) ? '\\' + c : c;
+  }
+
+  function compile(k) {
+    var out = '^';
+    var i = 0;
+    while (i < k.length) {
+      if (k.charAt(i) === '$' && k.charAt(i + 1) === '{') {
+        var d = 0;
+        var j = i + 1;
+        for (; j < k.length; j++) {
+          var c = k.charAt(j);
+          if (c === '{') d++;
+          else if (c === '}') { d--; if (!d) break; }
+        }
+        out += '([\\s\\S]*?)';
+        i = j + 1;
+        continue;
+      }
+      out += escRe(k.charAt(i));
+      i++;
+    }
+    try { return new RegExp(out + '$'); } catch (e) { return null; }
+  }
+
+  function buildIndex(lang) {
+    exact = Object.create(null);
+    tpl = [];
+    prefixKeys = [];
+    var arr = TRANS[lang];
+    if (!arr) return;
+    for (var i = 0; i < KEYS.length; i++) {
+      var k = KEYS[i];
+      var v = arr[i];
+      if (!v || v === k) continue;
+      if (k.indexOf('${') >= 0) {
+        var re = compile(k);
+        if (re) tpl.push({ re: re, v: v, lit: k.replace(/\$\{[\s\S]*?\}/g, '').length });
+      } else {
+        exact[k] = v;
+      }
+    }
+    tpl.sort(function (a, b) { return (b.lit - a.lit) || (b.re.source.length - a.re.source.length); });
+    prefixKeys = Object.keys(exact).filter(function (k) { return k.length >= 2; })
+      .sort(function (a, b) { return b.length - a.length; });
+  }
+
+  function fill(v, m) {
+    return v.replace(/\{(\d+)\}/g, function (all, d) {
+      var x = m[Number(d) + 1];
+      return x == null ? '' : x;
+    });
+  }
+
+  function lookup(src) {
+    var t = normText(src);
+    if (!t) return null;
+    if (exact[t] != null) return exact[t];
+    for (var i = 0; i < tpl.length; i++) {
+      var m = tpl[i].re.exec(t);
+      if (m) return fill(tpl[i].v, m);
+    }
+    for (var j = 0; j < prefixKeys.length; j++) {
+      var pk = prefixKeys[j];
+      if (t.length > pk.length + 1 && t.charAt(pk.length) === ' ' && t.slice(0, pk.length) === pk) {
+        var rest = t.slice(pk.length + 1);
+        var restOut = exact[rest] != null ? exact[rest] : rest;
+        return exact[pk] + ' ' + restOut;
+      }
+    }
+    return null;
+  }
+
+  function wrap(src, core) {
+    var lead = /^\s*/.exec(src)[0];
+    var trail = /\s*$/.exec(src)[0];
+    return lead + core + trail;
+  }
+
+  function applyText(node) {
+    var val = node.nodeValue;
+    if (val == null) return;
+    var r = textRec.get(node);
+    var src = (r && val === r.out) ? r.src : val;
+    var out = src;
+    if (CUR !== 'zh-CN' && CJK.test(src)) {
+      var t = lookup(src);
+      if (t != null) out = wrap(src, t);
+    }
+    textRec.set(node, { src: src, out: out });
+    if (node.nodeValue !== out) node.nodeValue = out;
+  }
+
+  function applyAttr(el, a) {
+    var val = el.getAttribute(a);
+    if (val == null || val === '') return;
+    var m = attrRec.get(el) || {};
+    var r = m[a];
+    var src = (r && val === r.out) ? r.src : val;
+    var out = src;
+    if (CUR !== 'zh-CN' && CJK.test(src)) {
+      var t = lookup(src);
+      if (t != null) out = wrap(src, t);
+    }
+    m[a] = { src: src, out: out };
+    attrRec.set(el, m);
+    if (val !== out) el.setAttribute(a, out);
+  }
+
+  function walk(root) {
+    if (!root) return;
+    if (root.nodeType === 3) { applyText(root); return; }
+    if (root.nodeType !== 1) return;
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, {
+      acceptNode: function (n) {
+        if (n.nodeType === 1) {
+          if (SKIP_TAGS[n.nodeName]) return NodeFilter.FILTER_REJECT;
+          if (n.hasAttribute && n.hasAttribute('data-lp-ignore')) return NodeFilter.FILTER_REJECT;
+          return NodeFilter.FILTER_SKIP;
+        }
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    });
+    var n = walker.nextNode();
+    while (n) { applyText(n); n = walker.nextNode(); }
+  }
+
+  function applyAttrs(root) {
+    if (!root || root.nodeType !== 1) return;
+    for (var i = 0; i < ATTRS.length; i++) {
+      if (root.hasAttribute && root.hasAttribute(ATTRS[i])) applyAttr(root, ATTRS[i]);
+    }
+    if (!root.querySelectorAll) return;
+    var list = root.querySelectorAll('[title],[placeholder],[aria-label],[alt]');
+    for (var j = 0; j < list.length; j++) {
+      for (var k = 0; k < ATTRS.length; k++) {
+        if (list[j].hasAttribute(ATTRS[k])) applyAttr(list[j], ATTRS[k]);
+      }
+    }
+  }
+
+  function applyTitle() {
+    if (CUR === 'zh-CN') {
+      if (document.title !== titleSrc) document.title = titleSrc;
+      return;
+    }
+    var t = lookup(titleSrc);
+    var out = t == null ? titleSrc : t;
+    if (document.title !== out) document.title = out;
+  }
+
+  function applyAll() {
+    if (!document.body) return;
+    applying = true;
+    try {
+      walk(document.body);
+      applyAttrs(document.body);
+      applyTitle();
+    } finally {
+      applying = false;
+    }
+  }
+
+  var timer = null;
+  function schedule(nodes) {
+    if (timer) return;
+    var pending = nodes ? nodes.slice() : null;
+    timer = setTimeout(function () {
+      timer = null;
+      if (CUR === 'zh-CN' && (!pending || !pending.length)) return;
+      applying = true;
+      try {
+        if (pending && pending.length) {
+          for (var i = 0; i < pending.length; i++) { walk(pending[i]); applyAttrs(pending[i]); }
+        } else {
+          walk(document.body);
+          applyAttrs(document.body);
+        }
+        applyTitle();
+      } finally {
+        applying = false;
+      }
+    }, 30);
+  }
+
+  function observe() {
+    if (!document.body || !window.MutationObserver) return;
+    var mo = new MutationObserver(function (records) {
+      if (applying) return;
+      var added = [];
+      var full = false;
+      for (var i = 0; i < records.length; i++) {
+        var r = records[i];
+        if (r.type === 'childList') {
+          for (var j = 0; j < r.addedNodes.length; j++) {
+            var nd = r.addedNodes[j];
+            if (nd.nodeType === 1 || nd.nodeType === 3) added.push(nd);
+          }
+        } else if (r.type === 'attributes') {
+          full = true;
+        }
+      }
+      if (full) { applyAll(); return; }
+      if (added.length) schedule(added);
+    });
+    mo.observe(document.body, {
+      childList: true, subtree: true, attributes: true, attributeFilter: ATTRS
+    });
+  }
+
+  function setLang(lang, save) {
+    var ok = false;
+    for (var i = 0; i < LANGS.length; i++) if (LANGS[i][0] === lang) ok = true;
+    if (!ok) lang = 'zh-CN';
+    CUR = lang;
+    if (save) { try { localStorage.setItem(STORE, lang); } catch (e) { } }
+    try { document.documentElement.setAttribute('lang', lang); } catch (e) { }
+    buildIndex(lang);
+    var sel = document.getElementById('langSelect');
+    if (sel && sel.value !== lang) sel.value = lang;
+    applyAll();
+    try {
+      window.dispatchEvent(new CustomEvent('lp-lang-change', { detail: { lang: lang } }));
+    } catch (e) { }
+  }
+
+  function detect() {
+    var saved = null;
+    try { saved = localStorage.getItem(STORE); } catch (e) { }
+    if (saved) {
+      for (var i = 0; i < LANGS.length; i++) if (LANGS[i][0] === saved) return saved;
+    }
+    var nav = (navigator.language || navigator.userLanguage || 'zh-CN').replace(/_/g, '-');
+    var low = nav.toLowerCase();
+    for (var j = 0; j < LANGS.length; j++) if (LANGS[j][0].toLowerCase() === low) return LANGS[j][0];
+    var base = low.split('-')[0];
+    if (base === 'zh') return /hant|tw|hk|mo/.test(low) ? 'zh-TW' : 'zh-CN';
+    for (var k = 0; k < LANGS.length; k++) if (LANGS[k][0] === base) return base;
+    return 'zh-CN';
+  }
+
+  function buildSelect() {
+    var sel = document.getElementById('langSelect');
+    if (!sel) return;
+    var html = '';
+    for (var i = 0; i < LANGS.length; i++) {
+      html += '<option value="' + LANGS[i][0] + '">' + LANGS[i][1] + '</option>';
+    }
+    sel.innerHTML = html;
+    sel.value = CUR;
+    sel.addEventListener('change', function () { setLang(sel.value, true); });
+  }
+
+  function boot() {
+    CUR = detect();
+    buildIndex(CUR);
+    buildSelect();
+    try { document.documentElement.setAttribute('lang', CUR); } catch (e) { }
+    applyAll();
+    observe();
+    window.addEventListener('load', function () { applyAll(); });
+    window.addEventListener('storage', function (e) {
+      if (e.key === STORE && e.newValue) setLang(e.newValue, false);
+    });
+  }
+
+  window.LP_T = function (s) {
+    if (CUR === 'zh-CN' || !s) return s;
+    var t = lookup(s);
+    return t == null ? s : t;
+  };
+  window.LP_LANG = function () { return CUR; };
+  window.LP_SET_LANG = function (l) { setLang(l, true); };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot);
+  } else {
+    boot();
+  }
+})();
+
+</script>
+</body>
+</html>
