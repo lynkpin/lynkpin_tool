@@ -1,0 +1,2074 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>备忘录 · 灵品工具箱</title>
+<style>
+  /* ===== 灵品工具箱 · 统一视觉规范 ===== */
+  :root{
+    --bg:#f4f6f9; --card:#ffffff; --panel:#ffffff;
+    --border:#e3e8ef; --line:#e3e8ef;
+    --text:#1f2937; --muted:#6b7280;
+    --primary:#2563eb; --accent:#2563eb;
+    --primary-hover:#1d4ed8; --primary-dark:#1d4ed8; --accent-hover:#1d4ed8;
+    --primary-soft:#eff6ff; --accent-soft:#eff6ff;
+    --on-primary:#fff; --primary-text:var(--primary);
+    --radius:12px;
+    --shadow:0 1px 2px rgba(16,24,40,.04), 0 4px 14px rgba(16,24,40,.03);
+  }
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    background:var(--bg); color:var(--text); line-height:1.5; padding:0;
+  }
+  .site-bar{
+    display:flex; align-items:center; gap:9px; max-width:1200px; width:100%;
+    margin:0 auto; padding:14px 20px 0; font-size:13px; color:var(--muted);
+  }
+  .site-brand{display:inline-flex;align-items:center;gap:7px;color:var(--primary-text);font-weight:600;text-decoration:none}
+  .site-brand svg{width:16px;height:16px;flex:none}
+  .brand-logo{display:inline-flex;align-items:center;flex:none}
+  .brand-logo .company-logo{height:26px;width:auto;display:block}
+  :root[data-theme="dark"] .brand-logo .logo-light{display:none}
+  :root[data-theme="dark"] .brand-logo .logo-dark{display:block}
+  .brand-logo .logo-dark{display:none}
+  .site-brand:hover{color:var(--primary-text)}
+  .site-sep{opacity:.45}
+  .site-crumb{color:var(--muted)}
+  .site-home{margin-left:auto;color:var(--muted);text-decoration:none}
+  .site-home:hover{color:var(--primary-text)}
+  header{max-width:1200px;width:100%;margin:0 auto;padding:20px 20px 0}
+  header h1{font-size:20px;font-weight:700}
+  header p{font-size:13px;color:var(--muted);line-height:1.6;margin-top:6px}
+  button{font-family:inherit;border-radius:8px}
+
+
+  /* ===== 灵品工具箱 · 主题系统 ===== */
+  :root{
+    --panel-2:#f8fafc; --surface-2:#f1f5f9; --text-2:#4b5563; --hover:#eff6ff;
+    --ok:#16a34a; --ok-soft:#f0fdf4; --danger:#dc2626; --danger-soft:#fef2f2;
+    --checker:#e9edf1; --checker-alt:#ffffff;
+  }
+  :root[data-theme="dark"]{
+    --bg:#0f1420; --card:#171e2e; --panel:#171e2e; --panel-2:#1f2739;
+    --surface-2:#1f2739; --text:#e8edf7; --text-2:#b8c4cf; --muted:#93a1bd;
+    --border:#2b3550; --line:#2b3550;
+    --primary:#4f8cff; --accent:#4f8cff;
+    --primary-hover:#6ba0ff; --primary-dark:#6ba0ff; --accent-hover:#6ba0ff;
+    --primary-soft:#1c2a45; --accent-soft:#1c2a45; --hover:#22304a;
+    --ok:#2ecc71; --ok-soft:#13362b; --warn:#f5a623; --danger:#ff5d5d; --danger-soft:#3a2029;
+    --checker:#222a3c; --checker-alt:#171e2e;
+    --shadow:0 1px 2px rgba(0,0,0,.28), 0 4px 14px rgba(0,0,0,.22);
+  }
+  .theme-toggle{
+    display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 10px;
+    border:1px solid var(--border);background:var(--panel);color:var(--muted);
+    border-radius:8px;font-size:12px;cursor:pointer;transition:.15s;flex:none;
+  }
+  .theme-toggle:hover{border-color:var(--primary);color:var(--primary-text);background:var(--primary-soft)}
+  .theme-toggle svg{width:15px;height:15px}
+  .theme-toggle .icon-moon{display:none}
+  :root[data-theme="dark"] .theme-toggle .icon-sun{display:none}
+  :root[data-theme="dark"] .theme-toggle .icon-moon{display:block}
+  .site-bar-home .theme-toggle{margin-left:auto}
+  :root[data-theme="dark"] body{background:var(--bg);color:var(--text)}
+  :root[data-theme="dark"] .site-bar{color:var(--muted)}
+
+  :root[data-theme="dark"] .panel{background:var(--panel);border-color:var(--border)}
+  :root[data-theme="dark"] .output{background:var(--panel-2);border-color:var(--border)}
+  :root[data-theme="dark"] .icon-btn,:root[data-theme="dark"] .history-item .h-copy{background:var(--panel-2);border-color:var(--border);color:var(--muted)}
+  :root[data-theme="dark"] .icon-btn:hover,:root[data-theme="dark"] .history-item .h-copy:hover{border-color:var(--primary);color:var(--primary-text)}
+  :root[data-theme="dark"] .strength-bar span,:root[data-theme="dark"] input[type=range]{background:var(--border)}
+  :root[data-theme="dark"] .field-head .len-value{background:var(--primary-soft);color:var(--primary-text)}
+  :root[data-theme="dark"] .option,:root[data-theme="dark"] .history-item{background:var(--panel-2);border-color:var(--border)}
+  :root[data-theme="dark"] .btn.ghost{background:var(--surface-2)}
+  :root[data-theme="dark"] .btn.ghost:hover{background:var(--border)}
+  :root[data-theme="dark"] .btn.primary{background:var(--primary);color:var(--on-primary)}
+  :root[data-theme="dark"] .toast{background:var(--text);color:var(--bg)}
+
+
+  .site-company{color:var(--muted);text-decoration:none;white-space:nowrap}
+  .site-company:hover{color:var(--primary-text)}
+  .site-bar-home .site-company{margin-left:auto}
+  .site-bar-home .theme-toggle{margin-left:0}
+
+  /* 原生表单控件强调色跟随主题色 */
+  input[type="checkbox"],input[type="radio"],input[type="range"]{accent-color:var(--primary)}
+
+  /* ===== 设置面板 ===== */
+  .settings-btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:6px;height:30px;padding:0 10px;
+    border:1px solid var(--border);background:var(--panel);color:var(--muted);
+    border-radius:8px;font-size:12px;cursor:pointer;transition:.15s;flex:none;
+  }
+  .settings-btn:hover,.settings-btn[aria-expanded="true"]{
+    border-color:var(--primary);color:var(--primary-text);background:var(--primary-soft)
+  }
+  .settings-btn svg{width:15px;height:15px}
+  .settings-btn:hover svg{transform:rotate(30deg);transition:transform .2s}
+
+  .settings-mask{
+    position:fixed;inset:0;z-index:90;background:rgba(15,20,32,.42);backdrop-filter:blur(2px);
+    opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s;
+  }
+  .settings-mask.open{opacity:1;visibility:visible}
+  .settings-drawer{
+    position:fixed;top:0;right:0;bottom:0;z-index:91;width:min(360px,100vw);
+    display:flex;flex-direction:column;background:var(--panel);border-left:1px solid var(--border);
+    box-shadow:-8px 0 32px rgba(0,0,0,.16);
+    transform:translateX(100%);transition:transform .24s cubic-bezier(.2,.8,.2,1);
+  }
+  .settings-drawer.open{transform:none}
+  .settings-head{
+    display:flex;align-items:center;justify-content:space-between;padding:18px 20px;
+    border-bottom:1px solid var(--border);flex:none;
+  }
+  .settings-head h2{font-size:16px;font-weight:600;margin:0}
+  .settings-head p{font-size:12px;color:var(--muted);margin:3px 0 0}
+  .icon-btn{
+    display:grid;place-items:center;width:30px;height:30px;border:1px solid var(--border);
+    background:var(--panel-2);color:var(--muted);border-radius:8px;cursor:pointer;transition:.15s;
+  }
+  .icon-btn:hover{border-color:var(--primary);color:var(--primary-text);background:var(--primary-soft)}
+  .icon-btn svg{width:15px;height:15px}
+  .settings-body{flex:1;overflow-y:auto;padding:8px 20px 24px}
+  .setting-group{padding:18px 0;border-bottom:1px solid var(--border)}
+  .setting-group:last-child{border-bottom:0}
+  .setting-label{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+  .setting-label strong{font-size:13px;font-weight:600}
+  .setting-label span{font-size:12px;color:var(--muted)}
+  .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;background:var(--panel-2);border-radius:9px}
+  .seg button{
+    display:inline-flex;align-items:center;justify-content:center;gap:5px;height:30px;
+    border:1px solid transparent;background:transparent;color:var(--muted);
+    border-radius:6px;font-size:12px;cursor:pointer;transition:.15s;
+  }
+  .seg button svg{width:14px;height:14px}
+  .seg button:hover{color:var(--primary-text)}
+  .seg button.active{background:var(--card);border-color:var(--border);color:var(--primary-text);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+  .swatches{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  .swatch{
+    width:28px;height:28px;border-radius:50%;border:2px solid var(--card);cursor:pointer;
+    box-shadow:0 0 0 1px var(--border);transition:transform .15s,box-shadow .15s;position:relative;
+  }
+  .swatch:hover{transform:scale(1.12)}
+  .swatch.active{box-shadow:0 0 0 2px var(--primary);}
+  .swatch.default-swatch{
+    background:linear-gradient(135deg,#2563eb 0 50%,#4f8cff 50% 100%);
+  }
+  .color-row{display:flex;align-items:center;gap:8px;margin-top:14px}
+  .color-row input[type=color]{
+    width:38px;height:34px;padding:2px;border:1px solid var(--border);border-radius:8px;
+    background:var(--panel-2);cursor:pointer;flex:none;
+  }
+  .color-row input[type=text]{
+    flex:1;height:34px;padding:0 10px;border:1px solid var(--border);border-radius:8px;
+    background:var(--panel-2);color:var(--text);font:13px/1 ui-monospace,Consolas,monospace;outline:none;
+  }
+  .color-row input[type=text]:focus{border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-ring)}
+  .slider-row{display:flex;align-items:center;gap:12px}
+  .slider-row input[type=range]{flex:1;accent-color:var(--primary);cursor:pointer}
+  .slider-row output{
+    min-width:44px;text-align:right;font:12px/1 ui-monospace,Consolas,monospace;color:var(--muted);
+  }
+  .switch-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .switch-row small{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+  .switch{
+    width:40px;height:22px;flex:none;border-radius:999px;border:1px solid var(--border);
+    background:var(--panel-2);padding:2px;cursor:pointer;transition:.18s;position:relative;
+  }
+  .switch::after{
+    content:"";position:absolute;left:2px;top:2px;width:16px;height:16px;border-radius:50%;
+    background:var(--muted);transition:transform .18s,background .18s;
+  }
+  .switch[aria-checked="true"]{background:var(--primary);border-color:var(--primary)}
+  .switch[aria-checked="true"]::after{transform:translateX(18px);background:#fff}
+  .settings-foot{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 20px;
+    border-top:1px solid var(--border);flex:none;
+  }
+  .btn-ghost{
+    border:1px solid var(--border);background:var(--panel-2);color:var(--muted);
+    height:32px;padding:0 12px;border-radius:8px;font-size:12px;cursor:pointer;transition:.15s;
+  }
+  .btn-ghost:hover{border-color:var(--primary);color:var(--primary-text)}
+  .btn-primary{
+    border:1px solid var(--primary);background:var(--primary);color:var(--on-primary);
+    height:32px;padding:0 16px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;transition:.15s;
+  }
+  .btn-primary:hover{background:var(--primary-hover);border-color:var(--primary-hover)}
+
+
+  /* ===== 备忘录 · 本页样式 ===== */
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{min-height:100vh;display:flex;flex-direction:column}
+
+  .wrap{max-width:1200px;width:100%;margin:0 auto;padding:16px 20px 18px;flex:1;min-height:0;display:flex;flex-direction:column}
+  header{max-width:1200px;margin:0 auto 14px;padding:0;display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+  header h1{font-size:22px;font-weight:700;letter-spacing:.3px;line-height:1.25}
+  header p{font-size:12.5px;color:var(--muted);line-height:1.6;margin:0}
+
+  /* 操作条 */
+  .bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px;flex:none}
+  .bar .spacer{flex:1}
+  .bar-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .bar-sep{width:1px;height:20px;background:var(--border);flex:none;margin:0 2px}
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:7px;height:36px;padding:0 14px;
+    border:1px solid var(--border);background:var(--card);color:var(--text-2);border-radius:8px;
+    font-size:13px;cursor:pointer;transition:.15s;white-space:nowrap;
+  }
+  .btn:hover{border-color:var(--primary);color:var(--primary-text);background:var(--primary-soft)}
+  .btn:active{transform:scale(.98)}
+  .btn svg{width:15px;height:15px;flex:none}
+  .btn.primary{background:var(--primary);border-color:var(--primary);color:var(--on-primary);font-weight:600}
+  .btn.primary:hover{background:var(--primary-hover);border-color:var(--primary-hover);color:var(--on-primary)}
+  .btn.ghost{background:transparent;border-color:transparent;color:var(--text-2)}
+  .btn.ghost:hover{border-color:transparent;background:var(--hover);color:var(--primary-text)}
+  .btn.danger{color:var(--danger)}
+  .btn.danger:hover{border-color:var(--danger);color:var(--danger);background:var(--danger-soft)}
+  .btn.sm{height:28px;padding:0 10px;font-size:12px;gap:5px}
+  .btn.sm svg{width:13px;height:13px}
+
+  .search{position:relative;display:flex;align-items:center;flex:1 1 200px;min-width:180px;max-width:330px}
+  .search>svg{position:absolute;left:11px;width:15px;height:15px;color:var(--muted);pointer-events:none}
+  .search input{
+    width:100%;height:36px;padding:0 34px 0 33px;border:1px solid var(--border);border-radius:8px;
+    background:var(--card);color:var(--text);font-size:13px;outline:none;transition:.15s;
+  }
+  .search input::placeholder{color:var(--muted)}
+  .search input:focus{border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-ring)}
+  .search .search-clear{
+    position:absolute;right:6px;width:24px;height:24px;display:none;place-items:center;
+    border:0;background:transparent;color:var(--muted);font-size:15px;line-height:1;cursor:pointer;border-radius:50%;
+  }
+  .search .search-clear.show{display:grid}
+  .search .search-clear:hover{background:var(--hover);color:var(--text)}
+
+  select.sel{
+    height:30px;padding:0 8px;border:1px solid var(--border);border-radius:8px;background:var(--panel-2);
+    color:var(--text-2);font-size:12px;cursor:pointer;outline:none;max-width:100%;
+  }
+  select.sel:focus{border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-ring)}
+
+  /* 三栏布局 */
+  .app{flex:1;min-height:0;display:grid;grid-template-columns:216px 316px minmax(0,1fr);gap:14px;align-items:stretch}
+  .pane{
+    position:relative;display:flex;flex-direction:column;min-height:0;background:var(--card);
+    border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;
+  }
+  .pane-head{display:flex;align-items:center;gap:8px;min-height:46px;padding:8px 12px;border-bottom:1px solid var(--border);flex:none}
+  .pane-head h2{font-size:12px;font-weight:600;color:var(--muted);letter-spacing:.5px;white-space:nowrap}
+  .pane-head .spacer{flex:1}
+  .pane-body{flex:1;min-height:0;overflow-y:auto;padding:10px}
+
+  /* 分类 */
+  .cat{
+    position:relative;display:flex;align-items:center;gap:8px;padding:8px 10px;margin-bottom:3px;
+    border:1px solid transparent;border-radius:8px;font-size:13px;color:var(--text-2);
+    cursor:pointer;transition:.15s;user-select:none;
+  }
+  .cat:hover{background:var(--hover);color:var(--text)}
+  .cat.active{background:var(--primary-soft);border-color:var(--primary-border);color:var(--primary-text);font-weight:600}
+  .cat.active::before{content:"";position:absolute;left:-1px;top:50%;transform:translateY(-50%);width:3px;height:16px;border-radius:0 2px 2px 0;background:var(--primary)}
+  .cat>svg{width:14px;height:14px;flex:none;opacity:.85}
+  .cat .cat-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .cat .count{font-size:11px;color:var(--muted);flex:none;font-variant-numeric:tabular-nums}
+  .cat.active .count{color:var(--primary-text)}
+  .cat .cat-acts{display:none;align-items:center;gap:2px;flex:none}
+  .cat:hover .count{display:none}
+  .cat:hover .cat-acts{display:flex}
+  .cat-act{
+    display:grid;place-items:center;width:20px;height:20px;border:0;background:transparent;
+    color:var(--muted);border-radius:5px;cursor:pointer;transition:.15s;
+  }
+  .cat-act svg{width:12px;height:12px;opacity:1}
+  .cat-act:hover{background:var(--card);color:var(--primary-text)}
+  .cat-act.danger:hover{color:var(--danger)}
+  .muted-hint{display:block;font-size:11.5px;color:var(--muted);padding:12px 8px;line-height:1.6;text-align:center}
+
+  .cat-editor{display:none;flex-direction:column;gap:6px;padding:6px 6px 8px}
+  .cat-editor.open{display:flex}
+  .cat-editor input{
+    width:100%;height:30px;padding:0 8px;border:1px solid var(--border);border-radius:7px;
+    background:var(--panel-2);color:var(--text);font-size:12.5px;font-family:inherit;outline:none;
+  }
+  .cat-editor input:focus{border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-ring)}
+  .cat-editor-btns{display:flex;gap:6px;justify-content:flex-end}
+
+  .side-sec{margin-top:14px;border-top:1px solid var(--border);padding-top:12px}
+  .side-sec h3{font-size:11px;font-weight:600;color:var(--muted);letter-spacing:.5px;margin:0 0 9px 1px}
+  .tagcloud{display:flex;flex-wrap:wrap;gap:6px}
+  .tagchip{
+    display:inline-flex;align-items:center;gap:4px;max-width:100%;padding:4px 9px;border:1px solid var(--border);
+    background:var(--panel-2);color:var(--text-2);border-radius:999px;font-size:11.5px;cursor:pointer;
+    transition:.15s;font-family:inherit;
+  }
+  .tagchip:hover{border-color:var(--primary);color:var(--primary-text)}
+  .tagchip.active{background:var(--primary-soft);border-color:var(--primary-border);color:var(--primary-text);font-weight:600}
+  .tagchip .n{opacity:.62}
+  .side-foot{
+    flex:none;display:flex;align-items:center;gap:6px;flex-wrap:wrap;
+    padding:9px 14px;border-top:1px solid var(--border);font-size:11.5px;color:var(--muted);
+  }
+
+  /* 备忘列表 */
+  .item{
+    position:relative;padding:10px 11px;margin-bottom:4px;border:1px solid transparent;
+    border-radius:10px;cursor:pointer;transition:.15s;
+  }
+  .item:hover{background:var(--hover)}
+  .item.active{background:var(--primary-soft);border-color:var(--primary-border)}
+  .item-title{display:flex;align-items:center;gap:5px;font-size:13.5px;font-weight:600;color:var(--text)}
+  .item-title svg{width:12px;height:12px;flex:none}
+  .item-title .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .item-title .pin{color:var(--primary-text);display:inline-flex;flex:none}
+  .item-title .untitled{color:var(--muted);font-weight:400}
+  .item-snippet{
+    font-size:12px;color:var(--muted);line-height:1.5;margin-top:3px;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+  }
+  .item-meta{display:flex;align-items:center;gap:6px;margin-top:5px;font-size:11px;color:var(--muted);flex-wrap:wrap}
+  .item-meta .badge{padding:1px 6px;border-radius:999px;background:var(--panel-2);border:1px solid var(--border);font-size:10.5px}
+
+  /* 编辑器 */
+  .ed-head{display:flex;align-items:center;gap:6px;min-height:46px;padding:8px 12px;border-bottom:1px solid var(--border);flex:none;flex-wrap:wrap}
+  .ed-head .spacer{flex:1}
+  .ic{
+    display:grid;place-items:center;width:28px;height:28px;border:1px solid var(--border);
+    background:var(--panel-2);color:var(--muted);border-radius:8px;cursor:pointer;transition:.15s;flex:none;
+  }
+  .ic svg{width:14px;height:14px}
+  .ic:hover{border-color:var(--primary);color:var(--primary-text);background:var(--primary-soft)}
+  .ic.on{background:var(--primary-soft);border-color:var(--primary-border);color:var(--primary-text)}
+  .ic.danger:hover{border-color:var(--danger);color:var(--danger);background:var(--danger-soft)}
+  .back-btn{
+    display:none;align-items:center;gap:4px;height:28px;padding:0 8px;border:1px solid var(--border);
+    background:var(--panel-2);color:var(--text-2);border-radius:8px;font-size:12px;cursor:pointer;font-family:inherit;
+  }
+  .back-btn:hover{border-color:var(--primary);color:var(--primary-text)}
+  .ed-head .sel{max-width:168px}
+
+  .ed-main{flex:1;min-height:0;display:flex;flex-direction:column}
+  .ed-title{
+    width:100%;max-width:820px;margin:0 auto;flex:none;border:0;background:transparent;color:var(--text);font-family:inherit;
+    font-size:19px;font-weight:700;line-height:1.4;padding:14px 20px 2px;outline:none;
+  }
+  .ed-title::placeholder{color:var(--muted);font-weight:600}
+  .ed-tags{display:flex;flex-wrap:wrap;align-items:center;gap:6px;width:100%;max-width:820px;margin:0 auto;padding:7px 20px 9px;flex:none}
+  .taglist{display:contents}
+  .tag{
+    display:inline-flex;align-items:center;gap:3px;padding:2px 4px 2px 8px;border-radius:999px;
+    background:var(--primary-soft);border:1px solid var(--primary-border);color:var(--primary-text);font-size:11px;
+  }
+  .tag-x{
+    display:grid;place-items:center;width:15px;height:15px;border:0;background:transparent;
+    color:var(--primary-text);border-radius:50%;cursor:pointer;font-size:12px;line-height:1;opacity:.7;font-family:inherit;
+  }
+  .tag-x:hover{background:var(--card);opacity:1}
+  .ed-tags input{
+    flex:1;min-width:130px;height:24px;border:0;background:transparent;color:var(--text);
+    font-size:12px;font-family:inherit;outline:none;
+  }
+  .ed-tags input::placeholder{color:var(--muted)}
+  .ed-body{
+    flex:1;min-height:0;width:100%;max-width:820px;margin:0 auto;border:0;background:transparent;color:var(--text);font-family:inherit;
+    font-size:14px;line-height:1.85;padding:4px 20px 18px;resize:none;outline:none;
+  }
+  .ed-body::placeholder{color:var(--muted)}
+  .ed-preview{flex:1;min-height:0;overflow-y:auto;width:100%;max-width:820px;margin:0 auto;padding:6px 20px 20px}
+  .ed-foot{
+    flex:none;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 14px;
+    border-top:1px solid var(--border);font-size:11.5px;color:var(--muted);
+  }
+  .ed-foot .spacer{flex:1}
+  .ed-foot .dot-sep{opacity:.5}
+
+  /* Markdown 预览排版 */
+  .md{font-size:14.5px;line-height:1.85;color:var(--text)}
+  .md>*:first-child{margin-top:0}
+  .md h1,.md h2,.md h3,.md h4{margin:16px 0 9px;line-height:1.35;font-weight:700}
+  .md h1{font-size:22px}
+  .md h2{font-size:17px}
+  .md h3{font-size:15px}
+  .md h4{font-size:14px}
+  .md p{margin:8px 0}
+  .md ul,.md ol{margin:8px 0 8px 22px}
+  .md li{margin:3px 0}
+  .md li.task{list-style:none;margin-left:-20px}
+  .md blockquote{
+    margin:10px 0;padding:6px 12px;border-left:3px solid var(--primary-border);
+    background:var(--panel-2);color:var(--text-2);border-radius:0 8px 8px 0;
+  }
+  .md pre{
+    margin:10px 0;padding:10px 12px;background:var(--panel-2);border:1px solid var(--border);
+    border-radius:8px;overflow-x:auto;font:12.5px/1.6 ui-monospace,Consolas,monospace;
+  }
+  .md code{
+    font:12.5px/1.6 ui-monospace,Consolas,monospace;background:var(--panel-2);
+    padding:1px 5px;border-radius:4px;border:1px solid var(--border);
+  }
+  .md pre code{background:none;border:0;padding:0}
+  .md hr{margin:14px 0;border:0;border-top:1px solid var(--border)}
+  .md a{color:var(--primary-text)}
+  .md .md-empty{color:var(--muted);font-size:13px}
+
+  /* 空状态 */
+  .empty{display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;
+    padding:48px 20px;text-align:center;color:var(--muted);font-size:13px;line-height:1.7}
+  .empty.show{display:flex}
+  .empty svg{width:44px;height:44px;opacity:.38}
+  .pane-editor.is-empty .ed-head,.pane-editor.is-empty .ed-main,.pane-editor.is-empty .ed-foot{display:none}
+  .pane-editor.is-empty .editor-empty{display:flex;flex:1;min-height:0}
+
+  /* 提示气泡 */
+  .toast{
+    position:fixed;left:50%;bottom:36px;transform:translateX(-50%) translateY(20px);
+    background:var(--text);color:var(--card);padding:10px 18px;border-radius:8px;font-size:13px;
+    opacity:0;pointer-events:none;transition:.25s;z-index:99;max-width:80vw;
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .toast.with-act{display:flex;align-items:center;gap:14px;padding:8px 8px 8px 16px}
+  .toast-act{
+    flex:none;border:0;background:var(--primary);color:var(--on-primary);height:27px;padding:0 11px;
+    border-radius:6px;font-size:12px;font-weight:600;font-family:inherit;cursor:pointer;transition:.15s;
+  }
+  .toast-act:hover{background:var(--primary-hover)}
+
+  /* 列表项快捷操作 */
+  .item-acts{
+    position:absolute;top:7px;right:7px;display:none;align-items:center;gap:1px;padding:1px;
+    background:var(--card);border:1px solid var(--border);border-radius:7px;box-shadow:var(--shadow);
+  }
+  .item:hover .item-acts,.item:focus-within .item-acts{display:flex}
+  .item:hover .item-title,.item:focus-within .item-title{padding-right:80px}
+  .item-act{
+    display:grid;place-items:center;width:23px;height:23px;border:0;background:transparent;
+    color:var(--muted);border-radius:5px;cursor:pointer;transition:.15s;
+  }
+  .item-act svg{width:12px;height:12px}
+  .item-act:hover{background:var(--hover);color:var(--primary-text)}
+  .item-act.on{color:var(--primary-text)}
+  .item-act.danger:hover{background:var(--danger-soft);color:var(--danger)}
+
+  /* 搜索命中高亮 */
+  mark{
+    background:var(--primary-soft);color:var(--primary-text);border-radius:3px;padding:0 2px;
+    box-shadow:inset 0 -2px 0 var(--primary);font-weight:600;
+  }
+
+  :root[data-theme="dark"] .pane{background:var(--panel);border-color:var(--border)}
+  :root[data-theme="dark"] .btn{background:var(--panel-2);border-color:var(--border);color:var(--text-2)}
+  :root[data-theme="dark"] .btn.primary{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
+  :root[data-theme="dark"] .btn.ghost{background:transparent;border-color:transparent}
+  :root[data-theme="dark"] .btn.ghost:hover{background:var(--hover)}
+  :root[data-theme="dark"] .search input{background:var(--panel-2);border-color:var(--border);color:var(--text)}
+  :root[data-theme="dark"] .item.active{background:var(--primary-soft)}
+  :root[data-theme="dark"] .tagchip{background:var(--panel-2);border-color:var(--border)}
+  :root[data-theme="dark"] .tag{background:var(--primary-soft)}
+  :root[data-theme="dark"] .ed-title,:root[data-theme="dark"] .ed-body{color:var(--text)}
+  :root[data-theme="dark"] .ic{background:var(--panel-2);border-color:var(--border)}
+  :root[data-theme="dark"] .ic.on{background:var(--primary-soft);border-color:var(--primary-border)}
+  :root[data-theme="dark"] .toast{background:var(--text);color:var(--bg)}
+  :root[data-theme="dark"] select.sel{background:var(--panel-2);border-color:var(--border);color:var(--text)}
+
+  @media (max-width:1180px){
+    .app{grid-template-columns:196px 286px minmax(0,1fr)}
+  }
+
+  @media (max-width:980px){
+    html,body{height:auto}
+    .wrap{padding:12px 14px 16px;min-height:0}
+    header h1{font-size:20px}
+    header p{font-size:12px}
+    .bar{gap:8px;margin-bottom:12px}
+    .app{grid-template-columns:1fr;min-height:0}
+    .pane-cats .pane-body{max-height:300px}
+    .pane-list .pane-body{max-height:58vh}
+    .app:not(.editing) .pane-editor{display:none}
+    .app.editing .pane-cats,.app.editing .pane-list{display:none}
+    .app.editing .pane-editor{min-height:64vh}
+    .back-btn{display:inline-flex}
+    .pane-editor.is-empty .ed-head{display:flex}
+    .pane-editor.is-empty .ed-head>*{display:none}
+    .pane-editor.is-empty .ed-head>.back-btn{display:inline-flex}
+    .bar .spacer{display:none}
+    .search{max-width:none;flex:1 1 140px;min-width:0}
+    .bar-actions{width:100%;justify-content:flex-end;gap:4px}
+    .bar-actions .btn{height:30px;padding:0 10px;font-size:12px}
+    .bar-sep{display:none}
+    .ed-title{padding:12px 16px 2px}
+    .ed-tags{padding:6px 16px 8px}
+    .ed-body{padding:4px 16px 16px}
+    .ed-preview{padding:6px 16px 18px}
+  }
+</style>
+<script>
+/* 外观设置（主题模式 / 主题色 / 圆角 / 密度），持久化到 localStorage 并兼容旧 lp-theme */
+(function(){
+  var KEY='lp-settings', THEME_KEY='lp-theme';
+  var DEFAULTS={mode:'auto',color:null,radius:12,compact:false};
+  var VARS=['--primary','--accent','--primary-hover','--primary-dark','--accent-hover','--accent2','--on-primary','--primary-text',
+            '--primary-soft','--accent-soft','--hover','--primary-border','--primary-ring','--primary-shadow'];
+  var mq=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)');
+  var settings=load();
+  var lastFocus=null;
+
+  function load(){
+    var s={};
+    try{s=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){}
+    var out={
+      mode:['auto','light','dark'].indexOf(s.mode)>=0?s.mode:'auto',
+      color:typeof s.color==='string'&&/^#[0-9a-fA-F]{6}$/.test(s.color)?s.color.toLowerCase():null,
+      radius:Number.isFinite(+s.radius)?Math.max(4,Math.min(20,Math.round(+s.radius))):12,
+      compact:!!s.compact
+    };
+    if(!localStorage.getItem(KEY)){
+      try{var old=localStorage.getItem(THEME_KEY);if(old==='light'||old==='dark')out.mode=old;}catch(e){}
+    }
+    return out;
+  }
+  function save(effective){
+    try{
+      localStorage.setItem(KEY,JSON.stringify(settings));
+      localStorage.setItem(THEME_KEY,effective);
+    }catch(e){}
+  }
+  function effectiveTheme(){
+    return settings.mode==='auto'?(mq&&mq.matches?'dark':'light'):settings.mode;
+  }
+  function hexToRgb(h){
+    h=h.replace('#','');
+    if(h.length===3)h=h.split('').map(function(c){return c+c;}).join('');
+    return [parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)];
+  }
+  function rgbToHex(r,g,b){
+    return '#'+[r,g,b].map(function(v){return Math.round(Math.max(0,Math.min(255,v))).toString(16).padStart(2,'0');}).join('');
+  }
+  function rgbToHsl(r,g,b){
+    r/=255;g/=255;b/=255;
+    var max=Math.max(r,g,b),min=Math.min(r,g,b),d=max-min,h=0,s=0,l=(max+min)/2;
+    if(d){
+      s=d/(1-Math.abs(2*l-1));
+      if(max===r)h=((g-b)/d)%6;else if(max===g)h=(b-r)/d+2;else h=(r-g)/d+4;
+      h*=60;if(h<0)h+=360;
+    }
+    return [h,s*100,l*100];
+  }
+  function hslToRgb(h,s,l){
+    s/=100;l/=100;
+    var c=(1-Math.abs(2*l-1))*s,x=c*(1-Math.abs((h/60)%2-1)),m=l-c/2;
+    var r=0,g=0,b=0;
+    if(h<60){r=c;g=x;}else if(h<120){r=x;g=c;}else if(h<180){g=c;b=x;}
+    else if(h<240){g=x;b=c;}else if(h<300){r=x;b=c;}else{r=c;b=x;}
+    return [(r+m)*255,(g+m)*255,(b+m)*255];
+  }
+  function shiftL(hex,delta){
+    var hsl=rgbToHsl.apply(null,hexToRgb(hex));
+    var rgb=hslToRgb(hsl[0],hsl[1],Math.max(12,Math.min(88,hsl[2]+delta)));
+    return rgbToHex.apply(null,rgb);
+  }
+  function mix(hex,bg,ratio){
+    var a=hexToRgb(hex),b=hexToRgb(bg);
+    return rgbToHex(a[0]*ratio+b[0]*(1-ratio),a[1]*ratio+b[1]*(1-ratio),a[2]*ratio+b[2]*(1-ratio));
+  }
+  function lum(hex){
+    var c=hexToRgb(hex).map(function(v){v/=255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4);});
+    return 0.2126*c[0]+0.7152*c[1]+0.0722*c[2];
+  }
+  function contrast(a,b){
+    var l1=lum(a),l2=lum(b);
+    return (Math.max(l1,l2)+0.05)/(Math.min(l1,l2)+0.05);
+  }
+  function pickInk(bg1,bg2,theme){
+    var inks=['#ffffff',theme==='dark'?'#0f1420':'#111827'];
+    var best=inks[0],bestScore=-1;
+    inks.forEach(function(ink){
+      var score=Math.min(contrast(bg1,ink),contrast(bg2,ink));
+      if(score>bestScore){bestScore=score;best=ink;}
+    });
+    return best;
+  }
+  function primaryText(hex,theme){
+    var bg=theme==='dark'?'#0f1420':'#ffffff',out=hex,guard=0;
+    while(contrast(out,bg)<4.5&&guard++<30)out=shiftL(out,theme==='dark'?2:-2);
+    return out;
+  }
+  function derive(hex,theme){
+    var l=rgbToHsl.apply(null,hexToRgb(hex))[2];
+    // 保留用户所选主题色；仅深色模式下提亮过暗主色以保证与深底对比
+    var base=theme==='dark'&&l<52?shiftL(hex,56-l):hex;
+    var bg=theme==='dark'?'#171e2e':'#ffffff';
+    var hover=shiftL(base,theme==='dark'?8:-8);
+    var soft=mix(base,bg,theme==='dark'?.20:.08);
+    var rgb=hexToRgb(base);
+    return {
+      '--primary':base,'--accent':base,'--on-primary':pickInk(base,hover,theme),
+      '--primary-text':primaryText(base,theme),
+      '--primary-hover':hover,'--primary-dark':hover,'--accent-hover':hover,'--accent2':shiftL(base,18),
+      '--primary-soft':soft,'--accent-soft':soft,'--hover':soft,
+      '--primary-border':mix(base,bg,theme==='dark'?.42:.18),
+      '--primary-ring':'rgba('+rgb.join(',')+','+(theme==='dark'?.24:.14)+')',
+      '--primary-shadow':'rgba('+rgb.join(',')+','+(theme==='dark'?.16:.10)+')'
+    };
+  }
+  function apply(){
+    var root=document.documentElement, theme=effectiveTheme();
+    root.dataset.theme=theme;
+    root.dataset.compact=settings.compact?'1':'0';
+    VARS.forEach(function(v){root.style.removeProperty(v);});
+    if(settings.color){
+      var derived=derive(settings.color,theme);
+      Object.keys(derived).forEach(function(k){root.style.setProperty(k,derived[k]);});
+    }
+    root.style.setProperty('--radius',settings.radius+'px');
+    document.querySelectorAll('.theme-toggle').forEach(function(b){
+      var t='当前：'+(theme==='dark'?'深色':'浅色')+'（点击切换'+(theme==='dark'?'浅色':'深色')+'）';
+      b.title=t;b.setAttribute('aria-label',t);
+    });
+    syncUI(theme);
+    return theme;
+  }
+  function commit(){save(apply());}
+  function syncUI(theme){
+    var drawer=document.getElementById('settingsDrawer');
+    if(!drawer)return;
+    drawer.querySelectorAll('[data-mode]').forEach(function(b){
+      b.classList.toggle('active',b.dataset.mode===settings.mode);
+    });
+    drawer.querySelectorAll('[data-color]').forEach(function(b){
+      b.classList.toggle('active',(b.dataset.color||'')===(settings.color||''));
+    });
+    var computed=getComputedStyle(document.documentElement).getPropertyValue('--primary').trim();
+    var shown=/^#[0-9a-fA-F]{6}$/.test(computed)?computed:(settings.color||'#2563eb');
+    document.getElementById('customColor').value=shown;
+    var hexInput=document.getElementById('hexInput');
+    if(document.activeElement!==hexInput)hexInput.value=shown.toUpperCase();
+    document.getElementById('radiusRange').value=settings.radius;
+    document.getElementById('radiusOutput').textContent=settings.radius+'px';
+    document.getElementById('compactSwitch').setAttribute('aria-checked',settings.compact?'true':'false');
+    document.getElementById('settingsModeHint').textContent='当前生效：'+(theme==='dark'?'深色':'浅色');
+  }
+  function openSettings(){
+    lastFocus=document.activeElement;
+    var drawer=document.getElementById('settingsDrawer');
+    drawer.removeAttribute('inert');
+    document.getElementById('settingsMask').classList.add('open');
+    drawer.classList.add('open');
+    drawer.setAttribute('aria-hidden','false');
+    document.getElementById('settingsBtn').setAttribute('aria-expanded','true');
+    document.getElementById('settingsClose').focus();
+  }
+  function closeSettings(){
+    var drawer=document.getElementById('settingsDrawer');
+    document.getElementById('settingsMask').classList.remove('open');
+    drawer.classList.remove('open');
+    drawer.setAttribute('aria-hidden','true');
+    drawer.setAttribute('inert','');
+    document.getElementById('settingsBtn').setAttribute('aria-expanded','false');
+    if(lastFocus&&lastFocus.focus)lastFocus.focus();
+  }
+  function isOpen(){return document.getElementById('settingsDrawer').classList.contains('open');}
+
+  document.addEventListener('DOMContentLoaded',function(){
+    document.querySelectorAll('.theme-toggle').forEach(function(b){
+      b.addEventListener('click',function(){
+        var now=effectiveTheme();
+        settings.mode=now==='dark'?'light':'dark';
+        commit();
+      });
+    });
+    document.getElementById('settingsBtn').addEventListener('click',function(){
+      isOpen()?closeSettings():openSettings();
+    });
+    document.getElementById('settingsClose').addEventListener('click',closeSettings);
+    document.getElementById('settingsDone').addEventListener('click',closeSettings);
+    document.getElementById('settingsMask').addEventListener('click',closeSettings);
+    document.addEventListener('keydown',function(e){
+      if(e.key==='Escape'&&isOpen()){e.preventDefault();e.stopPropagation();closeSettings();}
+    },true);
+
+    document.getElementById('settingsDrawer').addEventListener('click',function(e){
+      var modeBtn=e.target.closest('[data-mode]');
+      if(modeBtn){settings.mode=modeBtn.dataset.mode;commit();return;}
+      var swatch=e.target.closest('[data-color]');
+      if(swatch){settings.color=swatch.dataset.color||null;commit();return;}
+    });
+    document.getElementById('customColor').addEventListener('input',function(e){
+      settings.color=e.target.value.toLowerCase();commit();
+    });
+    document.getElementById('hexInput').addEventListener('input',function(e){
+      var v=e.target.value.trim();
+      if(/^#?[0-9a-fA-F]{6}$/.test(v)){
+        settings.color=(v[0]==='#'?v:'#'+v).toLowerCase();commit();
+      }
+    });
+    document.getElementById('hexInput').addEventListener('blur',function(e){
+      e.target.value=(settings.color||'#2563eb').toUpperCase();
+    });
+    document.getElementById('radiusRange').addEventListener('input',function(e){
+      settings.radius=+e.target.value;commit();
+    });
+    document.getElementById('compactSwitch').addEventListener('click',function(){
+      settings.compact=!settings.compact;commit();
+    });
+    document.getElementById('settingsReset').addEventListener('click',function(){
+      settings=Object.assign({},DEFAULTS);commit();
+      if(typeof toast==='function')toast('已恢复默认外观设置');
+    });
+    apply();
+  });
+  window.addEventListener('storage',function(e){
+    if(e.key===KEY||e.key===THEME_KEY){settings=load();apply();}
+  });
+  if(mq&&mq.addEventListener)mq.addEventListener('change',function(){
+    if(settings.mode==='auto')commit();
+  });
+  apply();
+})();
+</script>
+<style id="lp-i18n-style">
+  .lang-switch{position:relative;display:inline-flex;align-items:center;gap:5px;height:30px;padding:0 22px 0 8px;
+    border:1px solid var(--border);background:var(--panel);color:var(--muted);border-radius:8px;font-size:12px;
+    flex:none;cursor:pointer;transition:.15s}
+  .lang-switch:hover{border-color:var(--primary);color:var(--primary-text);background:var(--primary-soft)}
+  .lang-switch:focus-within{border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-soft)}
+  .lang-switch svg{width:14px;height:14px;flex:none}
+  .lang-switch .lang-select{appearance:none;-webkit-appearance:none;border:0;background:transparent;color:inherit;
+    font:inherit;font-size:12px;line-height:1.2;padding:0;margin:0;max-width:104px;cursor:pointer;outline:none;
+    text-overflow:ellipsis}
+  .lang-switch .lang-select option{background:var(--panel);color:var(--text)}
+  .lang-switch:after{content:"";position:absolute;right:9px;top:50%;width:5px;height:5px;margin-top:-4px;
+    border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg);pointer-events:none}
+  :root[data-theme="dark"] .lang-switch{color:var(--muted)}
+  :root[data-theme="dark"] .lang-switch .lang-select{color:var(--text)}
+  @media (max-width:720px){.lang-switch svg{display:none}.lang-switch{padding:0 18px 0 8px}.lang-switch .lang-select{max-width:76px}}
+  @media (max-width:640px){.site-bar{flex-wrap:wrap;row-gap:8px}.lang-switch{margin-left:auto}}
+</style>
+</head>
+<body>
+<div class="site-bar">
+    <a class="brand-logo" href="index.html" title="灵品互娱信息科技有限公司">
+    <img class="company-logo logo-light" src="assets/company-logo-black.png" alt="LYNKPIN GAME 标志">
+    <img class="company-logo logo-dark" src="assets/company-logo-white.png" alt="LYNKPIN GAME 标志">
+  </a>  <a class="site-brand" href="index.html" title="灵品工具箱首页">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M8 7V5a4 4 0 0 1 8 0v2"/></svg>
+    <span>灵品工具箱</span>
+  </a>
+  <span class="site-sep">/</span>
+  <span class="site-crumb">备忘录</span>
+  <a class="site-home" href="index.html">全部工具 ↗</a>
+  <a class="site-company" href="https://lynkpin.github.io/web/" target="_blank" rel="noopener noreferrer">公司主页 ↗</a>
+  <label class="lang-switch" data-lp-ignore="1" title="切换语言" aria-label="切换语言">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><ellipse cx="12" cy="12" rx="4.4" ry="9"/></svg>
+  <select id="langSelect" class="lang-select"></select>
+</label>
+  <button class="theme-toggle" type="button" title="切换主题（浅色 / 深色）" aria-label="切换主题"><svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg><span>主题</span></button>
+  <button class="settings-btn" id="settingsBtn" type="button" title="打开外观设置" aria-label="打开外观设置" aria-expanded="false" aria-controls="settingsDrawer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg><span>设置</span></button>
+</div>
+
+<div class="wrap">
+  <header>
+    <h1>备忘录</h1>
+    <p>分类归档 · 标签筛选 · 全文搜索 · 自动保存，内容只存在本机浏览器，不上传服务器</p>
+  </header>
+
+  <div class="bar">
+    <div class="search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4.3-4.3"/></svg>
+      <input id="searchInput" type="text" placeholder="搜索标题、正文或标签" autocomplete="off" aria-label="搜索标题、正文或标签">
+      <button class="search-clear" id="clearSearch" type="button" title="清除搜索" aria-label="清除搜索">×</button>
+    </div>
+    <div class="spacer"></div>
+    <div class="bar-actions">
+      <button class="btn ghost" id="btnExportMd" type="button">导出 Markdown</button>
+      <button class="btn ghost" id="btnExportJson" type="button">导出 JSON</button>
+      <button class="btn ghost" id="btnImport" type="button">导入备份</button>
+      <span class="bar-sep" aria-hidden="true"></span>
+      <button class="btn danger" id="btnClearAll" type="button">清空</button>
+      <span class="bar-sep" aria-hidden="true"></span>
+      <button class="btn primary" id="btnNew" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+        新建备忘
+      </button>
+    </div>
+    <input type="file" id="fileInput" accept=".json,application/json" hidden>
+  </div>
+
+  <div class="app" id="app">
+    <aside class="pane pane-cats">
+      <div class="pane-head">
+        <h2>分类</h2>
+        <span class="spacer"></span>
+        <button class="btn sm" id="btnNewCat" type="button">新建</button>
+      </div>
+      <div class="pane-body">
+        <div id="catList"></div>
+        <div class="cat-editor" id="catEditor">
+          <input id="catInput" type="text" maxlength="20" placeholder="分类名称，回车确认" aria-label="分类名称">
+          <div class="cat-editor-btns">
+            <button class="btn sm" id="catCancel" type="button">取消</button>
+            <button class="btn sm primary" id="catOk" type="button">确定</button>
+          </div>
+        </div>
+        <div class="side-sec">
+          <h3>标签</h3>
+          <div class="tagcloud" id="tagCloud"></div>
+        </div>
+      </div>
+      <div class="side-foot" id="sideFoot"></div>
+    </aside>
+
+    <section class="pane pane-list">
+      <div class="pane-head">
+        <h2>备忘列表</h2>
+        <span class="spacer"></span>
+        <select class="sel" id="sortSel" aria-label="排序方式">
+          <option value="updated">最近修改</option>
+          <option value="created">最近创建</option>
+          <option value="title">按标题</option>
+        </select>
+      </div>
+      <div class="pane-body" id="listBody">
+        <div id="noteList"></div>
+        <div class="empty" id="listEmpty">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h13l4 4v12H4z"/><path d="M17 4v4h4"/><path d="M8 12h8M8 16h5"/></svg>
+          <div id="listEmptyText">还没有备忘，点「新建备忘」开始记录</div>
+          <button class="btn sm primary" id="listEmptyNew" type="button">新建备忘</button>
+        </div>
+      </div>
+      <div class="side-foot" id="listFoot"></div>
+    </section>
+
+    <section class="pane pane-editor is-empty" id="editorPane">
+      <div class="ed-head">
+        <button class="back-btn" id="backBtn" type="button">‹ 返回列表</button>
+        <select class="sel" id="edCat" aria-label="所属分类"></select>
+        <span class="spacer"></span>
+        <button class="ic" id="edPin" type="button" title="置顶这条备忘" aria-label="置顶这条备忘"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6l-1 6 3 3v2H7v-2l3-3-1-6Z"/><path d="M12 14v7"/></svg></button>
+        <button class="ic" id="edStar" type="button" title="收藏这条备忘" aria-label="收藏这条备忘"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1L3.2 9.5l6.1-.9L12 3Z"/></svg></button>
+        <button class="ic" id="edPreviewBtn" type="button" title="预览 Markdown" aria-label="预览 Markdown"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6-10-6-10-6Z"/><circle cx="12" cy="12" r="2.6"/></svg></button>
+        <button class="ic danger" id="edDel" type="button" title="删除这条备忘" aria-label="删除这条备忘"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/><path d="M6 7l1 13a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-13"/><path d="M10 11v6M14 11v6"/></svg></button>
+      </div>
+      <div class="ed-main">
+        <input class="ed-title" id="edTitle" type="text" maxlength="200" placeholder="无标题备忘" spellcheck="false" aria-label="备忘标题">
+        <div class="ed-tags">
+          <div class="taglist" id="edTagList"></div>
+          <input id="edTagInput" type="text" maxlength="16" placeholder="添加标签，回车确认" aria-label="添加标签">
+        </div>
+        <textarea class="ed-body" id="edBody" placeholder="在这里记下要点，支持 Markdown 基础语法" spellcheck="false" aria-label="备忘正文"></textarea>
+        <div class="ed-preview md" id="edPreview" hidden></div>
+      </div>
+      <div class="ed-foot">
+        <span id="edChars">0 字符</span>
+        <span class="dot-sep">·</span>
+        <span id="edCreated">—</span>
+        <span class="spacer"></span>
+        <button class="btn sm" id="btnExportNote" type="button">导出本条</button>
+      </div>
+      <div class="empty editor-empty" id="editorEmpty">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h13l4 4v12H4z"/><path d="M17 4v4h4"/><path d="M9 14l3 3 4-5"/></svg>
+        <div>从左侧列表里选一条备忘，或点「新建备忘」</div>
+      </div>
+    </section>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  'use strict';
+
+  var KEY = 'lp-memo-notes';
+  var PREF_KEY = 'lp-memo-prefs';
+  var MAX_TAGS = 8;
+
+  var ICON = {
+    all: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>',
+    pin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6l-1 6 3 3v2H7v-2l3-3-1-6Z"/><path d="M12 14v7"/></svg>',
+    star: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1L3.2 9.5l6.1-.9L12 3Z"/></svg>',
+    inbox: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13h4l2 3h4l2-3h4"/><path d="M4 13 6.5 5h11L20 13v6H4z"/></svg>',
+    folder: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg>',
+    pencil: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4l10-10-4-4L4 16Z"/><path d="m14 6 4 4"/></svg>',
+    trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/><path d="M6 7l1 13a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-13"/></svg>'
+  };
+
+  var state = {
+    notes: [], cats: [], scope: 'all', tag: '', keyword: '',
+    sort: 'updated', selected: null, preview: false
+  };
+  var saveTimer = null, catMode = null;
+
+  function $(id){ return document.getElementById(id); }
+  function now(){ return Date.now(); }
+  function uid(){ return 'm' + now().toString(36) + Math.random().toString(36).slice(2, 6); }
+  function esc(s){
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+      return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c];
+    });
+  }
+
+  var toastTimer = null, toastActFn = null;
+  function toast(msg, opts){
+    var el = $('toast');
+    if(!el) return;
+    clearTimeout(toastTimer);
+    toastActFn = null;
+    if(opts && opts.action){
+      el.innerHTML = '<span class="toast-msg"></span><button class="toast-act" type="button"></button>';
+      el.querySelector('.toast-msg').textContent = msg;
+      var actBtn = el.querySelector('.toast-act');
+      actBtn.textContent = opts.action;
+      toastActFn = opts.onAction || null;
+      actBtn.addEventListener('click', function(){
+        var fn = toastActFn;
+        toastActFn = null;
+        el.classList.remove('show');
+        if(typeof fn === 'function') fn();
+      });
+      el.classList.add('with-act');
+    } else {
+      el.classList.remove('with-act');
+      el.textContent = msg;
+    }
+    el.classList.add('show');
+    toastTimer = setTimeout(function(){ el.classList.remove('show'); }, (opts && opts.duration) || 1900);
+  }
+  window.toast = toast;
+
+  /* ---------- 数据 ---------- */
+  function normNote(n){
+    return {
+      id: (typeof n.id === 'string' && n.id) ? n.id : uid(),
+      title: typeof n.title === 'string' ? n.title : '',
+      body: typeof n.body === 'string' ? n.body : '',
+      cat: typeof n.cat === 'string' ? n.cat : '',
+      tags: Array.isArray(n.tags) ? n.tags.filter(function(t){ return typeof t === 'string' && t.trim(); }).slice(0, MAX_TAGS) : [],
+      pinned: !!n.pinned,
+      starred: !!n.starred,
+      created: +n.created || now(),
+      updated: +n.updated || now()
+    };
+  }
+  function load(){
+    try{
+      var raw = localStorage.getItem(KEY);
+      if(!raw) return false;
+      var d = JSON.parse(raw);
+      if(!d || typeof d !== 'object') return false;
+      var list = Array.isArray(d) ? d : (Array.isArray(d.notes) ? d.notes : []);
+      state.notes = list.filter(function(n){ return n && typeof n === 'object'; }).map(normNote);
+      state.cats = (Array.isArray(d.cats) ? d.cats : []).filter(function(c){ return typeof c === 'string' && c.trim(); });
+      return true;
+    }catch(e){ return false; }
+  }
+  function persist(){
+    try{
+      localStorage.setItem(KEY, JSON.stringify({ version: 1, savedAt: now(), notes: state.notes, cats: state.cats }));
+    }catch(e){ toast('保存失败：本地存储空间不足'); }
+  }
+  function scheduleSave(){ clearTimeout(saveTimer); saveTimer = setTimeout(persist, 320); }
+  function saveNow(){ clearTimeout(saveTimer); persist(); }
+  function loadPrefs(){
+    try{
+      var d = JSON.parse(localStorage.getItem(PREF_KEY) || '{}');
+      if(d && (d.sort === 'updated' || d.sort === 'created' || d.sort === 'title')) state.sort = d.sort;
+    }catch(e){}
+  }
+  function savePrefs(){
+    try{ localStorage.setItem(PREF_KEY, JSON.stringify({ sort: state.sort })); }catch(e){}
+  }
+
+  function seed(){
+    var t = now();
+    state.cats = [];
+    state.notes = [normNote({
+      title: '欢迎使用备忘录',
+      body: '这是你的本地备忘录，所有内容只保存在当前浏览器里，关掉页面再打开还在。\n\n- 左侧按分类归档，中间列表可用标签和关键字筛选\n- 右侧直接编辑，支持 Markdown，点右上角的眼睛图标可以预览\n- 鼠标移到列表条目上，可以直接置顶、收藏或删除\n- 删除后底部会弹出「撤销」，6 秒内点一下就找了回来\n- 快捷键：Ctrl N 新建，Ctrl S 保存，Ctrl F 搜索，方向键上下切换备忘，Esc 清空搜索或退出预览\n\n删掉这条备忘就可以开始记录了。',
+      tags: ['入门'],
+      created: t,
+      updated: t
+    })];
+    state.selected = state.notes[0].id;
+    persist();
+  }
+
+  function current(){
+    for(var i = 0; i < state.notes.length; i++){ if(state.notes[i].id === state.selected) return state.notes[i]; }
+    return null;
+  }
+  function noteById(id){
+    for(var i = 0; i < state.notes.length; i++){ if(state.notes[i].id === id) return state.notes[i]; }
+    return null;
+  }
+  function catCount(name){
+    var c = 0;
+    state.notes.forEach(function(n){ if(n.cat === name) c++; });
+    return c;
+  }
+  function scopeMatch(n){
+    var s = state.scope;
+    if(s === 'all') return true;
+    if(s === 'pinned') return !!n.pinned;
+    if(s === 'uncat') return !n.cat;
+    return n.cat === s.slice(4);
+  }
+
+  /* ---------- 时间与排序 ---------- */
+  function fmt(ts){
+    var diff = now() - ts;
+    if(diff < 0) diff = 0;
+    if(diff < 60000) return '刚刚';
+    if(diff < 3600000) return `${Math.floor(diff / 60000)} 分钟前`;
+    var d = new Date(ts), n = new Date();
+    var hm = ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
+    if(d.toDateString() === n.toDateString()) return `今天 ${hm}`;
+    if(d.getFullYear() === n.getFullYear()) return `${d.getMonth() + 1}月${d.getDate()}日`;
+    return `${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()}`;
+  }
+  function fmtFull(ts){
+    var d = new Date(ts);
+    return d.getFullYear() + '/' + ('0' + (d.getMonth() + 1)).slice(-2) + '/' + ('0' + d.getDate()).slice(-2) +
+      ' ' + ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
+  }
+  function sortNotes(a, b){
+    if(a.pinned !== b.pinned) return a.pinned ? -1 : 1;
+    if(state.sort === 'created') return b.created - a.created;
+    if(state.sort === 'title'){
+      var at = (a.title || '').toLowerCase(), bt = (b.title || '').toLowerCase();
+      return at < bt ? -1 : at > bt ? 1 : 0;
+    }
+    return b.updated - a.updated;
+  }
+  function visibleNotes(){
+    var q = state.keyword.trim().toLowerCase();
+    return state.notes.filter(function(n){
+      if(!scopeMatch(n)) return false;
+      if(state.tag && (n.tags || []).indexOf(state.tag) < 0) return false;
+      if(!q) return true;
+      var hay = (n.title + ' ' + n.body + ' ' + (n.tags || []).join(' ')).toLowerCase();
+      return hay.indexOf(q) >= 0;
+    }).sort(sortNotes);
+  }
+  function snippetOf(n){
+    var s = (n.body || '').replace(/\s+/g, ' ').trim();
+    if(s.length > 80) s = s.slice(0, 80) + '…';
+    return s;
+  }
+
+  /* ---------- 渲染 ---------- */
+  function catRow(scope, label, icon, count, editable, name){
+    var html = '<div class="cat' + (state.scope === scope ? ' active' : '') + '" data-scope="' + esc(scope) + '" role="button" tabindex="0">'
+      + icon + '<span class="cat-name">' + esc(label) + '</span><span class="count">' + count + '</span>';
+    if(editable){
+      html += '<span class="cat-acts">'
+        + '<button class="cat-act" type="button" data-rename="' + esc(name) + '" title="重命名分类" aria-label="重命名分类">' + ICON.pencil + '</button>'
+        + '<button class="cat-act danger" type="button" data-delcat="' + esc(name) + '" title="删除分类" aria-label="删除分类">' + ICON.trash + '</button>'
+        + '</span>';
+    }
+    return html + '</div>';
+  }
+  function renderCats(){
+    var html = '';
+    html += catRow('all', '全部备忘', ICON.all, state.notes.length, false);
+    html += catRow('pinned', '置顶', ICON.pin, state.notes.filter(function(n){ return n.pinned; }).length, false);
+    html += catRow('uncat', '未分类', ICON.inbox, state.notes.filter(function(n){ return !n.cat; }).length, false);
+    state.cats.forEach(function(c){ html += catRow('cat:' + c, c, ICON.folder, catCount(c), true, c); });
+    if(!state.cats.length) html += '<p class="muted-hint">还没有分类，点上方「新建」添加</p>';
+    $('catList').innerHTML = html;
+    var starredCount = state.notes.filter(function(n){ return n.starred; }).length;
+    $('sideFoot').innerHTML = `<span>共 ${state.notes.length} 条备忘</span><span class="dot-sep">·</span><span>收藏 ${starredCount} 条</span>`;
+  }
+  function renderTags(){
+    var map = {}, order = [];
+    state.notes.forEach(function(n){
+      (n.tags || []).forEach(function(t){
+        if(!map[t]){ map[t] = 0; order.push(t); }
+        map[t]++;
+      });
+    });
+    order.sort(function(a, b){ return (map[b] - map[a]) || (a < b ? -1 : a > b ? 1 : 0); });
+    var html = order.map(function(t){
+      return '<button class="tagchip' + (state.tag === t ? ' active' : '') + '" type="button" data-tag="' + esc(t) + '">'
+        + esc(t) + '<span class="n">' + map[t] + '</span></button>';
+    }).join('');
+    $('tagCloud').innerHTML = html || '<span class="muted-hint">还没有标签</span>';
+  }
+  function highlight(text){
+    var s = esc(text), q = esc(state.keyword.trim());
+    if(!q) return s;
+    var re = new RegExp('(' + q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'gi');
+    return s.replace(re, '<mark>$1</mark>');
+  }
+  function renderList(){
+    var list = visibleNotes();
+    var html = list.map(function(n){
+      var snip = snippetOf(n);
+      var badge = n.cat ? '<span class="badge">' + esc(n.cat) + '</span>' : '';
+      var acts = '<div class="item-acts">'
+        + '<button class="item-act' + (n.pinned ? ' on' : '') + '" type="button" data-act="pin" data-id="' + esc(n.id) + '" title="置顶这条备忘" aria-label="置顶这条备忘">' + ICON.pin + '</button>'
+        + '<button class="item-act' + (n.starred ? ' on' : '') + '" type="button" data-act="star" data-id="' + esc(n.id) + '" title="收藏这条备忘" aria-label="收藏这条备忘">' + ICON.star + '</button>'
+        + '<button class="item-act danger" type="button" data-act="del" data-id="' + esc(n.id) + '" title="删除这条备忘" aria-label="删除这条备忘">' + ICON.trash + '</button>'
+        + '</div>';
+      return '<div class="item' + (n.id === state.selected ? ' active' : '') + '" data-id="' + esc(n.id) + '" role="button" tabindex="0">'
+        + '<div class="item-title">'
+        + (n.pinned ? '<span class="pin">' + ICON.pin + '</span>' : '')
+        + '<span class="t' + (n.title ? '' : ' untitled') + '">' + (n.title ? highlight(n.title) : '无标题') + '</span>'
+        + (n.starred ? '<span class="pin">' + ICON.star + '</span>' : '')
+        + '</div>'
+        + '<div class="item-snippet">' + (snip ? highlight(snip) : '无内容') + '</div>'
+        + '<div class="item-meta">' + badge + '<span>' + fmt(n.updated) + '</span></div>'
+        + acts
+        + '</div>';
+    }).join('');
+    $('noteList').innerHTML = html;
+    $('listEmpty').classList.toggle('show', !list.length);
+    $('listEmptyText').textContent = state.notes.length ? '没有匹配的备忘，换个关键字或筛选试试' : '还没有备忘，点「新建备忘」开始记录';
+    $('listFoot').innerHTML = `<span>${list.length} / ${state.notes.length} 条</span>`;
+  }
+  function refreshItem(n){
+    var el = $('noteList').querySelector('.item[data-id="' + n.id + '"]');
+    if(!el) return;
+    var t = el.querySelector('.item-title .t');
+    if(t){ t.textContent = n.title || '无标题'; t.className = 't' + (n.title ? '' : ' untitled'); }
+    var s = el.querySelector('.item-snippet');
+    if(s){ var snip = snippetOf(n); s.textContent = snip || '无内容'; }
+    var meta = el.querySelector('.item-meta');
+    if(meta && meta.lastElementChild) meta.lastElementChild.textContent = fmt(n.updated);
+  }
+  function renderCatOptions(){
+    var html = '<option value="">未分类</option>';
+    state.cats.forEach(function(c){ html += '<option value="' + esc(c) + '">' + esc(c) + '</option>'; });
+    $('edCat').innerHTML = html;
+  }
+  function renderEdTags(){
+    var n = current();
+    if(!n) return;
+    $('edTagList').innerHTML = (n.tags || []).map(function(t){
+      return '<span class="tag">' + esc(t) + '<button class="tag-x" type="button" data-tagdel="' + esc(t) + '" aria-label="移除标签">×</button></span>';
+    }).join('');
+  }
+  function updateChars(){
+    var n = current();
+    if(!n) return;
+    var chars = ((n.title || '') + (n.body || '')).replace(/\s+/g, '').length;
+    $('edChars').textContent = `${chars} 字符`;
+  }
+  function renderEditor(){
+    var n = current(), pane = $('editorPane');
+    pane.classList.toggle('is-empty', !n);
+    if(!n) return;
+    $('edTitle').value = n.title;
+    $('edBody').value = n.body;
+    renderCatOptions();
+    $('edCat').value = n.cat || '';
+    renderEdTags();
+    $('edPin').classList.toggle('on', !!n.pinned);
+    $('edStar').classList.toggle('on', !!n.starred);
+    $('edCreated').textContent = `创建 ${fmtFull(n.created)}`;
+    updateChars();
+    setPreview(state.preview);
+  }
+  function renderAll(){ renderCats(); renderTags(); renderList(); renderEditor(); }
+
+  /* ---------- Markdown 预览 ---------- */
+  function escHtml(s){ return esc(s); }
+  function inline(s){
+    s = s.replace(/`([^`\n]+)`/g, '<code>$1</code>');
+    s = s.replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>');
+    s = s.replace(/(^|[^*])\*([^*\n]+)\*/g, '$1<em>$2</em>');
+    s = s.replace(/~~([^~\n]+)~~/g, '<del>$1</del>');
+    s = s.replace(/\[([^\]\n]+)\]\((https?:[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+    return s;
+  }
+  function mdToHtml(text){
+    var lines = String(text || '').replace(/\r\n?/g, '\n').split('\n');
+    var out = [], para = [], list = null, inCode = false, buf = [], i;
+    function flushPara(){
+      if(para.length){ out.push('<p>' + inline(para.join('<br>')) + '</p>'); para = []; }
+    }
+    function closeList(){
+      if(list){ out.push(list === 'ul' ? '</ul>' : '</ol>'); list = null; }
+    }
+    for(i = 0; i < lines.length; i++){
+      var raw = lines[i];
+      if(/^\s*```/.test(raw)){
+        flushPara(); closeList();
+        if(inCode){ out.push('<pre><code>' + buf.join('\n') + '</code></pre>'); buf = []; inCode = false; }
+        else { inCode = true; }
+        continue;
+      }
+      if(inCode){ buf.push(escHtml(raw)); continue; }
+      if(/^\s*$/.test(raw)){ flushPara(); closeList(); continue; }
+      var h = /^\s{0,3}(#{1,4})\s+(.*)$/.exec(raw);
+      if(h){
+        flushPara(); closeList();
+        var lv = h[1].length;
+        out.push('<h' + lv + '>' + inline(escHtml(h[2])) + '</h' + lv + '>');
+        continue;
+      }
+      if(/^\s{0,3}([-*_])(\s*\1){2,}\s*$/.test(raw)){ flushPara(); closeList(); out.push('<hr>'); continue; }
+      if(/^\s{0,3}>\s?/.test(raw)){
+        flushPara(); closeList();
+        out.push('<blockquote>' + inline(escHtml(raw.replace(/^\s{0,3}>\s?/, ''))) + '</blockquote>');
+        continue;
+      }
+      var ul = /^\s{0,3}[-*+]\s+(.*)$/.exec(raw);
+      var ol = /^\s{0,3}\d+[.)]\s+(.*)$/.exec(raw);
+      if(ul || ol){
+        flushPara();
+        var want = ul ? 'ul' : 'ol';
+        if(list && list !== want) closeList();
+        if(!list){ out.push(want === 'ul' ? '<ul>' : '<ol>'); list = want; }
+        var content = ul ? ul[1] : ol[1];
+        var task = /^\[([ xX])\]\s*(.*)$/.exec(content);
+        if(task){
+          out.push('<li class="task">' + (task[1] === ' ' ? '☐' : '☑') + ' ' + inline(escHtml(task[2])) + '</li>');
+        } else {
+          out.push('<li>' + inline(escHtml(content)) + '</li>');
+        }
+        continue;
+      }
+      closeList();
+      para.push(escHtml(raw));
+    }
+    if(inCode && buf.length) out.push('<pre><code>' + buf.join('\n') + '</code></pre>');
+    flushPara(); closeList();
+    return out.join('\n') || '<p class="md-empty">这条备忘还没有内容</p>';
+  }
+  function setPreview(on){
+    state.preview = !!on;
+    var n = current();
+    $('edBody').hidden = state.preview;
+    $('edPreview').hidden = !state.preview;
+    $('edPreviewBtn').classList.toggle('on', state.preview);
+    $('edPreviewBtn').title = state.preview ? '返回编辑' : '预览 Markdown';
+    if(state.preview){
+      $('edPreview').innerHTML = (n && (n.body || '').trim()) ? mdToHtml(n.body) : '<p class="md-empty">这条备忘还没有内容</p>';
+    }
+  }
+
+  /* ---------- 交互 ---------- */
+  function isNarrow(){ return window.matchMedia && window.matchMedia('(max-width:980px)').matches; }
+  function selectNote(id){
+    state.selected = id;
+    renderList();
+    renderEditor();
+    if(isNarrow()) $('app').classList.add('editing');
+  }
+  function newNote(){
+    var cat = state.scope.indexOf('cat:') === 0 ? state.scope.slice(4) : '';
+    var n = normNote({ title: '', body: '', cat: cat, tags: [], created: now(), updated: now() });
+    state.notes.unshift(n);
+    state.selected = n.id;
+    state.keyword = '';
+    $('searchInput').value = '';
+    $('clearSearch').classList.remove('show');
+    state.tag = '';
+    if(state.scope === 'pinned') state.scope = 'all';
+    persist();
+    renderAll();
+    if(isNarrow()) $('app').classList.add('editing');
+    $('edTitle').focus();
+  }
+  var undoDelete = null;
+  function deleteNote(){
+    var n = current();
+    if(!n) return;
+    var idx = state.notes.indexOf(n);
+    var keepSel = state.selected;
+    state.notes = state.notes.filter(function(x){ return x.id !== n.id; });
+    state.selected = null;
+    var rest = visibleNotes();
+    if(rest.length) state.selected = rest[0].id;
+    persist();
+    renderAll();
+    undoDelete = { note: n, index: idx, sel: keepSel };
+    var shortTitle = (n.title || '').slice(0, 18);
+    if(n.title && n.title.length > 18) shortTitle += '…';
+    toast(shortTitle ? `已删除「${shortTitle}」` : '已删除备忘', { action: '撤销', duration: 6000, onAction: undoDeleteNote });
+  }
+  function undoDeleteNote(){
+    if(!undoDelete) return;
+    var u = undoDelete;
+    undoDelete = null;
+    state.notes.splice(Math.min(u.index, state.notes.length), 0, u.note);
+    state.selected = u.sel;
+    persist();
+    renderAll();
+    toast('已恢复');
+  }
+  function openCatEditor(mode, name){
+    catMode = { mode: mode, name: name || '' };
+    $('catEditor').classList.add('open');
+    var inp = $('catInput');
+    inp.value = name || '';
+    inp.focus();
+    inp.select();
+  }
+  function closeCatEditor(){
+    catMode = null;
+    $('catEditor').classList.remove('open');
+    $('catInput').value = '';
+  }
+  function commitCat(){
+    var v = $('catInput').value.trim().slice(0, 20);
+    if(!catMode){ closeCatEditor(); return; }
+    if(!v){ closeCatEditor(); return; }
+    if(catMode.mode === 'rename'){
+      var old = catMode.name;
+      if(old === v){ closeCatEditor(); return; }
+      if(state.cats.indexOf(v) >= 0){ toast('已有同名分类'); return; }
+      state.cats = state.cats.map(function(c){ return c === old ? v : c; });
+      state.notes.forEach(function(n){ if(n.cat === old) n.cat = v; });
+      if(state.scope === 'cat:' + old) state.scope = 'cat:' + v;
+      persist();
+      toast('已重命名分类');
+    } else {
+      if(state.cats.indexOf(v) >= 0){ toast('已有同名分类'); return; }
+      state.cats.push(v);
+      state.scope = 'cat:' + v;
+      persist();
+      toast('已新建分类');
+    }
+    closeCatEditor();
+    renderAll();
+  }
+  function deleteCat(name){
+    var c = catCount(name);
+    var msg = c ? `删除分类「${name}」？其中 ${c} 条备忘会移动到未分类。` : `删除分类「${name}」？`;
+    if(!confirm(msg)) return;
+    state.cats = state.cats.filter(function(x){ return x !== name; });
+    state.notes.forEach(function(n){ if(n.cat === name) n.cat = ''; });
+    if(state.scope === 'cat:' + name) state.scope = 'all';
+    persist();
+    renderAll();
+    toast('已删除分类');
+  }
+  function touchNote(n){
+    n.updated = now();
+    persist();
+    renderEdTags();
+    renderTags();
+    renderCats();
+    renderList();
+    updateChars();
+  }
+  function addTag(raw){
+    var n = current();
+    if(!n) return;
+    var v = String(raw).replace(/[,，]/g, '').trim().slice(0, 16);
+    if(!v) return;
+    if((n.tags || []).indexOf(v) >= 0) return;
+    if(n.tags.length >= MAX_TAGS){ toast('每条备忘最多 8 个标签'); return; }
+    n.tags.push(v);
+    touchNote(n);
+  }
+
+  /* ---------- 导出与导入 ---------- */
+  function safeName(s){
+    return String(s || '备忘').replace(/[\\/:*?"<>|\r\n]+/g, '_').replace(/^[.\s]+|[\s.]+$/g, '').slice(0, 60) || '备忘';
+  }
+  function stamp(){
+    var d = new Date();
+    return d.getFullYear() + ('0' + (d.getMonth() + 1)).slice(-2) + ('0' + d.getDate()).slice(-2);
+  }
+  function download(name, text, mime){
+    var blob = new Blob([text], { type: mime || 'text/plain;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function(){ URL.revokeObjectURL(url); a.remove(); }, 200);
+  }
+  function noteMarkdown(n){
+    var meta = [];
+    if(n.cat) meta.push('分类：' + n.cat);
+    if(n.tags && n.tags.length) meta.push('标签：' + n.tags.join('、'));
+    meta.push('修改：' + fmtFull(n.updated));
+    return '# ' + (n.title || '无标题') + '\n\n' + meta.join(' · ') + '\n\n' + (n.body || '') + '\n';
+  }
+  function exportOne(){
+    var n = current();
+    if(!n){ toast('先选中一条备忘'); return; }
+    download(safeName(n.title) + '.md', noteMarkdown(n), 'text/markdown;charset=utf-8');
+    toast('已导出本条备忘');
+  }
+  function exportAllMd(){
+    if(!state.notes.length){ toast('还没有备忘可以导出'); return; }
+    var parts = state.notes.slice().sort(sortNotes).map(noteMarkdown);
+    download('备忘录-' + stamp() + '.md', parts.join('\n---\n\n'), 'text/markdown;charset=utf-8');
+    toast('已导出全部备忘');
+  }
+  function exportJson(){
+    var data = { app: 'lp-memo-notes', version: 1, exportedAt: new Date().toISOString(), notes: state.notes, cats: state.cats };
+    download('备忘录备份-' + stamp() + '.json', JSON.stringify(data, null, 2), 'application/json;charset=utf-8');
+    toast('已导出 JSON 备份');
+  }
+  function importJson(file){
+    var reader = new FileReader();
+    reader.onload = function(){
+      try{
+        var d = JSON.parse(String(reader.result));
+        var list = Array.isArray(d) ? d : (d && Array.isArray(d.notes) ? d.notes : null);
+        if(!list){ toast('文件里没有找到备忘数据'); return; }
+        var added = 0, merged = 0;
+        list.forEach(function(raw){
+          if(!raw || typeof raw !== 'object') return;
+          var n = normNote(raw);
+          var exists = noteById(n.id);
+          if(exists){
+            exists.title = n.title; exists.body = n.body; exists.cat = n.cat;
+            exists.tags = n.tags; exists.pinned = n.pinned; exists.starred = n.starred;
+            exists.updated = n.updated;
+            merged++;
+          } else { state.notes.push(n); added++; }
+        });
+        if(d && Array.isArray(d.cats)){
+          d.cats.forEach(function(c){ if(typeof c === 'string' && c.trim() && state.cats.indexOf(c) < 0) state.cats.push(c); });
+        }
+        if(!state.selected && state.notes.length) state.selected = state.notes[0].id;
+        persist();
+        renderAll();
+        toast(`已导入 ${added} 条，更新 ${merged} 条`);
+      }catch(err){ toast('导入失败：文件不是有效的 JSON'); }
+    };
+    reader.onerror = function(){ toast('读取文件失败'); };
+    reader.readAsText(file);
+  }
+  function clearAll(){
+    if(!state.notes.length){ toast('现在已经是空的了'); return; }
+    if(!confirm(`确定清空全部 ${state.notes.length} 条备忘和所有分类？该操作不可恢复。`)) return;
+    state.notes = [];
+    state.cats = [];
+    state.selected = null;
+    state.tag = '';
+    state.keyword = '';
+    state.scope = 'all';
+    $('searchInput').value = '';
+    $('clearSearch').classList.remove('show');
+    persist();
+    renderAll();
+    toast('已清空');
+  }
+
+  /* ---------- 事件绑定 ---------- */
+  function bindEvents(){
+    $('btnNew').addEventListener('click', newNote);
+    $('btnExportMd').addEventListener('click', exportAllMd);
+    $('btnExportJson').addEventListener('click', exportJson);
+    $('btnExportNote').addEventListener('click', exportOne);
+    $('btnClearAll').addEventListener('click', clearAll);
+    $('btnImport').addEventListener('click', function(){ $('fileInput').click(); });
+    $('fileInput').addEventListener('change', function(e){
+      var f = e.target.files && e.target.files[0];
+      if(f) importJson(f);
+      e.target.value = '';
+    });
+    $('backBtn').addEventListener('click', function(){ $('app').classList.remove('editing'); });
+
+    $('btnNewCat').addEventListener('click', function(){
+      if($('catEditor').classList.contains('open')) closeCatEditor(); else openCatEditor('new', '');
+    });
+    $('catOk').addEventListener('click', commitCat);
+    $('catCancel').addEventListener('click', closeCatEditor);
+    $('catInput').addEventListener('keydown', function(e){
+      if(e.key === 'Enter'){ e.preventDefault(); commitCat(); }
+      else if(e.key === 'Escape'){ e.preventDefault(); closeCatEditor(); }
+    });
+
+    $('catList').addEventListener('click', function(e){
+      var ren = e.target.closest('[data-rename]');
+      if(ren){ openCatEditor('rename', ren.getAttribute('data-rename')); return; }
+      var del = e.target.closest('[data-delcat]');
+      if(del){ deleteCat(del.getAttribute('data-delcat')); return; }
+      var row = e.target.closest('.cat');
+      if(!row) return;
+      state.scope = row.getAttribute('data-scope');
+      renderCats();
+      renderList();
+    });
+    $('tagCloud').addEventListener('click', function(e){
+      var b = e.target.closest('[data-tag]');
+      if(!b) return;
+      var t = b.getAttribute('data-tag');
+      state.tag = state.tag === t ? '' : t;
+      renderTags();
+      renderList();
+    });
+    $('noteList').addEventListener('click', function(e){
+      var act = e.target.closest('[data-act]');
+      if(act){
+        e.preventDefault();
+        e.stopPropagation();
+        var actId = act.getAttribute('data-id'), actNote = noteById(actId);
+        if(!actNote) return;
+        var kind = act.getAttribute('data-act');
+        if(kind === 'pin'){
+          actNote.pinned = !actNote.pinned; actNote.updated = now();
+          persist(); renderCats(); renderList();
+          if(state.selected === actNote.id) renderEditor();
+          toast(actNote.pinned ? '已置顶' : '已取消置顶');
+        } else if(kind === 'star'){
+          actNote.starred = !actNote.starred; actNote.updated = now();
+          persist(); renderCats(); renderList();
+          if(state.selected === actNote.id) renderEditor();
+          toast(actNote.starred ? '已收藏' : '已取消收藏');
+        } else if(kind === 'del'){
+          state.selected = actNote.id;
+          deleteNote();
+        }
+        return;
+      }
+      var it = e.target.closest('.item');
+      if(!it) return;
+      selectNote(it.getAttribute('data-id'));
+    });
+    $('listEmptyNew').addEventListener('click', newNote);
+
+    $('searchInput').addEventListener('input', function(e){
+      state.keyword = e.target.value;
+      $('clearSearch').classList.toggle('show', !!e.target.value);
+      renderList();
+    });
+    $('clearSearch').addEventListener('click', function(){
+      $('searchInput').value = '';
+      state.keyword = '';
+      $('clearSearch').classList.remove('show');
+      renderList();
+      $('searchInput').focus();
+    });
+    $('sortSel').addEventListener('change', function(e){
+      state.sort = e.target.value;
+      savePrefs();
+      renderList();
+    });
+
+    $('edTitle').addEventListener('input', function(e){
+      var n = current();
+      if(!n) return;
+      n.title = e.target.value;
+      n.updated = now();
+      scheduleSave();
+      updateChars();
+      refreshItem(n);
+    });
+    $('edBody').addEventListener('input', function(e){
+      var n = current();
+      if(!n) return;
+      n.body = e.target.value;
+      n.updated = now();
+      scheduleSave();
+      updateChars();
+      refreshItem(n);
+    });
+    $('edCat').addEventListener('change', function(e){
+      var n = current();
+      if(!n) return;
+      n.cat = e.target.value;
+      n.updated = now();
+      persist();
+      renderCats();
+      renderList();
+    });
+    $('edPin').addEventListener('click', function(){
+      var n = current();
+      if(!n) return;
+      n.pinned = !n.pinned;
+      n.updated = now();
+      persist();
+      renderCats();
+      renderList();
+      renderEditor();
+      toast(n.pinned ? '已置顶' : '已取消置顶');
+    });
+    $('edStar').addEventListener('click', function(){
+      var n = current();
+      if(!n) return;
+      n.starred = !n.starred;
+      n.updated = now();
+      persist();
+      renderCats();
+      renderList();
+      renderEditor();
+      toast(n.starred ? '已收藏' : '已取消收藏');
+    });
+    $('edPreviewBtn').addEventListener('click', function(){
+      if(!current()) return;
+      setPreview(!state.preview);
+    });
+    $('edDel').addEventListener('click', deleteNote);
+
+    $('edTagInput').addEventListener('keydown', function(e){
+      if(e.key === 'Enter' || e.key === ',' || e.key === '，'){
+        e.preventDefault();
+        addTag(e.target.value);
+        e.target.value = '';
+      } else if(e.key === 'Backspace' && !e.target.value){
+        var n = current();
+        if(n && n.tags.length){ n.tags.pop(); touchNote(n); }
+      }
+    });
+    $('edTagInput').addEventListener('blur', function(e){
+      if(e.target.value.trim()){ addTag(e.target.value); e.target.value = ''; }
+    });
+    $('edTagList').addEventListener('click', function(e){
+      var b = e.target.closest('[data-tagdel]');
+      if(!b) return;
+      var n = current();
+      if(!n) return;
+      var t = b.getAttribute('data-tagdel');
+      n.tags = n.tags.filter(function(x){ return x !== t; });
+      touchNote(n);
+    });
+
+    document.addEventListener('keydown', function(e){
+      var mod = e.ctrlKey || e.metaKey;
+      var tag = (e.target && e.target.tagName ? e.target.tagName : '').toLowerCase();
+      var typing = tag === 'input' || tag === 'textarea' || tag === 'select' || (e.target && e.target.isContentEditable);
+      if(mod && (e.key === 'n' || e.key === 'N')){ e.preventDefault(); newNote(); }
+      else if(mod && (e.key === 's' || e.key === 'S')){ e.preventDefault(); saveNow(); toast('已保存到本机'); }
+      else if(mod && (e.key === 'f' || e.key === 'F')){ e.preventDefault(); $('searchInput').focus(); $('searchInput').select(); }
+      else if(e.key === 'Escape'){
+        if(state.preview){ setPreview(false); }
+        else if(state.keyword){
+          state.keyword = '';
+          $('searchInput').value = '';
+          $('clearSearch').classList.remove('show');
+          renderList();
+        }
+      }
+      else if(!typing && (e.key === 'ArrowDown' || e.key === 'ArrowUp')){
+        var list = visibleNotes();
+        if(!list.length) return;
+        e.preventDefault();
+        var idx = -1, i;
+        for(i = 0; i < list.length; i++){ if(list[i].id === state.selected){ idx = i; break; } }
+        var next = idx < 0 ? 0 : (e.key === 'ArrowDown' ? Math.min(list.length - 1, idx + 1) : Math.max(0, idx - 1));
+        if(idx >= 0 && next === idx) return;
+        selectNote(list[next].id);
+        var el = $('noteList').querySelector('.item[data-id="' + list[next].id + '"]');
+        if(el && el.scrollIntoView) el.scrollIntoView({ block: 'nearest' });
+      }
+    });
+
+    window.addEventListener('storage', function(e){
+      if(e.key !== KEY || !e.newValue) return;
+      if(saveTimer){ clearTimeout(saveTimer); saveTimer = null; }
+      if(!load()) return;
+      if(state.selected && !noteById(state.selected)) state.selected = null;
+      if(!state.selected){ var v = visibleNotes(); if(v.length) state.selected = v[0].id; }
+      $('sortSel').value = state.sort;
+      renderAll();
+      toast('已同步其他标签页的修改');
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', function(){
+    var loaded = load();
+    if(!loaded) seed();
+    if(!state.selected){
+      var v = visibleNotes();
+      if(v.length) state.selected = v[0].id;
+    }
+    if(!state.notes.length) state.selected = null;
+    loadPrefs();
+    $('sortSel').value = state.sort;
+    bindEvents();
+    renderAll();
+  });
+})();
+</script>
+
+<div class="settings-mask" id="settingsMask"></div>
+<aside class="settings-drawer" id="settingsDrawer" role="dialog" aria-modal="true" aria-labelledby="settingsTitle" aria-hidden="true" inert>
+  <div class="settings-head">
+    <div>
+      <h2 id="settingsTitle">外观设置</h2>
+      <p id="settingsModeHint">当前生效：浅色</p>
+    </div>
+    <button class="icon-btn" id="settingsClose" type="button" aria-label="关闭设置"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+  </div>
+
+  <div class="settings-body">
+    <div class="setting-group">
+      <div class="setting-label"><strong>主题模式</strong><span>深浅主题</span></div>
+      <div class="seg" role="group" aria-label="主题模式">
+        <button type="button" data-mode="auto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>跟随系统</button>
+        <button type="button" data-mode="light"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>浅色</button>
+        <button type="button" data-mode="dark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>深色</button>
+      </div>
+    </div>
+
+    <div class="setting-group">
+      <div class="setting-label"><strong>主题色</strong><span>自动派生悬浮与柔底色</span></div>
+      <div class="swatches" role="group" aria-label="预设主题色">
+        <button class="swatch default-swatch active" type="button" data-color="" title="默认" aria-label="默认主题色"></button>
+        <button class="swatch" type="button" data-color="#2563eb" style="background:#2563eb" title="经典蓝" aria-label="经典蓝"></button>
+        <button class="swatch" type="button" data-color="#0284c7" style="background:#0284c7" title="天空蓝" aria-label="天空蓝"></button>
+        <button class="swatch" type="button" data-color="#0369a1" style="background:#0369a1" title="深海蓝" aria-label="深海蓝"></button>
+        <button class="swatch" type="button" data-color="#4f46e5" style="background:#4f46e5" title="靛蓝" aria-label="靛蓝"></button>
+        <button class="swatch" type="button" data-color="#7c3aed" style="background:#7c3aed" title="紫色" aria-label="紫色"></button>
+        <button class="swatch" type="button" data-color="#9333ea" style="background:#9333ea" title="紫罗兰" aria-label="紫罗兰"></button>
+        <button class="swatch" type="button" data-color="#c026d3" style="background:#c026d3" title="洋红" aria-label="洋红"></button>
+        <button class="swatch" type="button" data-color="#db2777" style="background:#db2777" title="玫红" aria-label="玫红"></button>
+        <button class="swatch" type="button" data-color="#e11d48" style="background:#e11d48" title="绯红" aria-label="绯红"></button>
+        <button class="swatch" type="button" data-color="#dc2626" style="background:#dc2626" title="红色" aria-label="红色"></button>
+        <button class="swatch" type="button" data-color="#ea580c" style="background:#ea580c" title="橙色" aria-label="橙色"></button>
+        <button class="swatch" type="button" data-color="#d97706" style="background:#d97706" title="琥珀" aria-label="琥珀"></button>
+        <button class="swatch" type="button" data-color="#65a30d" style="background:#65a30d" title="橄榄绿" aria-label="橄榄绿"></button>
+        <button class="swatch" type="button" data-color="#16a34a" style="background:#16a34a" title="绿色" aria-label="绿色"></button>
+        <button class="swatch" type="button" data-color="#059669" style="background:#059669" title="翡翠" aria-label="翡翠"></button>
+        <button class="swatch" type="button" data-color="#0891b2" style="background:#0891b2" title="青色" aria-label="青色"></button>
+        <button class="swatch" type="button" data-color="#0d9488" style="background:#0d9488" title="青碧" aria-label="青碧"></button>
+        <button class="swatch" type="button" data-color="#334155" style="background:#334155" title="墨灰" aria-label="墨灰"></button>
+      </div>
+      <div class="color-row">
+        <input type="color" id="customColor" value="#2563eb" aria-label="自定义主题色取色器">
+        <input type="text" id="hexInput" value="#2563EB" maxlength="7" spellcheck="false" aria-label="自定义主题色 HEX 值">
+      </div>
+    </div>
+
+    <div class="setting-group">
+      <div class="setting-label"><strong>圆角大小</strong><span>卡片与控件</span></div>
+      <div class="slider-row">
+        <input type="range" id="radiusRange" min="4" max="20" step="1" value="12" aria-label="圆角大小">
+        <output id="radiusOutput">12px</output>
+      </div>
+    </div>
+
+    <div class="setting-group" hidden>
+      <div class="switch-row">
+        <div><strong>紧凑布局</strong><small>缩小留白与卡片间距，一屏展示更多工具</small></div>
+        <button class="switch" id="compactSwitch" type="button" role="switch" aria-checked="false" aria-label="紧凑布局"></button>
+      </div>
+    </div>
+  </div>
+
+  <div class="settings-foot">
+    <button class="btn-ghost" id="settingsReset" type="button">恢复默认</button>
+    <button class="btn-primary" id="settingsDone" type="button">完成</button>
+  </div>
+</aside>
+<script id="lp-i18n-data">window.__LP_I18N={"keys":["灵品互娱信息科技有限公司","LYNKPIN GAME 标志","灵品工具箱首页","切换语言","切换主题（浅色 / 深色）","切换主题","打开外观设置","搜索标题、正文或标签","清除搜索","分类名称，回车确认","分类名称","排序方式","所属分类","置顶这条备忘","收藏这条备忘","预览 Markdown","删除这条备忘","无标题备忘","备忘标题","添加标签，回车确认","添加标签","在这里记下要点，支持 Markdown 基础语法","备忘正文","关闭设置","主题模式","预设主题色","默认","默认主题色","经典蓝","天空蓝","深海蓝","靛蓝","紫色","紫罗兰","洋红","玫红","绯红","红色","橙色","琥珀","橄榄绿","绿色","翡翠","青色","青碧","墨灰","自定义主题色取色器","自定义主题色 HEX 值","圆角大小","紧凑布局","备忘录 · 灵品工具箱","灵品工具箱","备忘录","全部工具 ↗","公司主页 ↗","主题","设置","分类归档 · 标签筛选 · 全文搜索 · 自动保存，内容只存在本机浏览器，不上传服务器","导出 Markdown","导出 JSON","导入备份","清空","新建备忘","分类","新建","取消","确定","标签","备忘列表","最近修改","最近创建","按标题","还没有备忘，点「新建备忘」开始记录","‹ 返回列表","0 字符","导出本条","从左侧列表里选一条备忘，或点「新建备忘」","外观设置","当前生效：浅色","深浅主题","跟随系统","浅色","深色","主题色","自动派生悬浮与柔底色","卡片与控件","缩小留白与卡片间距，一屏展示更多工具","恢复默认","完成","当前：","（点击切换","当前生效：","已恢复默认外观设置","保存失败：本地存储空间不足","欢迎使用备忘录","这是你的本地备忘录，所有内容只保存在当前浏览器里，关掉页面再打开还在。 - 左侧按分类归档，中间列表可用标签和关键字筛选 - 右侧直接编辑，支持 Markdown，点右上角的眼睛图标可以预览 - 鼠标移到列表条目上，可以直接置顶、收藏或删除 - 删除后底部会弹出「撤销」，6 秒内点一下就找了回来 - 快捷键：Ctrl N 新建，Ctrl S 保存，Ctrl F 搜索，方向键上下切换备忘，Esc 清空搜索或退出预览 删掉这条备忘就可以开始记录了。","入门","刚刚","${Math.floor(diff / 60000)} 分钟前","今天 ${hm}","${d.getMonth() + 1}月${d.getDate()}日","重命名分类","删除分类","全部备忘","置顶","未分类","还没有分类，点上方「新建」添加","共 ${state.notes.length} 条备忘","收藏 ${starredCount} 条","还没有标签","无标题","无内容","没有匹配的备忘，换个关键字或筛选试试","${list.length} / ${state.notes.length} 条","移除标签","${chars} 字符","创建 ${fmtFull(n.created)}","这条备忘还没有内容","返回编辑","已删除「${shortTitle}」","已删除备忘","撤销","已恢复","已有同名分类","已重命名分类","已新建分类","删除分类「${name}」？其中 ${c} 条备忘会移动到未分类。","删除分类「${name}」？","已删除分类","每条备忘最多 8 个标签","备忘","分类：","标签：","修改：","先选中一条备忘","已导出本条备忘","还没有备忘可以导出","备忘录-","已导出全部备忘","备忘录备份-","已导出 JSON 备份","文件里没有找到备忘数据","已导入 ${added} 条，更新 ${merged} 条","导入失败：文件不是有效的 JSON","读取文件失败","现在已经是空的了","确定清空全部 ${state.notes.length} 条备忘和所有分类？该操作不可恢复。","已清空","已置顶","已取消置顶","已收藏","已取消收藏","已保存到本机","已同步其他标签页的修改","当前：浅色（点击切换深色）","当前：深色（点击切换浅色）","${0} 个工具","${0} 个","${0} 字符 / ${1} B","共 ${0} 个尺寸"],"data":{"zh-TW":["Lynkpin 互娛信息科技有限公司","LYNKPIN GAME 標誌","Lynkpin Toolbox home","切換語言","切換主題（淺色 / 深色）","切換主題","打開外觀設定","搜尋標題、正文或標籤","清除搜索","分類名稱，回車確認","分類名稱","排序方式","所屬分類","置頂這條備忘","收藏這條備忘","預覽 Markdown","刪除這條備忘","無標題備忘","備忘標題","添加標籤，回車確認","添加標籤","在這裡記下要點，支持 Markdown 基礎語法","備忘正文","關閉設定","主題模式","預設主題色","預設","預設主題色","經典藍","天空藍","深海藍","靛藍","紫色","紫羅蘭","洋紅","玫紅","緋紅","紅色","橙色","琥珀","橄欖綠","綠色","翡翠","青色","青碧","墨灰","自訂主題色取色器","自訂主題色 HEX 值","圓角大小","緊湊佈局","備忘錄 · Lynkpin Toolbox","Lynkpin Toolbox","備忘錄","全部工具 ↗","公司主頁 ↗","主題","設定","分類歸檔 · 標籤篩選 · 全文搜索 · 自動儲存，內容只存在本機瀏覽器，不上傳伺服器","匯出 Markdown","匯出 JSON","導入備份","清空","新建備忘","分類","新建","取消","確定","標籤","備忘列表","最近修改","最近創建","按標題","還沒有備忘，點「新建備忘」開始記錄","‹ 返回列表","0 字符","匯出本條","從左側列表裡選一條備忘，或點「新建備忘」","外觀設定","當前生效：淺色","深淺主題","跟隨系統","淺色","深色","主題色","自動派生懸浮與柔底色","卡片與控制項","縮小留白與卡片間距，一螢幕展示更多工具","恢復預設","完成","當前：","（點擊切換","當前生效：","已恢復預設外觀設定","儲存失敗：本地存儲空間不足","歡迎使用備忘錄","這是你的本地備忘錄，所有內容只儲存在當前瀏覽器裡，關掉頁面再打開還在。 - 左側按分類歸檔，中間列表可用標籤和關鍵字篩選 - 右側直接編輯，支持 Markdown，點右上角的眼睛圖標可以預覽 - 滑鼠移到列表條目上，可以直接置頂、收藏或刪除 - 刪除後底部會彈出「撤銷」，6 秒內點一下就找回來 - 快捷鍵：Ctrl N 新建，Ctrl S 儲存，Ctrl F 搜索，方向鍵上下切換備忘，Esc 清空搜索或退出預覽 刪掉這條備忘就可以開始記錄了。","入門","剛剛","{0} 分鐘前","今天 {0}","{0}月{1}日","重命名分類","刪除分類","全部備忘","置頂","未分類","還沒有分類，點上方「新建」添加","共 {0} 條備忘","收藏 {0} 條","還沒有標籤","無標題","無內容","沒有匹配的備忘，換個關鍵字或篩選試試","{0} / {1} 條","移除標籤","{0} 字符","創建 {0}","這條備忘還沒有內容","返回編輯","已刪除「{0}」","已刪除備忘","撤銷","已恢復","已有同名分類","已重命名分類","已新建分類","刪除分類「{0}」？其中 {1} 條備忘會移動到未分類。","刪除分類「{0}」？","已刪除分類","每條備忘最多 8 個標籤","備忘","分類：","標籤：","修改：","先選中一條備忘","已匯出本條備忘","還沒有備忘可以匯出","備忘錄-","已匯出全部備忘","備忘錄備份-","已匯出 JSON 備份","檔案裡沒有找到備忘數據","已導入 {0} 條，更新 {1} 條","導入失敗：檔案不是有效的 JSON","讀取檔案失敗","現在已經是空的了","確定清空全部 {0} 條備忘和所有分類？該操作不可恢復。","已清空","已置頂","已取消置頂","已收藏","已取消收藏","已儲存到本機","已同步其他標籤頁的修改","目前：淺色（點擊切換深色）","目前：深色（點擊切換淺色）","{0} 個工具","{0} 個","{0} 字符 / {1} B","共 {0} 個尺寸"],"en":["Lynkpin Interactive Entertainment Information Technology Co., Ltd.","LYNKPIN GAME logo","Lynkpin Toolbox home","Switch language","Switch Theme (Light / Dark)","Switch Theme","Open Appearance Settings","Search title, content, or tags","Clear search","Category name, press Enter to confirm","Category name","Sort by","Belongs to category","Pin this memo","Favorite this memo","Preview Markdown","Delete this memo","Untitled memo","Memo title","Add tag, press Enter to confirm","Add tag","Write down key points here, basic Markdown syntax supported","Memo content","Close Settings","Theme Mode","Preset Theme Colors","Default","Default Theme Color","Classic Blue","Sky Blue","Deep Sea Blue","Indigo","Purple","Violet","Magenta","Rose Red","Crimson","Red","Orange","Amber","Olive Green","Green","Emerald","Cyan","Turquoise","Ink Gray","Custom Theme Color Picker","Custom Theme Color HEX Value","Corner Radius","Compact Layout","Memo · Lynkpin Toolbox","Lynkpin Toolbox","Memo","All Tools ↗","Company Homepage ↗","Theme","Settings","Category archive · Tag filter · Full-text search · Auto-save, content only exists in local browser, not uploaded to server","Export Markdown","Export JSON","Import backup","Clear","New memo","Category","New","Cancel","Confirm","Tag","Memo list","Recently modified","Recently created","By title","No memos yet, click \"New Memo\" to start recording","‹ Back to list","0 characters","Export this item","Select a memo from the list on the left, or click \"New Memo\"","Appearance Settings","Currently Active: Light","Light/Dark Theme","Follow System","Light","Dark","Theme Color","Automatically Derive Hover and Soft Background Colors","Cards and Controls","Reduce Padding and Card Spacing, Show More Tools on One Screen","Restore Default","Done","Current:","(Click to Switch","Currently Active:","Default appearance settings restored","Save failed: Not enough local storage space","Welcome to Notes","This is your local memo. All content is only saved in the current browser and will still be there when you close and reopen the page. - Use the left side to classify and archive, the middle list allows filtering by tags and keywords - Edit directly on the right side, supports Markdown, click the eye icon at the top right to preview - Hover over items in the list to pin, favorite, or delete directly - After deletion, an 'Undo' will appear at the bottom; click it within 6 seconds to retrieve it - Shortcuts: Ctrl N to create, Ctrl S to save, Ctrl F to search, arrow keys to switch memos up and down, Esc to clear search or exit preview. Delete this memo to start recording.","Getting Started","Just now","{0} minutes ago","Today {0}","{0} Month {1} Day","Rename Category","Delete Category","All Memos","Pin","Uncategorized","No categories yet, click \"New\" above to add","Total {0} memos","Favorited {0} items","No tags yet","Untitled","No content","No matching memos, try another keyword or filter","{0} / {1}","Remove Tag","{0} characters","Create {0}","This memo has no content yet","Return to Edit","\"{0}\" has been deleted","Memo deleted","Undo","Restored","Category with the same name already exists","Category renamed","Category created","Delete category \"{0}\"? {1} memos will be moved to Uncategorized.","Delete category \"{0}\"?","Category deleted","Each memo can have up to 8 tags","Memo","Category:","Tag:","Edit:","Please select a memo first","This memo has been exported","No memos available to export","Memo-","All memos have been exported","Memo Backup-","JSON backup has been exported","No memo data found in the file","Imported {0} items, updated {1} items","Import failed: The file is not a valid JSON","Failed to read file","It is now empty","Are you sure you want to clear all {0} memos and all categories? This action cannot be undone.","Cleared","Pinned","Pinning canceled","Favorites","Unfavorited","Saved to this device","Changes from other tabs have been synced","Current: light (click to switch to dark)","Current: dark (click to switch to light)","{0} Tools","{0}","{0} characters / {1} B","Total {0} sizes"],"ja":["Lynkpin Interactive Entertainment Information Technology Co., Ltd.","LYNKPIN GAME ロゴ","Lynkpin Toolbox ホーム","言語切り替え","テーマ切り替え（ライト / ダーク）","テーマ切り替え","外観設定を開く","タイトル、本文またはタグを検索","検索をクリア","カテゴリ名、Enterで確定","カテゴリ名","並べ替え方法","所属カテゴリ","このメモを固定","このメモをお気に入り","Markdownをプレビュー","このメモを削除","タイトルなしメモ","メモタイトル","タグを追加、Enterで確定","タグを追加","ここに要点を記録、Markdown基本構文をサポート","メモ本文","設定を閉じる","テーマモード","プリセットテーマカラー","デフォルト","デフォルトテーマカラー","クラシックブルー","スカイブルー","ディープブルー","インディゴ","紫色","バイオレット","マゼンタ","ローズ","クリムゾン","赤色","オレンジ","アンバー","オリーブグリーン","緑色","エメラルド","青色","青緑","墨グレー","カスタムテーマ色ピッカー","カスタムテーマ色 HEX 値","角丸サイズ","コンパクトレイアウト","メモ · Lynkpin Toolbox","Lynkpin Toolbox","メモ","すべてのツール ↗","会社ホームページ ↗","テーマ","設定","カテゴリアーカイブ · タグで絞り込み · 全文検索 · 自動保存、内容はローカルブラウザにのみ存在し、サーバーにアップロードされません","Markdownをエクスポート","JSONをエクスポート","バックアップをインポート","クリア","新しいメモ","カテゴリ","新規作成","キャンセル","確定","タグ","メモリスト","最近の変更","最近作成","タイトル順","メモはまだありません。「新しいメモ」をクリックして記録を始めてください","‹ リストに戻る","0 文字","この項目をエクスポート","左側のリストからメモを選ぶか、「新しいメモ」をクリックしてください","外観設定","現在有効：ライト","テーマの明暗","システムに従う","ライト","ダーク","テーマカラー","ホバーと淡い背景色を自動生成","カードとコントロール","余白とカード間隔を縮小し、1画面でより多くのツールを表示","デフォルトに戻す","完了","現在：","（クリックで切替","現在有効：","デフォルトの外観設定に戻りました","保存に失敗しました：ローカルストレージの容量が不足しています","メモ帳へようこそ","これはあなたのローカルメモで、すべての内容は現在のブラウザにのみ保存されます。ページを閉じて再度開いてもそのままです。 - 左側では分類ごとにアーカイブできます。中央のリストではタグやキーワードでフィルタリング可能です。 - 右側で直接編集でき、Markdownに対応しています。右上の目のアイコンをクリックするとプレビューできます。 - マウスをリスト項目に移動すると、直接トップに固定、ブックマーク、または削除できます。 - 削除後、下部に「元に戻す」が表示され、6秒以内にクリックすると復元できます。 - ショートカットキー：Ctrl N 新規作成、Ctrl S 保存、Ctrl F 検索、矢印キーで上下にメモを切り替え、Escで検索をクリアまたはプレビューを終了します。このメモを削除すると記録を開始できます。","入門","たった今","{0} 分前","今日 {0}","{0}月{1}日","カテゴリ名を変更","カテゴリを削除","すべてのメモ","固定表示","未分類","まだカテゴリはありません。上の「新規作成」をクリックしてください","合計 {0} 件のメモ","お気に入り {0} 件","まだタグはありません","無題","内容なし","一致するメモはありません。キーワードやフィルターを変えてみてください","{0} / {1} 件","タグを削除","{0} 文字","{0} を作成","このメモにはまだ内容がありません","編集に戻る","「{0}」を削除しました","メモを削除しました","元に戻す","復元しました","同名のカテゴリがあります","カテゴリ名を変更しました","カテゴリを新規作成しました","カテゴリ「{0}」を削除しますか？{1} 件のメモは未分類に移動します。","カテゴリ「{0}」を削除しますか？","カテゴリを削除しました","各メモには最大8個のタグ","メモ","分類：","タグ：","編集：","まずメモを一つ選択してください","このメモは既にエクスポートされました","エクスポートできるメモはまだありません","メモ帳-","すべてのメモをエクスポートしました","メモ帳バックアップ-","JSONバックアップをエクスポートしました","ファイルにメモデータが見つかりません","{0} 件をインポートし、{1} 件を更新しました","インポート失敗：ファイルは有効な JSON ではありません","ファイルの読み込みに失敗しました","現在既に空です","全 {0} 件のメモとすべての分類を本当にクリアしますか？この操作は元に戻せません。","クリアしました","固定済み","固定解除されました","お気に入り","お気に入り解除","ローカルに保存しました","他のタブでの変更を同期しました","現在：ライト（クリックでダークに切り替え）","現在：ダーク（クリックでライトに切り替え）","{0} 個のツール","{0} 個","{0} 文字 / {1} B","合計 {0} 件のサイズ"],"ko":["Lynkpin Interactive Entertainment Information Technology Co., Ltd.","LYNKPIN GAME 로고","Lynkpin Toolbox 홈","언어 전환","테마 변경 (라이트 / 다크)","테마 변경","외관 설정 열기","제목, 본문 또는 태그 검색","검색 지우기","분류 이름, Enter로 확인","분류 이름","정렬 방식","소속 분류","이 메모 고정","이 메모 즐겨찾기","Markdown 미리보기","이 메모 삭제","제목 없는 메모","메모 제목","태그 추가, Enter로 확인","태그 추가","여기에 요점 기록, 기본 Markdown 문법 지원","메모 본문","설정 닫기","테마 모드","사전 설정 테마 색상","기본","기본 테마 색상","클래식 블루","스카이 블루","딥 씨 블루","인디고","보라색","바이올렛","마젠타","로즈 레드","진홍색","빨간색","주황색","앰버","올리브 그린","녹색","에메랄드","청색","청벽","먹회색","사용자 정의 테마 색상 선택기","사용자 정의 테마 색상 HEX 값","둥근 모서리 크기","컴팩트 레이아웃","메모 · Lynkpin Toolbox","Lynkpin Toolbox","메모","모든 도구 ↗","회사 홈페이지 ↗","테마","설정","분류 아카이브 · 태그 필터 · 전체 검색 · 자동 저장, 내용은 로컬 브라우저에만 존재하며 서버에 업로드되지 않음","Markdown 내보내기","JSON 내보내기","백업 가져오기","비우기","새 메모 만들기","분류","새로 만들기","취소","확인","태그","메모 목록","최근 수정","최근 생성","제목별","아직 메모가 없습니다, '새 메모 만들기'를 눌러 기록을 시작하세요","‹ 목록으로 돌아가기","0 문자","이 항목 내보내기","왼쪽 목록에서 메모를 선택하거나 '새 메모'를 클릭하세요","외관 설정","현재 적용: 밝은 색","밝고 어두운 테마","시스템 따르기","밝은 색","어두운 색","테마 색상","자동으로 플로팅 및 부드러운 배경 색상 파생","카드 및 컨트롤","여백과 카드 간격 축소, 한 화면에 더 많은 도구 표시","기본값 복원","완료","현재:","(클릭하여 전환","현재 적용:","기본 외관 설정이 복원되었습니다","저장 실패: 로컬 저장 공간 부족","메모장 사용을 환영합니다","이것은 당신의 로컬 메모입니다. 모든 내용은 현재 브라우저에만 저장되며, 페이지를 닫았다가 다시 열어도 남아 있습니다. - 왼쪽에서 분류별로 보관, 가운데 목록에서 태그와 키워드로 필터링 가능 - 오른쪽에서 직접 편집 가능하며, Markdown을 지원하고, 오른쪽 상단의 눈 아이콘을 클릭하면 미리보기를 볼 수 있습니다 - 마우스를 목록 항목 위에 가져가면 바로 상단 고정, 즐겨찾기 또는 삭제 가능 - 삭제 후 하단에 '되돌리기'가 나타나며, 6초 내 클릭하면 되돌릴 수 있습니다 - 단축키: Ctrl N 새로 만들기, Ctrl S 저장, Ctrl F 검색, 방향키 위/아래로 메모 전환, Esc 검색 초기화 또는 미리보기 종료 이 메모를 삭제하면 기록을 시작할 수 있습니다.","입문","방금","{0} 분 전","오늘 {0}","{0}월 {1}일","분류 이름 변경","분류 삭제","모든 메모","상단 고정","미분류","아직 분류가 없습니다. 상단의 '새로 만들기'를 클릭하여 추가하세요","총 {0}개의 메모","즐겨찾기 {0}개","아직 태그가 없습니다","제목 없음","내용 없음","일치하는 메모가 없습니다. 다른 키워드나 필터를 시도해 보세요","{0} / {1} 항목","태그 제거","{0} 문자","{0} 생성","이 메모는 아직 내용이 없습니다","편집으로 돌아가기","\"{0}\"이(가) 삭제되었습니다","메모가 삭제되었습니다","실행 취소","복원되었습니다","동일한 이름의 분류가 이미 있습니다","분류 이름이 변경되었습니다","새 분류가 생성되었습니다","분류 '{0}'을 삭제하시겠습니까? 이 중 {1}개의 메모는 미분류로 이동합니다.","분류 '{0}'을 삭제하시겠습니까?","분류가 삭제되었습니다","각 메모에는 최대 8개의 태그를 추가할 수 있습니다","메모","분류:","태그:","수정:","먼저 메모 하나를 선택하세요","이 메모가 이미 내보내졌습니다","내보낼 메모가 아직 없습니다","메모장-","모든 메모를 내보냈습니다","메모장 백업-","JSON 백업을 내보냈습니다","파일에서 메모 데이터를 찾을 수 없습니다","{0}개를 가져오고, {1}개를 업데이트했습니다","가져오기 실패: 파일이 유효한 JSON이 아닙니다","파일 읽기 실패","이제 비어 있습니다","모든 {0}개의 메모와 모든 분류를 정말로 지우시겠습니까? 이 작업은 복구할 수 없습니다.","모두 지움","상단 고정됨","상단 고정을 취소했습니다","즐겨찾기","즐겨찾기 취소됨","기기에 저장됨","다른 탭의 수정 사항이 동기화되었습니다","현재: 라이트 (클릭하면 다크로 전환)","현재: 다크 (클릭하면 라이트로 전환)","{0}개 도구","{0}개","{0} 문자 / {1} B","총 {0}개 크기"],"fr":["Lynkpin Interactive Entertainment Information Technology Co., Ltd.","Logo LYNKPIN GAME","Accueil Lynkpin Toolbox","Changer de langue","Changer de thème (clair / sombre)","Changer de thème","Ouvrir les paramètres d'apparence","Rechercher par titre, contenu ou étiquette","Effacer la recherche","Nom de la catégorie, appuyez sur Entrée pour confirmer","Nom de la catégorie","Mode de tri","Catégorie parente","Épingler cette note","Ajouter cette note aux favoris","Aperçu Markdown","Supprimer cette note","Note sans titre","Titre de la note","Ajouter une étiquette, appuyez sur Entrée pour confirmer","Ajouter une étiquette","Notez ici les points clés, prise en charge de la syntaxe Markdown de base","Corps de la note","Fermer les paramètres","Mode de thème","Couleur de thème prédéfinie","Par défaut","Couleur de thème par défaut","Bleu classique","Bleu ciel","Bleu profond","Indigo","Violet","Violette","Fuchsia","Rose foncé","Rouge vif","Rouge","Orange","Ambre","Vert olive","Vert","Émeraude","Cyan","Turquoise","Gris encre","Sélecteur de couleur du thème personnalisé","Valeur HEX du thème personnalisé","Taille des angles arrondis","Disposition compacte","Carnet de notes · Lynkpin Toolbox","Lynkpin Toolbox","Carnet de notes","Tous les outils ↗","Page de l'entreprise ↗","Thème","Paramètres","Archive par catégorie · Filtrer par étiquette · Recherche en texte intégral · Sauvegarde automatique, le contenu n'existe que dans le navigateur local, pas téléchargé sur le serveur","Exporter en Markdown","Exporter en JSON","Importer une sauvegarde","Vider","Créer une nouvelle note","Catégorie","Créer","Annuler","Confirmer","Étiquette","Liste de notes","Modifications récentes","Récemment créées","Par titre","Aucune note pour le moment, cliquez sur « Créer une nouvelle note » pour commencer à enregistrer","‹ Retour à la liste","0 caractères","Exporter cette note","Sélectionnez une note dans la liste de gauche ou cliquez sur « Nouvelle note »","Paramètres d'apparence","Actuel en vigueur: clair","Thème clair et foncé","Suivre le système","Clair","Sombre","Couleur du thème","Dériver automatiquement la couleur flottante et la couleur de fond douce","Cartes et contrôles","Réduire les marges et les espacements des cartes, montrer plus d'outils sur un écran","Restaurer par défaut","Terminé","Actuel:","(cliquez pour changer","Actuel en vigueur:","Réglages d'apparence par défaut rétablis","Échec de l'enregistrement: espace de stockage local insuffisant","Bienvenue dans le carnet de notes","Voici votre mémo local, tout le contenu est uniquement enregistré dans le navigateur actuel, il restera même après avoir fermé et rouvert la page. - À gauche, archivez par catégorie, au centre, la liste peut être filtrée par étiquettes et mots-clés - À droite, vous pouvez éditer directement, compatible avec Markdown, cliquez sur l'icône œil en haut à droite pour prévisualiser - Passez la souris sur un élément de la liste pour le mettre en avant, le mettre en favori ou le supprimer directement - Après suppression, une option « Annuler » apparaît en bas, cliquez dessus dans les 6 secondes pour le récupérer - Raccourcis clavier: Ctrl N pour créer, Ctrl S pour enregistrer, Ctrl F pour rechercher, flèches haut/bas pour naviguer entre les mémos, Esc pour effacer la recherche ou quitter la prévisualisation. Supprimez ce mémo pour commencer à enregistrer.","Premiers pas","À l'instant","Il y a {0} minutes","Aujourd’hui {0}","{0} mois {1} jour","Renommer la catégorie","Supprimer la catégorie","Toutes les notes","Épingler","Non classé","Aucune catégorie, cliquez sur « Nouvelle » en haut pour en ajouter","Total de {0} notes","Favoris {0} éléments","Aucune étiquette","Sans titre","Aucun contenu","Aucune note correspondante, essayez un autre mot-clé ou filtre","{0} / {1} notes","Supprimer l’étiquette","{0} caractères","Créer {0}","Cette note n’a pas encore de contenu","Retour à l’édition","«{0}» a été supprimé","Mémos supprimés","Annuler","Restauré","Une catégorie du même nom existe déjà","Catégorie renommée","Catégorie créée","Supprimer la catégorie « {0} » ? {1} notes seront déplacées vers Non classé.","Supprimer la catégorie « {0} » ?","Catégorie supprimée","Chaque note peut contenir jusqu’à 8 étiquettes","Mémo","Catégorie:","Étiquette:","Modifier:","Sélectionnez d'abord un mémo","Ce mémo a été exporté","Il n'y a pas encore de mémo à exporter","Mémo -","Tous les mémos ont été exportés","Sauvegarde des mémos -","Sauvegarde JSON exportée","Aucune donnée de mémo trouvée dans le fichier","{0} éléments importés, {1} éléments mis à jour","Échec de l'importation: le fichier n'est pas un JSON valide","Échec de la lecture du fichier","Maintenant, c'est déjà vide","Confirmer la suppression de tous les {0} mémos et de toutes les catégories ? Cette action est irréversible.","Vide","Épinglé en haut","Épinglage annulé","Favoris","Retiré des favoris","Enregistré sur l'appareil","Les modifications des autres onglets ont été synchronisées","Actuel : clair (cliquer pour passer en sombre)","Actuel : sombre (cliquer pour passer en clair)","{0} outils","{0}","{0} caractères / {1} B","Total {0} tailles"],"de":["Lynkpin Interactive Entertainment Information Technology Co., Ltd.","LYNKPIN GAME Logo","Lynkpin Toolbox Startseite","Sprache wechseln","Thema wechseln (Hell/Dunkel)","Thema wechseln","Erscheinungseinstellungen öffnen","Titel, Text oder Tags durchsuchen","Suche löschen","Kategoriename, Enter zum Bestätigen","Kategoriename","Sortiermethode","Zugehörige Kategorie","Diesen Memo-Eintrag oben anheften","Diese Notiz speichern","Markdown-Vorschau","Diesen Memo-Eintrag löschen","Titeloses Memo","Memoname","Tag hinzufügen, Enter zum Bestätigen","Tag hinzufügen","Hier die wichtigsten Punkte notieren, grundlegende Markdown-Syntax wird unterstützt","Memo-Text","Einstellungen schließen","Themenmodus","Voreingestellte Themenfarbe","Standard","Standard-Themenfarbe","Klassisches Blau","Himmelblau","Tiefseeblau","Indigo","Lila","Veilchen","Magenta","Rosa","Karmesinrot","Rot","Orange","Bernstein","Olivgrün","Grün","Smaragd","Türkis","Türkisgrün","Tinten Grau","Benutzerdefinierter Themenfarbwähler","Benutzerdefinierte Themenfarbe HEX Wert","Eckenradius","Kompaktes Layout","Memo · Lynkpin Toolbox","Lynkpin Toolbox","Memo","Alle Werkzeuge ↗","Unternehmenshomepage ↗","Thema","Einstellungen","Kategorienarchiv · Tag-Filter · Volltextsuche · Automatisch speichern, Inhalte existieren nur im lokalen Browser, werden nicht auf den Server hochgeladen","Markdown exportieren","Als JSON exportieren","Backup importieren","Leeren","Neues Memo erstellen","Kategorie","Neu erstellen","Abbrechen","Bestätigen","Tag","Memo-Liste","Zuletzt bearbeitet","Zuletzt erstellt","Nach Titel","Noch keine Memos, klicke auf „Neues Memo erstellen“, um zu beginnen","‹ Zurück zur Liste","0 Zeichen","Diesen Eintrag exportieren","Wähle einen Eintrag aus der linken Liste aus oder klicke auf „Neues Memo\".","Aussehen-Einstellungen","Aktuell aktiv: Hell","Heller/Dunkler Modus","System folgen","Hell","Dunkel","Themenfarbe","Schwebende und weiche Hintergrundfarben automatisch ableiten","Karten und Steuerelemente","Abstand zwischen Karten und Rändern verkleinern, um mehr Werkzeuge auf einer Seite anzuzeigen","Standardeinstellungen wiederherstellen","Fertig","Aktuell:","(Zum Wechseln klicken","Aktuell aktiv:","Die Standardeinstellungen wurden wiederhergestellt","Speichern fehlgeschlagen: Lokaler Speicherplatz ist voll","Willkommen beim Notizblock","Dies ist dein lokales Memo, alle Inhalte werden nur im aktuellen Browser gespeichert und bleiben erhalten, selbst wenn die Seite geschlossen und erneut geöffnet wird. - Links nach Kategorien archivieren, in der mittleren Liste können Tags und Schlüsselwörter zum Filtern genutzt werden - Rechts direkt bearbeiten, Markdown wird unterstützt, Vorschau über das Auge-Icon oben rechts - Maus über Listeneinträge bewegen, um direkt oben anzupinnen, zu favorisieren oder zu löschen - Nach dem Löschen erscheint unten „Rückgängig“, innerhalb von 6 Sekunden klicken, um wiederherzustellen - Tastenkürzel: Strg N für neu, Strg S zum Speichern, Strg F zum Suchen, Pfeiltasten für hoch/runter zum Wechseln der Memos, Esc zum Löschen der Suche oder Verlassen der Vorschau. Lösche dieses Memo, um mit dem Aufzeichnen zu beginnen.","Einführung","Gerade eben","vor {0} Minuten","Heute {0}","{0} Monat {1} Tag","Kategorie umbenennen","Kategorie löschen","Alle Notizen","Anheften","Keine Kategorie","Noch keine Kategorien, klicke auf „Neu erstellen\", um eine hinzuzufügen","Insgesamt {0} Notizen","{0} Einträge favorisiert","Noch keine Tags","Ohne Titel","Kein Inhalt","Keine passenden Notizen gefunden, versuche ein anderes Schlüsselwort oder Filter","{0} / {1}","Tag entfernen","{0} Zeichen","Erstellen {0}","Diese Notiz enthält noch keinen Inhalt","Zurück zur Bearbeitung","„{0}“ wurde gelöscht","Notiz gelöscht","Rückgängig","Wiederhergestellt","Kategorie mit demselben Namen existiert bereits","Kategorie umbenannt","Kategorie neu erstellt","Kategorie „{0}“ löschen? {1} Notizen werden dabei in „Keine Kategorie“ verschoben.","Kategorie „{0}“ löschen?","Kategorie gelöscht","Jede Notiz kann höchstens 8 Tags haben","Memo","Kategorie:","Etikett:","Bearbeiten:","Bitte zuerst einen Memoeintrag auswählen","Dieser Memo wurde exportiert","Es gibt noch keine Memos zum Exportieren","Memo-","Alle Memos wurden exportiert","Memo-Backup-","JSON-Backup exportiert","Keine Memo-Daten in der Datei gefunden","{0} Einträge importiert, {1} Einträge aktualisiert","Import fehlgeschlagen: Datei ist kein gültiges JSON","Datei konnte nicht gelesen werden","Jetzt ist es bereits leer","Alle {0} Memos und alle Kategorien wirklich löschen? Dieser Vorgang kann nicht rückgängig gemacht werden.","Bereinigt","Angeheftet","Anpinnen aufgehoben","Favoriten","Favorisierung aufgehoben","Auf dem Gerät gespeichert","Änderungen in anderen Tabs synchronisiert","Aktuell: hell (klicken für dunkel)","Aktuell: dunkel (klicken für hell)","{0} Werkzeuge","{0}","{0} Zeichen / {1} B","Insgesamt {0} Größen"],"es":["Lynkpin Interactive Entertainment Information Technology Co., Ltd.","Logotipo de LYNKPIN GAME","Inicio de Lynkpin Toolbox","Cambiar idioma","Cambiar tema (claro / oscuro)","Cambiar tema","Abrir configuración de apariencia","Buscar título, contenido o etiqueta","Borrar búsqueda","Nombre de la categoría, presiona Enter para confirmar","Nombre de la categoría","Ordenar por","Categoría a la que pertenece","Fijar esta nota","Guardar esta nota","Vista previa de Markdown","Eliminar esta nota","Nota sin título","Título de la nota","Agregar etiqueta, presiona Enter para confirmar","Agregar etiqueta","Escribe aquí los puntos clave, se admite la sintaxis básica de Markdown","Contenido de la nota","Cerrar configuración","Modo tema","Color de tema predefinido","Predeterminado","Color de tema predeterminado","Azul clásico","Azul cielo","Azul profundo del mar","añil","morado","violeta","magenta","fucsia","Escarlata","rojo","naranja","ámbar","Verde oliva","verde","jade","Azul verdoso","Turquesa","Gris tinta","Selector de color de tema personalizado","Valor HEX del color de tema personalizado","Tamaño del radio","Diseño compacto","Nota · Lynkpin Toolbox","Lynkpin Toolbox","Nota","Todas las herramientas ↗","Página principal de la empresa ↗","Tema","Configuración","Archivo por categorías · Filtrado por etiquetas · Búsqueda completa · Guardado automático, el contenido solo existe en el navegador local, no se sube al servidor","Exportar Markdown","Exportar JSON","Importar copia de seguridad","Vaciar","Crear nueva nota","Categoría","Crear","Cancelar","Confirmar","Etiqueta","Lista de notas","Modificado recientemente","Creado recientemente","Por título","Aún no hay notas, haz clic en «Crear nueva nota» para empezar a registrar","‹ Volver a la lista","0 caracteres","Exportar esta","Selecciona una nota de la lista de la izquierda, o haz clic en «Nueva nota»","Configuración de apariencia","Actualmente activo: Claro","Tema claro/oscuro","Seguir al sistema","Claro","Oscuro","Color del tema","Derivar automáticamente color flotante y color suave","Tarjetas y controles","Reducir el espacio en blanco y el espacio entre tarjetas, mostrar más herramientas en una pantalla","Restaurar predeterminado","Completo","Actual:","(Haz clic para cambiar","Actualmente activo:","Se han restaurado los ajustes de apariencia predeterminados","Error al guardar: espacio de almacenamiento local insuficiente","Bienvenido a la aplicación de notas","Esta es tu nota local, todo el contenido solo se guarda en el navegador actual, y seguirá ahí aunque cierres y vuelvas a abrir la página. - Archivado por categoría en el lado izquierdo, la lista del centro se puede filtrar por etiquetas y palabras clave - Edición directa en el lado derecho, soporta Markdown, haz clic en el ícono del ojo en la esquina superior derecha para previsualizar - Al pasar el ratón sobre un elemento de la lista, se puede fijar, marcar como favorito o eliminar directamente - Después de eliminar, aparecerá «Deshacer» en la parte inferior; haz clic dentro de 6 segundos para recuperarlo - Atajos: Ctrl N para nuevo, Ctrl S para guardar, Ctrl F para buscar, flechas arriba/abajo para cambiar notas, Esc para borrar búsqueda o salir de la vista previa. Elimina esta nota para comenzar a registrar.","Introducción","Justo ahora","Hace {0} minutos","Hoy {0}","{0} mes {1} día","Renombrar categoría","Eliminar categoría","Todas las notas","Fijar en la parte superior","Sin categoría","No hay categorías, haz clic en «Nueva» arriba para agregar","Total {0} notas","Favoritos {0} elementos","Sin etiquetas","Sin título","Sin contenido","No hay notas coincidentes, prueba con otra palabra clave o filtro","{0} / {1} notas","Eliminar etiqueta","{0} caracteres","Crear {0}","Esta nota aún no tiene contenido","Volver a editar","Eliminado «{0}»","Se eliminó la nota","Deshacer","Restaurado","Ya existe una categoría con el mismo nombre","Categoría renombrada","Categoría creada","¿Eliminar la categoría «{0}»? {1} notas se moverán a sin categoría.","¿Eliminar la categoría «{0}»?","Categoría eliminada","Cada nota puede tener hasta 8 etiquetas","Memorándum","Categoría:","Etiqueta:","Modificar:","Primero seleccione un memorándum","Este memorándum ha sido exportado","Todavía no hay memorándum para exportar","Memorándum-","Todos los memorándums han sido exportados","Copia de seguridad del memorándum-","Copia de seguridad JSON exportada","No se encontraron datos de memorándum en el archivo","Se han importado {0} elementos, se han actualizado {1} elementos","Error de importación: el archivo no es un JSON válido","Error al leer el archivo","Ahora ya está vacío","¿Está seguro de vaciar todos los {0} memorándums y todas las categorías? Esta operación no se puede deshacer.","Se ha vaciado","Fijado en la parte superior","Fijar en la parte superior cancelado","Favoritos","Sin favoritos","Guardado en el dispositivo","Se sincronizaron los cambios de otras pestañas","Actual: claro (clic para cambiar a oscuro)","Actual: oscuro (clic para cambiar a claro)","{0} herramientas","{0}","{0} caracteres / {1} B","Total {0} tamaños"],"pt":["Lynkpin Interactive Entertainment Information Technology Co., Ltd.","Logotipo da LYNKPIN GAME","Início do Lynkpin Toolbox","Alterar idioma","Alternar tema (claro / escuro)","Alternar tema","Abrir configurações de aparência","Pesquisar título, conteúdo ou etiquetas","Limpar pesquisa","Nome da categoria, pressione Enter para confirmar","Nome da categoria","Modo de classificação","Categoria principal","Fixar este memorando","Favoritar este memorando","Visualizar Markdown","Excluir este memorando","Memorando sem título","Título do memorando","Adicionar etiqueta, pressione Enter para confirmar","Adicionar etiqueta","Anote os pontos aqui, suporta sintaxe básica de Markdown","Conteúdo do memorando","Fechar configurações","Modo de tema","Cores de tema predefinidas","Padrão","Cor de tema padrão","Azul clássico","Azul céu","Azul profundo","Índigo","Roxo","Violeta","Magenta","Rosa","Vermelho escuro","Vermelho","Laranja","Âmbar","Verde oliva","Verde","Esmeralda","Azul","Verde-azulado","Cinza escuro","Seletor de cor do tema personalizado","Valor HEX da cor do tema personalizado","Tamanho do canto arredondado","Layout compacto","Memorando · Lynkpin Toolbox","Lynkpin Toolbox","Memorando","Todas as ferramentas ↗","Página inicial da empresa ↗","Tema","Configurações","Arquivo de categoria · Filtragem por etiqueta · Pesquisa completa · Salvamento automático, o conteúdo existe apenas no navegador local, não é enviado ao servidor","Exportar Markdown","Exportar JSON","Importar backup","Limpar","Criar novo memorando","Categoria","Criar novo","Cancelar","Confirmar","Etiqueta","Lista de memorandos","Modificado recentemente","Criados recentemente","Por título","Ainda não há memorandos, clique em \"Criar novo memorando\" para começar a registrar","‹ Voltar à lista","0 caracteres","Exportar este item","Selecione uma nota da lista à esquerda ou clique em 'Nova nota'","Configurações de aparência","Ativo atualmente: Claro","Tema claro e escuro","Seguir o sistema","Claro","Escuro","Cor do tema","Gerar automaticamente cor de destaque e fundo suave","Cartões e controles","Reduzir margens e espaçamento entre cartões, mostrar mais ferramentas em uma tela","Restaurar padrão","Concluído","Atual:","(clique para alternar","Ativo atualmente:","As configurações de aparência foram restauradas para o padrão","Falha ao salvar: espaço de armazenamento local insuficiente","Bem-vindo ao Memo","Esta é a sua nota local, todo o conteúdo é salvo apenas no navegador atual, fechado e reaberto ainda estará aqui. - À esquerda, arquive por categoria; no meio, a lista pode ser filtrada por etiqueta e palavra-chave - À direita, edite diretamente, suporta Markdown; clique no ícone de olho no canto superior direito para visualizar - Passe o mouse sobre um item da lista, você pode fixar, favoritar ou excluir diretamente - Após excluir, aparecerá na parte inferior a opção 'Desfazer', clique em 6 segundos para recuperar - Atalhos: Ctrl N para criar, Ctrl S para salvar, Ctrl F para buscar, setas para cima e para baixo para navegar pelas notas, Esc para limpar a busca ou sair da visualização. Apague esta nota para começar a registrar.","Introdução","Agora mesmo","{0} minutos atrás","Hoje {0}","{0} mês {1} dia","Renomear categoria","Excluir categoria","Todas as notas","Fixar no topo","Sem categoria","Ainda não há categorias, clique em 'Nova' acima para adicionar","Total de {0} notas","Favoritos {0} itens","Ainda não há etiquetas","Sem título","Sem conteúdo","Nenhuma nota correspondente, tente outro filtro ou palavra-chave","{0} / {1} itens","Remover etiqueta","{0} caracteres","Criar {0}","Esta nota ainda não tem conteúdo","Voltar para edição","Excluído \"{0}\"","Memorando excluído","Desfazer","Restaurado","Categoria com o mesmo nome já existe","Categoria renomeada","Nova categoria criada","Excluir categoria '{0}'? {1} notas serão movidas para Sem categoria.","Excluir categoria '{0}'?","Categoria excluída","Cada nota pode ter até 8 etiquetas","Memorando","Categoria:","Etiqueta:","Modificar:","Primeiro selecione um memorando","Este memorando foi exportado","Ainda não há memorandos para exportar","Memorando-","Todos os memorandos foram exportados","Backup de memorando-","Backup JSON exportado","Nenhum dado de memorando encontrado no arquivo","{0} itens importados, {1} itens atualizados","Falha na importação: o arquivo não é um JSON válido","Falha ao ler o arquivo","Agora já está vazio","Tem certeza de que deseja limpar todos os {0} memorandos e todas as categorias? Esta ação não pode ser desfeita.","Limpo","Destacado","Fixação cancelada","Adicionado aos favoritos","Removido dos favoritos","Salvo no dispositivo","As alterações em outras abas foram sincronizadas","Atual: claro (clique para mudar para escuro)","Atual: escuro (clique para mudar para claro)","{0} ferramentas","{0} unidades","{0} caracteres / {1} B","Total de {0} tamanhos"],"it":["Lynkpin Interactive Entertainment Information Technology Co., Ltd.","Logo LYNKPIN GAME","Home di Lynkpin Toolbox","Cambia lingua","Cambia tema (chiaro / scuro)","Cambia tema","Apri impostazioni aspetto","Cerca titoli, testo principale o tag","Cancella ricerca","Nome della categoria, premi Invio per confermare","Nome della categoria","Modalità di ordinamento","Classificazione","Ho fissato questa nota","Salva questo promemoria","Anteprima Markdown","Elimina questa nota","Memo senza titolo","Titolo del memorandum","Aggiungi un tag e premi Invio per confermare","Aggiungi etichette","Nota i punti chiave qui: supporto per la sintassi di base di Markdown","Testo principale del memorandum","Chiudi impostazioni","Modalità tema","Colori tema preimpostati","Predefinito","Colore tema predefinito","Blu classico","Blu cielo","Blu profondo","Indaco","Viola","Violetto","Fucsia","Rosa acceso","Rosso intenso","Rosso","Arancione","Ambra","Verde oliva","Verde","Smeraldo","Ciano","Blu-verde","Grigio inchiostro","Selettore colore tema personalizzato","Valore HEX del tema personalizzato","Dimensione angolo arrotondato","Layout compatto","Memorandum · Lynkpin Toolbox","Lynkpin Toolbox","Memorandum","Tutti gli strumenti ↗","Pagina aziendale ↗","Tema","Impostazioni","Archiviazione per categoria · Filtraggio dei tag · Ricerca a testo completo · Salvataggio automatico, contenuto memorizzato solo nel browser locale, non caricato sul server","Esporta in Markdown","Esporta JSON","Importa backup","Svuota","Crea un nuovo memo","Categorie","Nuovo","Annulla","Conferma","Etichette","Lista promemoria","Ultime modifiche","Creati di recente","Per titolo","Non ci sono ancora promemoria, clicca su \"Nuovo promemoria\" per iniziare a registrare","‹ Torna alla lista","0 caratteri","Esporta questo elemento","Seleziona un promemoria dalla lista a sinistra, o clicca su \"Nuovo promemoria\"","Impostazioni aspetto","Attivo corrente: Chiaro","Tema chiaro o scuro","Segui il sistema","Chiaro","Scuro","Colore tema","Genera automaticamente colore hover e colore di sfondo morbido","Schede e controlli","Riduci spazi bianchi e distanza tra le schede, mostra più strumenti a schermo","Ripristina predefinito","Completa","Corrente:","(Clicca per cambiare","Attivo corrente:","Impostazioni dell'aspetto predefinito ripristinate","Salvataggio non riuscito: spazio di archiviazione locale insufficiente","Benvenuto nell'app dei promemoria","Questo è il tuo memo locale, tutto il contenuto viene salvato solo nel browser corrente, chiudendo la pagina e riaprendola rimarrà. - Sul lato sinistro ordina per categoria, nella lista centrale puoi filtrare per tag e parole chiave - Sul lato destro modifica direttamente, supporta Markdown, cliccando sull'icona dell'occhio in alto a destra puoi fare l'anteprima - Spostando il mouse su una voce della lista, puoi mettere in cima, aggiungere ai preferiti o eliminare - Dopo la cancellazione in basso apparirà \"Annulla\", cliccando entro 6 secondi puoi recuperarla - Scorciatoie: Ctrl N per creare, Ctrl S per salvare, Ctrl F per cercare, frecce su/giù per cambiare memo, Esc per pulire la ricerca o uscire dall'anteprima. Cancella questo memo per iniziare a registrare.","Introduzione","Proprio adesso","{0} minuti fa","Oggi {0}","{0} mese {1} giorno","Rinomina categoria","Elimina categoria","Tutti i promemoria","Fissato in cima","Senza categoria","Non ci sono ancora categorie, clicca su \"Nuovo\" in alto per aggiungere","Totale {0} promemoria","Preferiti {0} elementi","Nessuna etichetta","Senza titolo","Nessun contenuto","Nessun promemoria corrispondente, prova con una parola chiave o filtro diverso","{0} / {1}","Rimuovi etichetta","{0} caratteri","Crea {0}","Questo promemoria non ha ancora contenuti","Torna a modificare","Eliminato \"{0}\"","Promemoria eliminato","Annulla","Ripristinato","Categoria con lo stesso nome già esistente","Categoria rinominata","Categoria creata","Eliminare la categoria \"{0}\"? {1} promemoria saranno spostati in Non classificati.","Eliminare la categoria \"{0}\"?","Categoria eliminata","Ogni promemoria può avere al massimo 8 etichette","Promemoria","Categoria:","Etichetta:","Modifica:","Seleziona prima un promemoria","Promemoria esportato","Non ci sono ancora promemoria da esportare","Promemoria-","Tutti i promemoria esportati","Backup promemoria-","Backup JSON esportato","Nessun dato di promemoria trovato nel file","Importati {0}, aggiornati {1}","Importazione fallita: il file non è un JSON valido","Lettura del file fallita","Ora è già vuoto","Confermare la cancellazione di tutti i {0} promemoria e di tutte le categorie? Questa operazione non può essere annullata.","Pulito","Fissato in cima","Puntamento in cima annullato","Collezionati","Rimosso dai preferiti","Salvato sul dispositivo","Le modifiche in altre schede sono state sincronizzate","Attuale: chiaro (clicca per passare a scuro)","Attuale: scuro (clicca per passare a chiaro)","{0} strumenti","{0}","{0} caratteri / {1} B","Totale {0} dimensioni"],"ru":["Lynkpin Interactive Entertainment Information Technology Co., Ltd.","Логотип LYNKPIN GAME","Главная Lynkpin Toolbox","Сменить язык","Переключить тему (светлая / тёмная)","Переключить тему","Открыть настройки внешнего вида","Поиск по заголовку, тексту или тегам","Очистить поиск","Название категории, подтвердите нажатием Enter","Название категории","Сортировка","Принадлежит к категории","Закрепить эту заметку","Добавить эту заметку в избранное","Просмотр Markdown","Удалить эту заметку","Заметка без заголовка","Заголовок заметки","Добавить тег, подтвердите нажатием Enter","Добавить тег","Запишите основные моменты здесь, поддерживается базовая синтаксис Markdown","Тело заметки","Закрыть настройки","Режим темы","Предустановленные цвета темы","По умолчанию","Цвет темы по умолчанию","Классический синий","Небесно-голубой","Глубокий синий","Индиго","Фиолетовый","Фиалковый","Маджента","Розовый","Алый","Красный","Оранжевый","Янтарный","Оливково-зелёный","Зелёный","Изумрудный","Голубой","Бирюзовый","Темно-серый","Настраиваемый выбор цвета темы","HEX значение настраиваемого цвета темы","Размер скругления углов","Компактная компоновка","Заметки · Lynkpin Toolbox","Lynkpin Toolbox","Заметки","Все инструменты ↗","Главная страница компании ↗","Тема","Настройки","Архив категорий · Фильтр по тегам · Полнотекстовый поиск · Автосохранение, содержание хранится только в браузере на устройстве, не загружается на сервер","Экспортировать Markdown","Экспорт JSON","Импортировать резервную копию","Очистить","Создать заметку","Категории","Создать","Отменить","Подтвердить","Метки","Список заметок","Недавние изменения","Недавние","По заголовку","Заметок пока нет, нажмите «Создать заметку», чтобы начать запись","‹ Вернуться к списку","0 символов","Экспортировать запись","Выберите заметку из списка слева или нажмите «Создать заметку»","Настройки внешнего вида","Текущее: светлая тема","Светлая/темная тема","Следовать системе","Светлая","Темная","Цвет темы","Автоматически создавать цвета при наведении и мягкие цвета фона","Карточки и элементы управления","Уменьшить отступы и расстояние между карточками, чтобы разместить больше инструментов на одном экране","Восстановить по умолчанию","Готово","Текущее:","(нажмите для переключения","Текущее:","Восстановлены настройки внешнего вида по умолчанию","Сохранение не удалось: недостаточно места для локального хранения","Добро пожаловать в блокнот","Это ваши локальные заметки, все данные сохраняются только в текущем браузере, при закрытии страницы и повторном открытии они будут на месте. - Слева можно архивировать по категориям, в центральном списке можно фильтровать по тегам и ключевым словам - Справа можно редактировать напрямую, поддерживается Markdown, нажмите на иконку глаза в верхнем правом углу для предварительного просмотра - Наведите мышь на элемент списка, чтобы закрепить наверху, добавить в избранное или удалить - После удаления внизу появится «Отменить», кликнув в течение 6 секунд, вы сможете восстановить - Горячие клавиши: Ctrl N для создания новой, Ctrl S для сохранения, Ctrl F для поиска, стрелки вверх/вниз для переключения заметок, Esc для очистки поиска или выхода из предварительного просмотра Удалите эту заметку, чтобы начать запись.","Введение","Только что","{0} минут назад","Сегодня {0}","{0}/{1}","Переименовать категорию","Удалить категорию","Все заметки","Закрепить","Без категории","Категорий пока нет, нажмите «Создать» сверху, чтобы добавить","Всего {0} заметок","Избранное {0} элементов","Метки пока отсутствуют","Без названия","Нет содержимого","Нет совпадающих заметок, попробуйте другой ключевое слово или фильтр","{0} / {1} записей","Удалить метку","{0} символов","Создать {0}","Эта заметка еще не содержит информации","Вернуться к редактированию","Удалено «{0}»","Удалена заметка","Отменить","Восстановлено","Существуют категории с таким же названием","Категория переименована","Создана новая категория","Удалить категорию «{0}»? {1} заметок будет перемещено в некатегorizованные.","Удалить категорию «{0}»?","Категория удалена","На каждую заметку можно добавить не более 8 тегов","Заметка","Категория:","Теги:","Изменено:","Сначала выберите заметку","Эта заметка экспортирована","Нет заметок для экспорта","Блокнот-","Экспортированы все заметки","Резервная копия блокнота-","Экспортирован JSON-резерв","В файле не найдено данных заметок","Импортировано {0}, обновлено {1}","Ошибка импорта: файл не является допустимым JSON","Не удалось прочитать файл","Сейчас уже пусто","Вы уверены, что хотите удалить все {0} заметок и все категории? Это действие невозможно отменить.","Очистка завершена","Закреплено","Закрепление отменено","Уже в избранном","Отменено добавление в избранное","Сохранено на устройстве","Изменения на других вкладках синхронизированы","Сейчас: светлая (нажмите, чтобы переключить на тёмную)","Сейчас: тёмная (нажмите, чтобы переключить на светлую)","{0} инструментов","{0} штук","{0} символов / {1} B","Всего {0} размеров"],"uk":["Lynkpin Interactive Entertainment Information Technology Co., Ltd.","Логотип LYNKPIN GAME","Головна Lynkpin Toolbox","Змінити мову","Змінити тему (світла / темна)","Змінити тему","Відкрити налаштування зовнішнього вигляду","Пошук за заголовком, текстом або міткою","Очистити пошук","Назва категорії, натисніть Enter для підтвердження","Назва категорії","Сортування","Належить категорії","Закріпити цю нотатку","Додати цю нотатку до обраного","Попередній перегляд Markdown","Видалити цю нотатку","Неназвана нотатка","Заголовок нотатки","Додати мітку, натисніть Enter для підтвердження","Додати мітку","Запишіть тут основні моменти, підтримується базова синтаксис Markdown","Текст нотатки","Закрити налаштування","Режим теми","Попередньо встановлені кольори теми","За замовчуванням","Колір теми за замовчуванням","Класичний синій","Небесно-блакитний","Темно-синій","Індиго","Фіолетовий","Фіалковий","Малиновий","Рожевий","Яскраво-червоний","Червоний","Помаранчевий","бурштиновий","Оливково-зелений","Зелений","Смарагдовий","Блакитний","Тіффані","Темно-сірий","Вибір кольору теми користувача","HEX-значення кольору теми користувача","Розмір заокруглення","Компактне розташування","Нотатник · Lynkpin Toolbox","Lynkpin Toolbox","Нотатник","Усі інструменти ↗","Головна сторінка компанії ↗","Тема","Налаштування","Архівування за категоріями · Фільтр міток · Повнотекстовий пошук · Автозбереження, вміст зберігається лише у локальному браузері, не завантажується на сервер","Експортувати в Markdown","Експорт JSON","Імпортувати резервну копію","Очистити","Створити нову нотатку","Категорії","Створити нове","Скасувати","Підтвердити","Теги","Список нотаток","Нещодавні зміни","Нещодавно створені","За заголовком","Ще немає нотаток, натисніть «Створити нотатку», щоб почати запис","‹ Повернутися до списку","0 символів","Експортувати цей запис","Виберіть нотатку зі списку зліва або натисніть «Створити нотатку»","Налаштування зовнішнього вигляду","Поточне застосування: світла тема","Темна і світла тема","Слідувати системі","Світла","Темна","Колір теми","Автоматичне виведення колірного ефекту при наведенні та м’який фон","Карти та елементи управління","Зменшити поля та відстань між картками, щоб показати більше інструментів на одному екрані","Відновити стандартні налаштування","Завершити","Поточне:","(клік для перемикання","Поточне застосування:","Відновлено налаштування зовнішнього вигляду за замовчуванням","Помилка збереження: недостатньо місця в локальному сховищі","Ласкаво просимо до блокнота","Це ваші локальні нотатки, весь вміст зберігається лише у поточному браузері, при закритті та повторному відкритті сторінки він залишиться. - Ліворуч за категоріями, посередині список можна фільтрувати за тегами та ключовими словами - Праворуч редагування безпосередньо, підтримка Markdown, натискання на значок ока у верхньому правому куті дозволяє перегляд - Наведіть мишкою на елемент списку, можна відразу закріпити, додати в обране або видалити - Після видалення внизу з’явиться «Скасувати», натисніть протягом 6 секунд, щоб відновити - Гарячі клавіші: Ctrl N створити нову, Ctrl S зберегти, Ctrl F пошук, стрілки вгору/вниз перемикання нотаток, Esc очистити пошук або вийти з перегляду. Видаліть цю нотатку, щоб почати запис.","Початок","Щойно","{0} хвилин тому","Сьогодні {0}","{0}/{1}","Перейменувати категорію","Видалити категорію","Усі нотатки","Закріпити","Без категорії","Ще немає категорій, натисніть «Створити нову» зверху, щоб додати","Всього {0} нотаток","Закріплено {0} елементів","Ще немає тегів","Без назви","Без вмісту","Немає відповідних нотаток, спробуйте інше ключове слово чи фільтр","{0} / {1} записів","Видалити тег","{0} символів","Створити {0}","Ця замітка ще не має вмісту","Повернутися до редагування","Видалено «{0}»","Видалено нотатку","Скасувати","Відновлено","Існує категорія з такою ж назвою","Категорію перейменовано","Створено нову категорію","Видалити категорію «{0}»? {1} заміток буде переміщено в некатегоризовані.","Видалити категорію «{0}»?","Категорію видалено","Максимум 8 тегів на замітку","Замітка","Категорія:","Теги:","Модифікація:","Спершу оберіть замітку","Цю замітку експортовано","Ще немає заміток для експорту","Блокнот-","Експортовано всі замітки","Резервна копія блокнота-","Експортовано JSON резервну копію","У файлі не знайдено даних замітки","Імпортовано {0} заміток, оновлено {1} заміток","Помилка імпорту: файл не є дійсним JSON","Не вдалося прочитати файл","Тепер він порожній","Впевнені, що хочете очистити всі {0} заміток і всі категорії? Цю дію не можна скасувати.","Список очищено","Закріплено","Закріплення скасовано","Вже додано до обраного","Видалено з обраного","Збережено на пристрої","Синхронізовано зміни на інших вкладках","Зараз: світла (натисніть, щоб перемкнути на темну)","Зараз: темна (натисніть, щоб перемкнути на світлу)","{0} інструментів","{0} штук","{0} символів / {1} B","Всього {0} розмірів"],"th":["Lynkpin Interactive Entertainment Information Technology Co., Ltd.","โลโก้ LYNKPIN GAME","หน้าแรก Lynkpin Toolbox","สลับภาษา","สลับธีม (สว่าง / มืด)","สลับธีม","เปิดการตั้งค่าลักษณะ","ค้นหาหัวข้อ เนื้อหา หรือแท็ก","ล้างการค้นหา","ชื่อหมวดหมู่ กด Enter เพื่อยืนยัน","ชื่อหมวดหมู่","วิธีจัดเรียง","หมวดหมู่ที่สังกัด","ปักหมุดบันทึกนี้","เก็บบันทึกนี้","ดูตัวอย่าง Markdown","ลบบันทึกนี้","บันทึกที่ไม่มีหัวข้อ","หัวข้อบันทึก","เพิ่มแท็ก กด Enter เพื่อยืนยัน","เพิ่มแท็ก","จดบันทึกที่นี่ รองรับไวยากรณ์ Markdown ขั้นพื้นฐาน","เนื้อหาบันทึก","ปิดการตั้งค่า","โหมดธีม","สีธีมที่ตั้งล่วงหน้า","ค่าเริ่มต้น","สีธีมเริ่มต้น","สีน้ำเงินคลาสสิก","สีน้ำเงินท้องฟ้า","สีน้ำเงินเข้ม","สีน้ำเงินคราม","สีม่วง","สีม่วงอ่อน","สีม่วงแดง","สีแดงกุหลาบ","สีแดงสด","สีแดง","สีส้ม","สีอำพัน","สีเขียวมะกอก","สีเขียว","สีมรกต","สีน้ำเงิน","สีฟ้าอมเขียว","สีเทาเข้ม","ตัวเลือกสีธีมกำหนดเอง","ค่า HEX ของสีธีมกำหนดเอง","ขนาดมุมโค้ง","เค้าโครงแบบกระชับ","บันทึก · Lynkpin Toolbox","Lynkpin Toolbox","บันทึก","เครื่องมือทั้งหมด ↗","หน้าแรกของบริษัท ↗","ธีม","การตั้งค่า","การจัดเก็บหมวดหมู่ · กรองแท็ก · ค้นหาข้อมูลทั้งหมด · บันทึกอัตโนมัติ ข้อมูลจะอยู่ในเบราว์เซอร์เครื่องนี้เท่านั้น ไม่อัปโหลดไปยังเซิร์ฟเวอร์","ส่งออกเป็น Markdown","ส่งออกเป็น JSON","นำเข้าการสำรองข้อมูล","ล้างทั้งหมด","สร้างบันทึกใหม่","การแบ่งประเภท","สร้างใหม่","ยกเลิก","ตกลง","ป้ายกำกับ","รายการบันทึก","แก้ไขล่าสุด","สร้างล่าสุด","ตามหัวข้อ","ยังไม่มีบันทึก คลิก «สร้างบันทึกใหม่» เพื่อเริ่มบันทึก","‹ กลับไปยังรายการ","0 ตัวอักษร","ส่งออกรายการนี้","เลือกบันทึกจากรายการด้านซ้าย หรือคลิก «สร้างบันทึกใหม่»","การตั้งค่าหน้าตา","ใช้งานปัจจุบัน: สีอ่อน","ธีมเข้ม-อ่อน","ตามระบบ","สีอ่อน","สีเข้ม","สีธีม","สร้างสีลอยและสีพื้นอ่อนโดยอัตโนมัติ","การ์ดและเครื่องควบคุม","ลดช่องว่างและระยะระหว่างการ์ด แสดงเครื่องมือมากขึ้นในหน้าจอเดียว","คืนค่าเริ่มต้น","เสร็จสิ้น","ปัจจุบัน:","(คลิกเพื่อสลับ","ใช้งานปัจจุบัน:","ได้คืนค่าเป็นการตั้งค่ารูปลักษณ์เริ่มต้นแล้ว","บันทึกล้มเหลว: พื้นที่เก็บข้อมูลในเครื่องไม่เพียงพอ","ยินดีต้อนรับสู่สมุดบันทึก","นี่คือบันทึกในเครื่องของคุณ เนื้อหาทั้งหมดจะถูกเก็บไว้เฉพาะในเบราว์เซอร์นี้ ปิดหน้าเว็บแล้วเปิดใหม่ก็ยังอยู่ - ฝั่งซ้ายเก็บตามหมวดหมู่ รายการตรงกลางสามารถกรองด้วยแท็กและคำสำคัญ - ฝั่งขวาแก้ไขได้โดยตรง รองรับ Markdown คลิกไอคอนตา ởมุมขวาบนเพื่อดูตัวอย่าง - นำเมาส์ไปวางบนรายการในลิสต์ สามารถปักหมุด เพิ่มโปรด หรือ ลบได้ทันที - หลังลบจะมีปุ่ม \"เลิกทำ\" ปรากฏที่ด้านล่าง กดภายใน 6 วินาทีของลบแล้วสามารถนำกลับมาได้ - คีย์ลัด: Ctrl N สร้างใหม่, Ctrl S บันทึก, Ctrl F ค้นหา, ปุ่มลูกศรขึ้นลงสลับบันทึก, Esc ล้างการค้นหาหรือออกจากการดูตัวอย่าง ลบบันทึกนี้แล้วก็สามารถเริ่มบันทึกได้","บทนำ","เมื่อสักครู่","{0} นาทีที่แล้ว","วันนี้ {0}","{0} เดือน {1} วัน","เปลี่ยนชื่อประเภท","ลบประเภท","บันทึกทั้งหมด","ปักหมุด","ไม่มีประเภท","ยังไม่มีประเภท คลิกบน «สร้างใหม่» เพื่อเพิ่ม","รวม {0} รายการบันทึก","เก็บ {0} รายการ","ยังไม่มีป้ายกำกับ","ไม่มีหัวข้อ","ไม่มีเนื้อหา","ไม่มีบันทึกที่ตรงกัน ลองคำสำคัญหรือกรองใหม่","{0} / {1} รายการ","เอาป้ายกำกับออก","{0} อักขระ","สร้าง {0}","บันทึกนี้ยังไม่มีเนื้อหา","กลับไปแก้ไข","ลบแล้ว「{0}」","ลบโน้ตแล้ว","เลิกทำ","ทำการกู้คืนแล้ว","มีหมวดหมู่ชื่อเดียวกันอยู่แล้ว","เปลี่ยนชื่อหมวดหมู่เรียบร้อย","สร้างหมวดหมู่ใหม่เรียบร้อย","ลบหมวดหมู่\"{0}\"？บันทึก {1} รายการจะถูกย้ายไปยัง 'ไม่มีหมวดหมู่'","ลบหมวดหมู่\"{0}\"？","ลบหมวดหมู่เรียบร้อยแล้ว","บันทึกแต่ละรายการสามารถมีแท็กสูงสุด 8 แท็ก","บันทึก","หมวดหมู่:","แท็ก:","แก้ไข:","เลือกบันทึกก่อน","ส่งออกรายการบันทึกนี้เรียบร้อยแล้ว","ยังไม่มีบันทึกที่สามารถส่งออกได้","บันทึก-","ส่งออกบันทึกทั้งหมดเรียบร้อยแล้ว","สำรองบันทึก-","ส่งออกสำรอง JSON เรียบร้อยแล้ว","พบข้อมูลบันทึกไม่ในไฟล์","นำเข้า {0} รายการ, อัปเดต {1} รายการ","นำเข้าล้มเหลว: ไฟล์ไม่ใช่ JSON ที่ถูกต้อง","อ่านไฟล์ล้มเหลว","ตอนนี้ว่างเปล่าแล้ว","ยืนยันล้างบันทึกทั้งหมด {0} รายการและหมวดหมู่ทั้งหมด？การดำเนินการนี้ไม่สามารถกู้คืน","ล้างเรียบร้อย","ปักหมุดแล้ว","ยกเลิกปักหมุดเรียบร้อยแล้ว","ที่บันทึกแล้ว","ยกเลิกการบันทึกแล้ว","บันทึกลงเครื่องเรียบร้อยแล้ว","ซิงค์การแก้ไขจากแท็บอื่นแล้ว","ปัจจุบัน: สว่าง (คลิกเพื่อสลับเป็นมืด)","ปัจจุบัน: มืด (คลิกเพื่อสลับเป็นสว่าง)","{0} เครื่องมือ","{0} รายการ","{0} ตัวอักษร / {1} B","รวม {0} ขนาด"],"vi":["Lynkpin Interactive Entertainment Information Technology Co., Ltd.","Logo LYNKPIN GAME","Trang chủ Lynkpin Toolbox","Chuyển ngôn ngữ","Chuyển chủ đề (Sáng / Tối)","Chuyển chủ đề","Mở cài đặt giao diện","Tìm kiếm tiêu đề, nội dung hoặc nhãn","Xóa tìm kiếm","Tên danh mục, nhấn Enter để xác nhận","Tên danh mục","Cách sắp xếp","Danh mục thuộc về","Ghim ghi chú này","Yêu thích ghi chú này","Xem trước Markdown","Xóa ghi chú này","Ghi chú không tiêu đề","Tiêu đề ghi chú","Thêm nhãn, nhấn Enter để xác nhận","Thêm nhãn","Ghi chú vào đây các điểm chính, hỗ trợ cú pháp cơ bản Markdown","Nội dung ghi chú","Đóng cài đặt","Chế độ chủ đề","Màu chủ đề mặc định","Mặc định","Màu chủ đề mặc định","Xanh lam cổ điển","Xanh da trời","Xanh biển sâu","Chàm","Tím","Tím nhạt","Hồng đỏ","Hồng đậm","Đỏ tươi","Đỏ","Cam","Hổ phách","Xanh ô liu","Xanh lá","Ngọc lục bảo","Xanh lam","Xanh lam ngọc","Xám mực","Bộ chọn màu chủ đề tùy chỉnh","Giá trị HEX màu chủ đề tùy chỉnh","Kích thước bo góc","Bố cục gọn gàng","Ghi chú · Lynkpin Toolbox","Lynkpin Toolbox","Ghi chú","Tất cả công cụ ↗","Trang chủ công ty ↗","Chủ đề","Cài đặt","Lưu trữ theo danh mục · Lọc theo nhãn · Tìm kiếm toàn văn · Tự động lưu, nội dung chỉ tồn tại trên trình duyệt cục bộ, không tải lên máy chủ","Xuất Markdown","Xuất JSON","Nhập bản sao lưu","Xóa tất cả","Tạo ghi chú mới","Phân loại","Tạo mới","Hủy","Xác nhận","Nhãn","Danh sách ghi chú","Chỉnh sửa gần đây","Được tạo gần đây","Theo tiêu đề","Chưa có ghi chú nào, nhấn \"Tạo ghi chú mới\" để bắt đầu ghi","‹ Quay lại danh sách","0 ký tự","Xuất mục này","Chọn một ghi chú từ danh sách bên trái, hoặc nhấn \"Tạo ghi chú mới\"","Cài đặt giao diện","Hiện áp dụng: Sáng","Chủ đề sáng - tối","Theo hệ thống","Sáng","Tối","Màu chủ đề","Tự động sinh màu nổi khi di chuột và màu nền mềm","Thẻ và công cụ","Thu nhỏ khoảng trống và khoảng cách giữa các thẻ, hiển thị nhiều công cụ hơn trên một màn hình","Khôi phục mặc định","Hoàn tất","Hiện tại:","(nhấp để chuyển đổi","Hiện áp dụng:","Đã khôi phục cài đặt giao diện mặc định","Lưu thất bại: Không đủ dung lượng lưu trữ cục bộ","Chào mừng bạn đến với sổ ghi chú","Đây là ghi chú cục bộ của bạn, tất cả nội dung chỉ được lưu trong trình duyệt hiện tại, tắt trang rồi mở lại vẫn còn. - Bên trái phân loại lưu trữ theo danh mục, danh sách ở giữa có thể lọc bằng nhãn và từ khóa - Bên phải chỉnh sửa trực tiếp, hỗ trợ Markdown, nhấn biểu tượng con mắt ở góc phải trên để xem trước - Di chuột lên mục trong danh sách, có thể ghim lên đầu, đánh dấu yêu thích hoặc xóa ngay - Sau khi xóa, ở dưới sẽ hiện \"Hoàn tác\", nhấn trong vòng 6 giây là có thể lấy lại - Phím tắt: Ctrl N tạo mới, Ctrl S lưu, Ctrl F tìm kiếm, phím mũi tên lên xuống chuyển đổi ghi chú, Esc xóa tìm kiếm hoặc thoát xem trước Xóa ghi chú này là có thể bắt đầu ghi lại.","Hướng dẫn","Vừa xong","{0} phút trước","Hôm nay {0}","{0} tháng {1} ngày","Đổi tên phân loại","Xóa phân loại","Tất cả ghi chú","Ghim lên đầu","Chưa phân loại","Chưa có phân loại nào, nhấn \"Tạo mới\" phía trên để thêm","Tổng cộng {0} ghi chú","Yêu thích {0} mục","Chưa có nhãn nào","Không có tiêu đề","Không có nội dung","Không có ghi chú phù hợp, thử đổi từ khóa hoặc bộ lọc","{0} / {1} mục","Gỡ nhãn","{0} ký tự","Tạo {0}","Bản ghi nhớ này chưa có nội dung","Quay lại chỉnh sửa","Đã xóa \"{0}\"","Đã xóa ghi chú","Hoàn tác","Đã khôi phục","Đã có danh mục trùng tên","Đã đổi tên danh mục","Đã tạo danh mục mới","Xóa danh mục \"{0}\"? Trong đó {1} bản ghi nhớ sẽ được chuyển đến mục chưa phân loại.","Xóa danh mục \"{0}\"?","Danh mục đã bị xóa","Mỗi bản ghi nhớ tối đa 8 thẻ","Bản ghi nhớ","Danh mục:","Thẻ:","Chỉnh sửa:","Hãy chọn trước một bản ghi nhớ","Đã xuất bản ghi nhớ này","Chưa có bản ghi nhớ nào để xuất","Sổ ghi nhớ-","Đã xuất toàn bộ bản ghi nhớ","Sao lưu sổ ghi nhớ-","Đã xuất sao lưu JSON","Không tìm thấy dữ liệu bản ghi nhớ trong tệp","Đã nhập {0} mục, cập nhật {1} mục","Nhập thất bại: tệp không phải JSON hợp lệ","Đọc tệp thất bại","Bây giờ đã trống","Xác nhận xóa tất cả {0} bản ghi nhớ và tất cả danh mục? Hành động này không thể khôi phục.","Đã xóa hết","Đã ghim lên đầu","Đã hủy ghim","Đã yêu thích","Đã bỏ yêu thích","Đã lưu vào thiết bị","Đã đồng bộ thay đổi ở các tab khác","Hiện tại: sáng (nhấp để chuyển sang tối)","Hiện tại: tối (nhấp để chuyển sang sáng)","{0} công cụ","{0} cái","{0} ký tự / {1} B","Tổng cộng {0} kích thước"],"id":["Lynkpin Interactive Entertainment Information Technology Co., Ltd.","Logo LYNKPIN GAME","Beranda Lynkpin Toolbox","Ganti bahasa","Ganti Tema (Terang / Gelap)","Ganti Tema","Buka Pengaturan Tampilan","Cari judul, isi, atau tag","Bersihkan pencarian","Nama kategori, tekan Enter untuk konfirmasi","Nama kategori","Cara pengurutan","Kategori terkait","Sematkan catatan ini","Favoritkan catatan ini","Pratinjau Markdown","Hapus catatan ini","Catatan tanpa judul","Judul catatan","Tambahkan tag, tekan Enter untuk konfirmasi","Tambahkan tag","Catat poin di sini, mendukung sintaks dasar Markdown","Isi catatan","Tutup Pengaturan","Mode Tema","Warna Tema Bawaan","Default","Warna Tema Default","Biru Klasik","Biru Langit","Biru Laut Dalam","Indigo","Ungu","Violet","Magenta","Merah Muda","Merah Tua","Merah","Oranye","Amber","Hijau Zaitun","Hijau","Permata","Biru","Biru kehijauan","Abu-abu tinta","Pemilih warna tema kustom","Nilai HEX warna tema kustom","Ukuran sudut melengkung","Tata letak kompak","Catatan · Lynkpin Toolbox","Lynkpin Toolbox","Catatan","Semua alat ↗","Beranda perusahaan ↗","Tema","Pengaturan","Arsip kategori · Filter tag · Pencarian lengkap · Penyimpanan otomatis, konten hanya ada di browser lokal, tidak diunggah ke server","Ekspor Markdown","Ekspor JSON","Impor cadangan","Bersihkan","Buat catatan baru","Klasifikasi","Baru","Batal","OK","Label","Daftar Catatan","Baru dimodifikasi","Baru Dibuat","Berdasarkan Judul","Belum ada catatan, klik \"Buat Catatan Baru\" untuk mulai mencatat","‹ Kembali ke Daftar","0 karakter","Ekspor item ini","Pilih satu catatan dari daftar sisi kiri, atau klik \"Buat Catatan Baru\"","Pengaturan tampilan","Saat ini berlaku: Tema terang","Tema terang dan gelap","Ikuti sistem","Terang","Gelap","Warna tema","Otomatis menurunkan kecerahan hover dan warna dasar","Kartu dan kontrol","Perkecil margin dan jarak antar kartu, tampilkan lebih banyak alat dalam satu layar","Kembalikan ke default","Selesai","Saat ini:","(Klik untuk mengganti","Saat ini berlaku:","Pengaturan tampilan default telah dipulihkan","Gagal menyimpan: ruang penyimpanan lokal tidak cukup","Selamat datang di Memo","Ini adalah catatan lokal Anda, semua kontennya hanya disimpan di browser saat ini, akan tetap ada saat membuka halaman lagi. - Arsipkan berdasarkan kategori di sisi kiri, daftar tengah dapat disaring dengan tag dan kata kunci - Edit langsung di sisi kanan, mendukung Markdown, klik ikon mata di kanan atas untuk pratinjau - Arahkan mouse ke item daftar untuk langsung menempatkan di atas, menandai favorit, atau menghapus - Setelah dihapus, akan muncul \"Undo\" di bagian bawah, klik dalam 6 detik untuk mengembalikannya - Pintasan: Ctrl N untuk menambah baru, Ctrl S untuk menyimpan, Ctrl F untuk mencari, tombol panah atas/bawah untuk berpindah catatan, Esc untuk menghapus pencarian atau keluar dari pratinjau. Hapus catatan ini untuk mulai mencatat.","Pemula","Baru saja","{0} menit yang lalu","Hari ini {0}","{0} Bulan {1} Hari","Ubah nama kategori","Hapus kategori","Semua catatan","Pin","Tidak dikategorikan","Belum ada kategori, klik \"Baru\" di atas untuk menambahkan","Total {0} catatan","Favorit {0} item","Belum ada label","Tanpa judul","Tidak ada konten","Tidak ada catatan yang cocok, coba kata kunci atau filter lain","{0} / {1} item","Hapus label","{0} karakter","Buat {0}","Memo ini belum memiliki konten","Kembali untuk mengedit","Telah dihapus \"{0}\"","Catatan telah dihapus","Batalkan","Telah dipulihkan","Kategori dengan nama yang sama sudah ada","Kategori telah diganti nama","Kategori baru telah dibuat","Hapus kategori \"{0}\"? {1} memo akan dipindahkan ke tidak dikategorikan.","Hapus kategori \"{0}\"?","Kategori telah dihapus","Setiap memo maksimal memiliki 8 tag","Memo","Kategori:","Tag:","Ubah:","Pilih satu memo terlebih dahulu","Memo ini telah diekspor","Belum ada memo yang dapat diekspor","Memo-","Semua memo telah diekspor","Cadangan memo-","Cadangan JSON telah diekspor","Tidak ditemukan data memo dalam file","{0} telah diimpor, {1} diperbarui","Impor gagal: file bukan JSON yang valid","Gagal membaca file","Sekarang sudah kosong","Yakin ingin menghapus semua {0} memo dan semua kategori? Tindakan ini tidak dapat dikembalikan.","Telah dibersihkan","Telah dipin","Sudah batal ditandai tetap di atas","Disukai","Tidak lagi disukai","Disimpan di perangkat","Perubahan di tab lain telah disinkronkan","Saat ini: terang (klik untuk beralih ke gelap)","Saat ini: gelap (klik untuk beralih ke terang)","{0} alat","{0}","{0} karakter / {1} B","Total {0} ukuran"],"tr":["Lynkpin Interactive Entertainment Information Technology Co., Ltd.","LYNKPIN GAME logosu","Lynkpin Toolbox ana sayfa","Dili değiştir","Temayı Değiştir (Açık / Koyu)","Temayı Değiştir","Görünüm Ayarlarını Aç","Başlık, içerik veya etikette ara","Aramayı temizle","Kategori adı, Enter ile onayla","Kategori adı","Sıralama şekli","Ait kategori","Bu notu sabitle","Bu notu favorilere ekle","Markdown önizlemesi","Bu notu sil","Başlıksız not","Not başlığı","Etiket ekle, Enter ile onayla","Etiket ekle","Önemli notları buraya kaydedin, temel Markdown sözdizimini destekler","Not içeriği","Ayarları Kapat","Tema Modu","Önceden Belirlenmiş Tema Renkleri","Varsayılan","Varsayılan Tema Rengi","Klasik Mavi","Gökyüzü Mavisi","Derin Deniz Mavisi","Çivit Mavisi","Mor","Menekşe","Macenta","Gül Kırmızısı","Kızıl","Kırmızı","Turuncu","Kehribar","Zeytin Yeşili","Yeşil","Zümrüt","Mavi","Turkuaz","Kömür Grisi","Özel Tema Rengi Seçici","Özel Tema Rengi HEX Değeri","Yuvarlatılmış Köşe Boyutu","Kompakt Düzen","Not defteri · Lynkpin Toolbox","Lynkpin Toolbox","Not defteri","Tüm Araçlar ↗","Şirket Ana Sayfası ↗","Tema","Ayarlar","Kategori arşivi · Etiket filtreleme · Tam metin arama · Otomatik kaydetme, içerik yalnızca yerel tarayıcıda bulunur, sunucuya yüklenmez","Markdown olarak dışa aktar","JSON dışa aktar","Yedekten içe aktar","Temizle","Yeni not oluştur","Kategori","Yeni","İptal","Onayla","Etiket","Notlar Listesi","Son değişiklikler","Son Oluşturulan","Başlığa Göre","Henüz not yok, yeni bir not oluşturmak için \"Yeni Not\"a tıklayın","‹ Listeye Dön","0 karakter","Bu öğeyi dışa aktar","Soldaki listeden bir not seçin veya \"Yeni Not\"a tıklayın","Görünüm ayarları","Mevcut geçerli: Açık renk","Açık koyu tema","Sistemi takip et","Açık renk","Koyu renk","Tema rengi","Otomatik olarak yüzen ve hafif zemin renklerini türet","Kartlar ve kontroller","Boşluk ve kart aralığını küçült, bir ekranda daha fazla araç göster","Varsayılanı geri yükle","Tamamlandı","Mevcut:","(Tıklayarak değiştir","Mevcut geçerli:","Varsayılan görünüm ayarları geri yüklendi","Kaydetme başarısız: Yerel depolama alanı yetersiz","Not Defterini kullanmaya hoş geldiniz","Bu senin yerel not defterin, tüm içerikler yalnızca mevcut tarayıcıda saklanır, sayfayı kapatıp tekrar açsan da kalır. - Sol tarafta kategorilere göre arşivleme, ortadaki listede etiket ve anahtar kelimelerle filtreleme - Sağ tarafta doğrudan düzenleme, Markdown destekli, sağ üst köşedeki göz simgesine tıklayarak ön izleme - Fareyi liste öğesinin üzerine getirdiğinde doğrudan sabitleyebilir, favorilere ekleyebilir veya silebilirsin - Sildikten sonra altta “Geri Al” açılır, 6 saniye içinde tıklarsan geri gelir - Kısayollar: Ctrl N yeni oluştur, Ctrl S kaydet, Ctrl F ara, yön tuşlarıyla notlar arası geçiş, Esc aramayı temizle veya ön izlemeyi kapat Bu notu silersen kayda başlamış olursun.","Başlangıç","Az önce","{0} dakika önce","Bugün {0}","{0} ay {1} gün","Kategoriyi Yeniden Adlandır","Kategoriyi Sil","Tüm Notlar","Üstte Sabitle","Kategorisiz","Henüz kategori yok, eklemek için üstteki \"Yeni\"ye tıklayın","Toplam {0} not","{0} öğe favorilere eklendi","Henüz etiket yok","Başlıksız","İçerik yok","Eşleşen not bulunamadı, farklı bir anahtar kelime veya filtre deneyin","{0} / {1} öğe","Etiketi Kaldır","{0} karakter","{0} oluştur","Bu notun henüz içeriği yok","Düzenlemeye dön","\"{0}\" silindi","Not silindi","Geri al","Geri yüklendi","Aynı isimde bir kategori zaten var","Kategori yeniden adlandırıldı","Yeni kategori oluşturuldu","\"{0}\" kategorisi silinsin mi? Bu kategoriye ait {1} not sınıflandırılmamışlara taşınacak.","\"{0}\" kategorisi silinsin mi?","Kategori silindi","Her not en fazla 8 etikete sahip olabilir","Not","Kategori:","Etiketler:","Değiştir:","Önce bir not seçin","Bu not dışa aktarıldı","Henüz dışa aktarılacak not yok","Not defteri-","Tüm notlar dışa aktarıldı","Not Defteri Yedeklemesi-","JSON yedeği dışa aktarıldı","Dosyada not verisi bulunamadı","{0} adet içe aktarıldı, {1} adet güncellendi","İçe aktarma başarısız: Dosya geçerli bir JSON değil","Dosya okunamadı","Şu anda zaten boş","Tüm {0} not ve tüm kategoriler silinsin mi? Bu işlem geri alınamaz.","Temizlendi","Sabitlenmiş","Sabitlenmiş öğe kaldırıldı","Favorilere Eklendi","Favorilerden Kaldırıldı","Cihazınıza kaydedildi","Diğer sekmelerdeki değişiklikler senkronize edildi","Şu an: açık (koyuya geçmek için tıklayın)","Şu an: koyu (açığa geçmek için tıklayın)","{0} araç","{0} adet","{0} karakter / {1} B","Toplam {0} boyut"],"nl":["Lynkpin Interactive Entertainment Information Technology Co., Ltd.","LYNKPIN GAME-logo","Lynkpin Toolbox startpagina","Wissel van taal","Schakel thema (licht / donker)","Schakel thema","Open uiterlijkinstellingen","Zoek naar titels, hoofdtekst of tags","Zoek verwijderen","Categorienaam, druk op Enter om te bevestigen","Categorienaam","Sorteeropties","Classificatie","Dit briefje vastgezet","Bewaar deze memo","Preview Markdown","Deze notitie verwijderen","Ongetitelde memo","Titel van de memo","Voeg een tag toe en druk op Enter om te bevestigen","Labels toevoegen","Let hier op de belangrijkste punten: ondersteuning voor Markdown basissyntaxis","Hoofdtekst van memo","Sluit instellingen","Thema-modus","Vooraf ingestelde themakleuren","Standaard","Standaard themakleur","Klassiek blauw","Hemelsblauw","Diepzee blauw","Indigo","Paars","Violet","Magenta","Roze","Karmijn","Rood","Oranje","Amber","Olijfgroen","Groen","Smaragd","Cyaan","Azuur","Inktgrijs","Aangepaste themakleur-kiezer","Aangepaste themakleur HEX-waarde","Hoekradius","Compacte lay-out","Memorandum · Lynkpin Toolbox","Lynkpin Toolbox","Memorandum","Alle tools ↗","Bedrijfspagina ↗","Thema","Instellingen","Categoriearchivering · Tagfiltering · Full-text zoekopdracht · Automatisch opslaan, inhoud alleen opgeslagen in de lokale browser, niet geüpload naar de server","Exporteer Markdown","Exporteer JSON","Backup importeren","Leegmaken","Maak een nieuwe memo aan","Categorie","Nieuw maken","Annuleren","Bevestigen","Label","Memo-lijst","Laatst gewijzigd","Onlangs aangemaakt","Op titel","Er zijn nog geen memo's, klik op 'Nieuwe memo' om te beginnen met registreren","‹ Terug naar lijst","0 tekens","Exporteer dit item","Selecteer een memo uit de lijst aan de linkerkant, of klik op 'Nieuwe memo'","Uiterlijk instellingen","Huidig actief: Licht","Licht/donker thema","Volg systeem","Licht","Donker","Themakleur","Automatisch afgeleide zwevende en zachte achtergrondkleur","Kaarten en besturingselementen","Kleinere marges en kaartspatiëring, meer tools op één scherm weergeven","Herstel standaard","Voltooi","Huidig:","(Klik om te wisselen","Huidig actief:","Herstellen van standaard uiterlijk instellingen voltooid","Opslaan mislukt: onvoldoende lokale opslagruimte","Welkom bij het notitieblok","Dit is je lokale notitie, alle inhoud wordt alleen in de huidige browser opgeslagen, en blijft aanwezig als je de pagina sluit en opnieuw opent. - Aan de linkerkant kun je archiveren op categorie, in de middelste lijst kun je filteren op tags en zoekwoorden - Aan de rechterkant kun je direct bewerken, Markdown wordt ondersteund, klik op het oogpictogram rechtsboven om een voorbeeld te zien - Beweeg de muis over een lijstitem om het direct bovenaan te zetten, toe te voegen aan favorieten of te verwijderen - Na verwijderen verschijnt onderaan een \"Ongedaan maken\", klik hier binnen 6 seconden om het terug te halen - Sneltoetsen: Ctrl N voor nieuw, Ctrl S voor opslaan, Ctrl F voor zoeken, pijltjestoetsen om notities te wisselen, Esc om zoeken te wissen of preview te sluiten Verwijder deze notitie om te beginnen met opnemen.","Beginner","net","{0} minuten geleden","Vandaag {0}","{0} maand {1} dag","Hernoem categorie","Verwijder categorie","Alle memo's","Bovenaan vastzetten","Niet gecategoriseerd","Er zijn nog geen categorieën, klik op 'Nieuw maken' bovenaan om toe te voegen","In totaal {0} memo's","Favorieten {0} items","Er zijn nog geen labels","Ongetiteld","Geen inhoud","Geen overeenkomende memo's, probeer een ander sleutelwoord of filter","{0} / {1} items","Label verwijderen","{0} tekens","Maak {0}","Deze memo heeft nog geen inhoud","Terug naar bewerken","„{0}” verwijderd","Notitie verwijderd","Ongedaan maken","Hersteld","Categorie met dezelfde naam bestaat al","Categorie hernoemd","Nieuwe categorie aangemaakt","Categorie \"{0}\" verwijderen? {1} memo's worden verplaatst naar 'Ongecategoriseerd'.","Categorie \"{0}\" verwijderen?","Categorie verwijderd","Maximaal 8 tags per memo","Memo","Categorie:","Tags:","Bewerken:","Selecteer eerst een memo","Deze memo is geëxporteerd","Er zijn nog geen memo's om te exporteren","Memo-","Alle memo's geëxporteerd","Memo back-up-","JSON back-up geëxporteerd","Geen memo-gegevens gevonden in het bestand","{0} geïmporteerd, {1} bijgewerkt","Import mislukt: bestand is geen geldig JSON","Fout bij het lezen van bestand","Het is nu leeg","Weet u zeker dat u alle {0} memo's en alle categorieën wilt wissen? Deze actie kan niet ongedaan worden gemaakt.","Leeggemaakt","Bovenaan geplaatst","Verwijderen van topniveaumarkering geannuleerd","Toegevoegd aan favorieten","Verwijderd uit favorieten","Opgeslagen op dit apparaat","Wijzigingen van andere tabbladen gesynchroniseerd","Nu: licht (klik om naar donker te schakelen)","Nu: donker (klik om naar licht te schakelen)","{0} gereedschappen","{0} stuks","{0} tekens / {1} B","In totaal {0} afmetingen"],"pl":["Lynkpin Interactive Entertainment Information Technology Co., Ltd.","Logo LYNKPIN GAME","Strona główna Lynkpin Toolbox","Zmień język","Przełącz motyw (jasny / ciemny)","Przełącz motyw","Otwórz ustawienia wyglądu","Wyszukaj według tytułu, treści lub etykiety","Wyczyść wyszukiwanie","Nazwa kategorii, wciśnij Enter, aby potwierdzić","Nazwa kategorii","Tryb sortowania","Przynależna kategoria","Przypnij tę notatkę","Dodaj tę notatkę do ulubionych","Podgląd Markdown","Usuń tę notatkę","Notatka bez tytułu","Tytuł notatki","Dodaj etykietę, naciśnij Enter, aby potwierdzić","Dodaj etykietę","Zapisz tutaj najważniejsze punkty, obsługuje podstawową składnię Markdown","Treść notatki","Zamknij ustawienia","Tryb motywu","Wstępnie ustawione kolory motywu","Domyślny","Domyślny kolor motywu","Klasyczny niebieski","Błękit nieba","Głęboki niebieski","Indygo","Fioletowy","Fiolet","Magenta","Różowy","Skarłatny","Czerwony","Pomarańczowy","Bursztynowy","Oliwkowozielony","Zielony","Szmaragdowy","Błękitny","Błękitno-zielony","Ciemnoszary","Własny wybór koloru motywu","HEX wartości własnego koloru motywu","Rozmiar zaokrąglenia","Kompaktowy układ","Notatki · Lynkpin Toolbox","Lynkpin Toolbox","Notatki","Wszystkie narzędzia ↗","Strona firmowa ↗","Motyw","Ustawienia","Archiwum kategorii · Filtrowanie według etykiet · Pełnotekstowe wyszukiwanie · Automatyczne zapisywanie, zawartość istnieje tylko w przeglądarce lokalnej, nie jest przesyłana na serwer","Eksportuj do Markdown","Eksportuj JSON","Importuj kopię zapasową","Wyczyść","Nowa notatka","kategoria","Nowy","Anuluj","Potwierdź","Etykieta","Lista rzeczy do zapamiętania","Ostatnie modyfikacje","Ostatnio utworzono","Według tytułu","Brak jeszcze notatek, kliknij „Nowa notatka”, aby rozpocząć zapis","‹ Powrót do listy","0 znaków","Eksportuj ten wpis","Wybierz notatkę z listy po lewej stronie lub kliknij „Nowa notatka”","Ustawienia wyglądu","Obecnie aktywne: jasny","Motyw jasny/ciemny","Podążaj za systemem","Jasny","Ciemny","Kolor motywu","Automatyczne pochodzenie dla efektu unoszenia i delikatnego tła","Karty i kontrolki","Zmniejsz marginesy i odstępy między kartami, aby wyświetlić więcej narzędzi na ekranie","Przywróć domyślne","Zakończ","Obecnie:","(kliknij, aby zmienić)","Obecnie aktywne:","Przywrócono domyślne ustawienia wyglądu","Nie udało się zapisać: brak miejsca w lokalnej pamięci","Witamy w notatniku","To jest Twój lokalny notatnik, cała zawartość jest zapisywana tylko w bieżącej przeglądarce i pozostanie po zamknięciu i ponownym otwarciu strony. - Po lewej stronie sortowanie według kategorii, na środku lista można filtrować według tagów i słów kluczowych - Po prawej stronie bezpośrednia edycja, obsługa Markdown, kliknięcie ikony oka w prawym górnym rogu pozwala na podgląd - Najedź myszką na element listy, aby przypiąć go do góry, dodać do ulubionych lub usunąć - Po usunięciu na dole pojawi się „Cofnij”, kliknij w ciągu 6 sekund, aby przywrócić - Skróty klawiszowe: Ctrl N nowy, Ctrl S zapisz, Ctrl F wyszukaj, strzałki góra/dół przełączanie notatek, Esc wyczyść wyszukiwanie lub wyjdź z podglądu Usuń tę notatkę, aby zacząć zapisywać.","Wprowadzenie","Właśnie","{0} minut temu","Dziś {0}","{0} miesiąc {1} dzień","Zmień nazwę kategorii","Usuń kategorię","Wszystkie notatki","Przypnij na górze","Nieskategoryzowane","Jeszcze nie sklasyfikowano, kliknij „Nowy” powyżej, aby dodać","Łącznie {0} notatek","Ulubione {0} elementów","Jeszcze brak etykiety","Bez tytułu","Brak treści","Brak pasujących notatek, spróbuj użyć innego słowa kluczowego lub filtru","{0} / {1} elementów","Usuń tag","{0} znaków","Utwórz {0}","Ta notatka nie zawiera jeszcze treści","Powrót do edycji","Usunięto „{0}”","Usunięto notatkę","Cofnij","Przywrócono","Istnieje już kategoria o tej nazwie","Kategoria została zmieniona","Utworzono nową kategorię","Usunąć kategorię „{0}”? {1} notatek zostanie przeniesionych do kategorii nieprzypisanej.","Usunąć kategorię „{0}”?","Kategoria została usunięta","Każda notatka może mieć maksymalnie 8 tagów","Notatka","Kategoria:","Tagi:","Zmiana:","Najpierw wybierz notatkę","Notatka została wyeksportowana","Nie ma jeszcze notatek do wyeksportowania","Notatnik-","Wszystkie notatki zostały wyeksportowane","Kopia zapasowa notatnika-","Eksport kopii zapasowej w formacie JSON zakończony","Nie znaleziono danych notatek w pliku","Zaimportowano {0} elementów, zaktualizowano {1} elementów","Import nie powiódł się: plik nie jest prawidłowym JSON","Nie udało się odczytać pliku","Teraz jest już pusto","Czy na pewno wyczyścić wszystkie {0} notatek i wszystkie kategorie? Operacji tej nie można cofnąć.","Wyczyszczono","Przypięte na górze","Przypięcie zostało anulowane","Ulubione","Usunięto z ulubionych","Zapisano lokalnie na urządzeniu","Zsynchronizowano zmiany w innych kartach","Teraz: jasny (kliknij, aby przełączyć na ciemny)","Teraz: ciemny (kliknij, aby przełączyć na jasny)","{0} narzędzi","{0}","{0} znaków / {1} B","Łącznie {0} rozmiarów"]}};</script>
+<script id="lp-i18n-runtime">
+/* 灵品工具箱 · 多语言运行时（构建脚本会把它内联进每个工具页） */
+(function () {
+  var NS = window.__LP_I18N;
+  if (!NS || !NS.keys) return;
+
+  var KEYS = NS.keys;
+  var TRANS = NS.data || {};
+  var LANGS = [
+    ['zh-CN', '简体中文'], ['zh-TW', '繁體中文'], ['en', 'English'], ['ja', '日本語'],
+    ['ko', '한국어'], ['fr', 'Français'], ['de', 'Deutsch'], ['es', 'Español'],
+    ['pt', 'Português'], ['it', 'Italiano'], ['ru', 'Русский'], ['uk', 'Українська'],
+    ['th', 'ไทย'], ['vi', 'Tiếng Việt'], ['id', 'Bahasa Indonesia'], ['tr', 'Türkçe'],
+    ['nl', 'Nederlands'], ['pl', 'Polski']
+  ];
+  var STORE = 'lp-lang';
+  var CUR = 'zh-CN';
+  var CJK = /[\u4e00-\u9fff\u3400-\u4dbf]/;
+  var ATTRS = ['title', 'placeholder', 'aria-label', 'alt'];
+  var SKIP_TAGS = { SCRIPT: 1, STYLE: 1, NOSCRIPT: 1, CODE: 1, PRE: 1, TEXTAREA: 1, CANVAS: 1, SVG: 1, IFRAME: 1 };
+
+  var exact = Object.create(null);
+  var tpl = [];
+  var prefixKeys = [];
+  var textRec = new WeakMap();
+  var attrRec = new WeakMap();
+  var titleSrc = document.title || '';
+  var applying = false;
+
+  function normText(s) {
+    return s.replace(/\u00a0/g, ' ').replace(/\s+/g, ' ').trim();
+  }
+
+  function escRe(c) {
+    return /[.*+?^${}()|[\]\\]/.test(c) ? '\\' + c : c;
+  }
+
+  function compile(k) {
+    var out = '^';
+    var i = 0;
+    while (i < k.length) {
+      if (k.charAt(i) === '$' && k.charAt(i + 1) === '{') {
+        var d = 0;
+        var j = i + 1;
+        for (; j < k.length; j++) {
+          var c = k.charAt(j);
+          if (c === '{') d++;
+          else if (c === '}') { d--; if (!d) break; }
+        }
+        out += '([\\s\\S]*?)';
+        i = j + 1;
+        continue;
+      }
+      out += escRe(k.charAt(i));
+      i++;
+    }
+    try { return new RegExp(out + '$'); } catch (e) { return null; }
+  }
+
+  function buildIndex(lang) {
+    exact = Object.create(null);
+    tpl = [];
+    prefixKeys = [];
+    var arr = TRANS[lang];
+    if (!arr) return;
+    for (var i = 0; i < KEYS.length; i++) {
+      var k = KEYS[i];
+      var v = arr[i];
+      if (!v || v === k) continue;
+      if (k.indexOf('${') >= 0) {
+        var re = compile(k);
+        if (re) tpl.push({ re: re, v: v, lit: k.replace(/\$\{[\s\S]*?\}/g, '').length });
+      } else {
+        exact[k] = v;
+      }
+    }
+    tpl.sort(function (a, b) { return (b.lit - a.lit) || (b.re.source.length - a.re.source.length); });
+    prefixKeys = Object.keys(exact).filter(function (k) { return k.length >= 2; })
+      .sort(function (a, b) { return b.length - a.length; });
+  }
+
+  function fill(v, m) {
+    return v.replace(/\{(\d+)\}/g, function (all, d) {
+      var x = m[Number(d) + 1];
+      return x == null ? '' : x;
+    });
+  }
+
+  function lookup(src) {
+    var t = normText(src);
+    if (!t) return null;
+    if (exact[t] != null) return exact[t];
+    for (var i = 0; i < tpl.length; i++) {
+      var m = tpl[i].re.exec(t);
+      if (m) return fill(tpl[i].v, m);
+    }
+    for (var j = 0; j < prefixKeys.length; j++) {
+      var pk = prefixKeys[j];
+      if (t.length > pk.length + 1 && t.charAt(pk.length) === ' ' && t.slice(0, pk.length) === pk) {
+        var rest = t.slice(pk.length + 1);
+        var restOut = exact[rest] != null ? exact[rest] : rest;
+        return exact[pk] + ' ' + restOut;
+      }
+    }
+    return null;
+  }
+
+  function wrap(src, core) {
+    var lead = /^\s*/.exec(src)[0];
+    var trail = /\s*$/.exec(src)[0];
+    return lead + core + trail;
+  }
+
+  function applyText(node) {
+    var val = node.nodeValue;
+    if (val == null) return;
+    var r = textRec.get(node);
+    var src = (r && val === r.out) ? r.src : val;
+    var out = src;
+    if (CUR !== 'zh-CN' && CJK.test(src)) {
+      var t = lookup(src);
+      if (t != null) out = wrap(src, t);
+    }
+    textRec.set(node, { src: src, out: out });
+    if (node.nodeValue !== out) node.nodeValue = out;
+  }
+
+  function applyAttr(el, a) {
+    var val = el.getAttribute(a);
+    if (val == null || val === '') return;
+    var m = attrRec.get(el) || {};
+    var r = m[a];
+    var src = (r && val === r.out) ? r.src : val;
+    var out = src;
+    if (CUR !== 'zh-CN' && CJK.test(src)) {
+      var t = lookup(src);
+      if (t != null) out = wrap(src, t);
+    }
+    m[a] = { src: src, out: out };
+    attrRec.set(el, m);
+    if (val !== out) el.setAttribute(a, out);
+  }
+
+  function walk(root) {
+    if (!root) return;
+    if (root.nodeType === 3) { applyText(root); return; }
+    if (root.nodeType !== 1) return;
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, {
+      acceptNode: function (n) {
+        if (n.nodeType === 1) {
+          if (SKIP_TAGS[n.nodeName]) return NodeFilter.FILTER_REJECT;
+          if (n.hasAttribute && n.hasAttribute('data-lp-ignore')) return NodeFilter.FILTER_REJECT;
+          return NodeFilter.FILTER_SKIP;
+        }
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    });
+    var n = walker.nextNode();
+    while (n) { applyText(n); n = walker.nextNode(); }
+  }
+
+  function applyAttrs(root) {
+    if (!root || root.nodeType !== 1) return;
+    for (var i = 0; i < ATTRS.length; i++) {
+      if (root.hasAttribute && root.hasAttribute(ATTRS[i])) applyAttr(root, ATTRS[i]);
+    }
+    if (!root.querySelectorAll) return;
+    var list = root.querySelectorAll('[title],[placeholder],[aria-label],[alt]');
+    for (var j = 0; j < list.length; j++) {
+      for (var k = 0; k < ATTRS.length; k++) {
+        if (list[j].hasAttribute(ATTRS[k])) applyAttr(list[j], ATTRS[k]);
+      }
+    }
+  }
+
+  function applyTitle() {
+    if (CUR === 'zh-CN') {
+      if (document.title !== titleSrc) document.title = titleSrc;
+      return;
+    }
+    var t = lookup(titleSrc);
+    var out = t == null ? titleSrc : t;
+    if (document.title !== out) document.title = out;
+  }
+
+  function applyAll() {
+    if (!document.body) return;
+    applying = true;
+    try {
+      walk(document.body);
+      applyAttrs(document.body);
+      applyTitle();
+    } finally {
+      applying = false;
+    }
+  }
+
+  var timer = null;
+  function schedule(nodes) {
+    if (timer) return;
+    var pending = nodes ? nodes.slice() : null;
+    timer = setTimeout(function () {
+      timer = null;
+      if (CUR === 'zh-CN' && (!pending || !pending.length)) return;
+      applying = true;
+      try {
+        if (pending && pending.length) {
+          for (var i = 0; i < pending.length; i++) { walk(pending[i]); applyAttrs(pending[i]); }
+        } else {
+          walk(document.body);
+          applyAttrs(document.body);
+        }
+        applyTitle();
+      } finally {
+        applying = false;
+      }
+    }, 30);
+  }
+
+  function observe() {
+    if (!document.body || !window.MutationObserver) return;
+    var mo = new MutationObserver(function (records) {
+      if (applying) return;
+      var added = [];
+      var full = false;
+      for (var i = 0; i < records.length; i++) {
+        var r = records[i];
+        if (r.type === 'childList') {
+          for (var j = 0; j < r.addedNodes.length; j++) {
+            var nd = r.addedNodes[j];
+            if (nd.nodeType === 1 || nd.nodeType === 3) added.push(nd);
+          }
+        } else if (r.type === 'attributes') {
+          full = true;
+        }
+      }
+      if (full) { applyAll(); return; }
+      if (added.length) schedule(added);
+    });
+    mo.observe(document.body, {
+      childList: true, subtree: true, attributes: true, attributeFilter: ATTRS
+    });
+  }
+
+  function setLang(lang, save) {
+    var ok = false;
+    for (var i = 0; i < LANGS.length; i++) if (LANGS[i][0] === lang) ok = true;
+    if (!ok) lang = 'zh-CN';
+    CUR = lang;
+    if (save) { try { localStorage.setItem(STORE, lang); } catch (e) { } }
+    try { document.documentElement.setAttribute('lang', lang); } catch (e) { }
+    buildIndex(lang);
+    var sel = document.getElementById('langSelect');
+    if (sel && sel.value !== lang) sel.value = lang;
+    applyAll();
+    try {
+      window.dispatchEvent(new CustomEvent('lp-lang-change', { detail: { lang: lang } }));
+    } catch (e) { }
+  }
+
+  function detect() {
+    var saved = null;
+    try { saved = localStorage.getItem(STORE); } catch (e) { }
+    if (saved) {
+      for (var i = 0; i < LANGS.length; i++) if (LANGS[i][0] === saved) return saved;
+    }
+    var nav = (navigator.language || navigator.userLanguage || 'zh-CN').replace(/_/g, '-');
+    var low = nav.toLowerCase();
+    for (var j = 0; j < LANGS.length; j++) if (LANGS[j][0].toLowerCase() === low) return LANGS[j][0];
+    var base = low.split('-')[0];
+    if (base === 'zh') return /hant|tw|hk|mo/.test(low) ? 'zh-TW' : 'zh-CN';
+    for (var k = 0; k < LANGS.length; k++) if (LANGS[k][0] === base) return base;
+    return 'zh-CN';
+  }
+
+  function buildSelect() {
+    var sel = document.getElementById('langSelect');
+    if (!sel) return;
+    var html = '';
+    for (var i = 0; i < LANGS.length; i++) {
+      html += '<option value="' + LANGS[i][0] + '">' + LANGS[i][1] + '</option>';
+    }
+    sel.innerHTML = html;
+    sel.value = CUR;
+    sel.addEventListener('change', function () { setLang(sel.value, true); });
+  }
+
+  function boot() {
+    CUR = detect();
+    buildIndex(CUR);
+    buildSelect();
+    try { document.documentElement.setAttribute('lang', CUR); } catch (e) { }
+    applyAll();
+    observe();
+    window.addEventListener('load', function () { applyAll(); });
+    window.addEventListener('storage', function (e) {
+      if (e.key === STORE && e.newValue) setLang(e.newValue, false);
+    });
+  }
+
+  window.LP_T = function (s) {
+    if (CUR === 'zh-CN' || !s) return s;
+    var t = lookup(s);
+    return t == null ? s : t;
+  };
+  window.LP_LANG = function () { return CUR; };
+  window.LP_SET_LANG = function (l) { setLang(l, true); };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot);
+  } else {
+    boot();
+  }
+})();
+
+</script>
+</body>
+</html>

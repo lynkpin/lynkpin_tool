@@ -1,4 +1,45 @@
 {
+  "浏览器拦截了播放，请再点一次播放按钮": {
+    "th": "เบราว์เซอร์บล็อกการเล่น กรุณากดปุ่มเล่นอีกครั้ง"
+  },
+  "奥克兰": {
+    "en": "Auckland",
+    "de": "Auckland",
+    "fr": "Auckland",
+    "es": "Auckland"
+  },
+  "凌晨": {
+    "en": "Late night",
+    "de": "Nachts",
+    "fr": "Fin de nuit",
+    "it": "Notte fonda",
+    "ru": "Глубокая ночь",
+    "tr": "Gece geç saatler",
+    "th": "ช่วงดึก"
+  },
+  "早上": {
+    "en": "Early morning",
+    "de": "Morgen",
+    "fr": "Matin",
+    "it": "Mattina presto",
+    "vi": "Sáng sớm"
+  },
+  "上午": {
+    "en": "Morning",
+    "de": "Vormittag",
+    "fr": "Matinée",
+    "uk": "До полудня",
+    "vi": "Buổi sáng"
+  },
+  "下午": {
+    "pt": "Tarde"
+  },
+  "傍晚": {
+    "es": "Atardecer"
+  },
+  "夜晚": {
+    "de": "Nacht"
+  },
   "正计时与倒计时双模式：正计时可计次记录单圈与总计，倒计时按时 / 分 / 秒设定并支持常用预设，随时暂停续计，归零时播放提示音并发送桌面通知，设置仅存本机。": {
     "ja": "正計時とカウントダウンの2つのモード：正計時はラップごとの区間と合計を記録でき、カウントダウンは時 / 分 / 秒で設定できてよく使うプリセットも用意、いつでも一時停止と再開が可能、0 になると通知音を鳴らしてデスクトップ通知を送り、設定はこの端末内にのみ保存されます。"
   },
@@ -754,5 +795,197 @@
   },
   "数据存在本机浏览器，清理缓存或换浏览器会丢失，重要清单建议导出 JSON 备份。": {
     "zh-TW": "資料存在本機瀏覽器，清理快取或換瀏覽器會遺失，重要清單建議匯出 JSON 備份。"
+  },
+  "上个月": {
+    "uk": "Попередній місяць"
+  },
+  "下个月": {
+    "uk": "Наступний місяць"
+  },
+  "选择年份": {
+    "uk": "Виберіть рік"
+  },
+  "选择月份": {
+    "uk": "Виберіть місяць"
+  },
+  "添加日程，例如：产品评审会": {
+    "uk": "Додайте подію, наприклад: огляд продукту"
+  },
+  "日程颜色": {
+    "uk": "Колір події"
+  },
+  "备注（可选）": {
+    "uk": "Примітка (необов’язково)"
+  },
+  "日历 · 灵品工具箱": {
+    "uk": "Календар · Lynkpin Toolbox"
+  },
+  "日历": {
+    "uk": "Календар"
+  },
+  "公历与农历月历，点选任意日期记录日程与备注；数据仅保存在本机浏览器，可导出标准 iCalendar（.ics）导入手机或电脑日历。": {
+    "uk": "Григоріанський і місячний календар: натисніть будь-яку дату, щоб додати подію та примітку. Дані зберігаються лише в цьому браузері; можна експортувати стандартний iCalendar (.ics) і імпортувати його в календар телефону чи комп’ютера."
+  },
+  "显示农历": {
+    "uk": "Показувати місячний календар"
+  },
+  "显示周数": {
+    "uk": "Показувати номери тижнів"
+  },
+  "每周起始": {
+    "uk": "Початок тижня"
+  },
+  "打印本月": {
+    "uk": "Друк цього місяця"
+  },
+  "蓝色": {
+    "uk": "Синій"
+  },
+  "正在编辑已有日程": {
+    "uk": "Редагування наявної події"
+  },
+  "取消编辑": {
+    "uk": "Скасувати редагування"
+  },
+  "本月日程": {
+    "uk": "Події цього місяця"
+  },
+  "导出 ICS": {
+    "uk": "Експорт ICS"
+  },
+  "导入 ICS": {
+    "uk": "Імпорт ICS"
+  },
+  "${d.getMonth() + 1}月${d.getDate()}日": {
+    "ru": "{0}/{1}",
+    "uk": "{0}/{1}"
+  },
+  "十": {
+    "uk": "10"
+  },
+  "全年日程": {
+    "th": "ตารางเวลาทั้งปี",
+    "ko": "연간 일정",
+    "uk": "Усі події року"
+  },
+  "撤销": {
+    "th": "เลิกทำ"
+  },
+  "已删除备忘": {
+    "th": "ลบโน้ตแล้ว"
+  },
+  "已删除「${shortTitle}」": {
+    "th": "ลบแล้ว「{0}」"
+  },
+  "已同步其他标签页的修改": {
+    "th": "ซิงค์การแก้ไขจากแท็บอื่นแล้ว"
+  },
+  "预备拍": {
+    "th": "จังหวะนำ",
+    "en": "Count-in",
+    "fr": "Décompte",
+    "pt": "Contagem inicial",
+    "ru": "Подготовительный такт",
+    "nl": "Voortelmaat",
+    "pl": "Takty wstępne",
+    "es": "Compás de preparación"
+  },
+  "预备拍中": {
+    "th": "จังหวะนำ",
+    "en": "Count-in",
+    "fr": "Décompte en cours",
+    "pt": "Contagem inicial",
+    "ru": "Подготовительный такт",
+    "nl": "Voortelmaat",
+    "pl": "Takty wstępne",
+    "es": "Preparando"
+  },
+  "预备拍将在下次开始时生效": {
+    "th": "จังหวะนำจะมีผลเมื่อเริ่มครั้งถัดไป",
+    "en": "Count-in takes effect on the next start",
+    "fr": "Le décompte prendra effet au prochain démarrage",
+    "pt": "A contagem inicial entrará em vigor no próximo início",
+    "ru": "Подготовительный такт вступит в силу при следующем запуске",
+    "nl": "Voortelmaat gaat in bij de volgende start",
+    "pl": "Takty wstępne zadziałają przy następnym starcie",
+    "es": "El compás de preparación se aplicará en el próximo inicio"
+  },
+  "预备拍 ${preTotal - pendingPre + 1} / ${preTotal}": {
+    "th": "จังหวะนำ {0} / {1}",
+    "en": "Count-in {0} / {1}",
+    "fr": "Décompte {0} / {1}",
+    "pt": "Contagem inicial {0} / {1}",
+    "ru": "Подготовительный такт {0} / {1}",
+    "nl": "Voortelmaat {0} / {1}",
+    "pl": "Takty wstępne {0} / {1}",
+    "es": "Compás de preparación {0} / {1}"
+  },
+  "预备拍 1 / ${preTotal}": {
+    "th": "จังหวะนำ 1 / {0}",
+    "en": "Count-in 1 / {0}",
+    "fr": "Décompte 1 / {0}",
+    "pt": "Contagem inicial 1 / {0}",
+    "ru": "Подготовительный такт 1 / {0}",
+    "nl": "Voortelmaat 1 / {0}",
+    "pl": "Takty wstępne 1 / {0}",
+    "es": "Compás de preparación 1 / {0}"
+  },
+  "每次加": {
+    "en": "Increase by",
+    "de": "Schrittweite",
+    "es": "Aumentar cada vez",
+    "it": "Incremento",
+    "ru": "Прибавка",
+    "uk": "Приріст",
+    "pl": "Zwiększaj o",
+    "nl": "Stapgrootte",
+    "tr": "Artış",
+    "ja": "増加量",
+    "ko": "증가량",
+    "vi": "Bước tăng",
+    "id": "Penambahan",
+    "pt": "Incremento",
+    "fr": "Incrément",
+    "th": "เพิ่มครั้งละ"
+  },
+  "每多少小节": {
+    "ru": "Через сколько тактов",
+    "th": "ทุกกี่ห้อง",
+    "nl": "Om de hoeveel maten",
+    "en": "Bars per step",
+    "pl": "Co ile taktów"
+  },
+  "1 小节": {
+    "nl": "1 maat",
+    "th": "1 ห้อง"
+  },
+  "2 小节": {
+    "nl": "2 maten",
+    "th": "2 ห้อง"
+  },
+  "预备拍会先响 1–2 小节再进入正式节拍，方便找感觉；预备期间不计小节数、不加速。开启渐快后，从本轮起点出发，每到达设定的小节间隔就加一次速度，到目标或停止时回到起点，重开即从头再练。": {
+    "de": "Der Vortakt erklingt 1–2 Takte lang, bevor der eigentliche Schlag beginnt, damit man das Tempo leichter findet; während des Vortakts werden keine Takte gezählt und es wird nicht beschleunigt. Bei aktivierter Beschleunigung erhöht sich das Tempo vom Startpunkt dieser Runde aus nach jedem eingestellten Taktintervall um einen Schritt; bei Erreichen des Ziels oder beim Stoppen geht es zum Startpunkt zurück, ein Neustart beginnt die Übung von vorne.",
+    "tr": "Hazırlık ölçüsü, gerçek vuruştan önce 1–2 ölçü çalarak tempoyu hissetmeyi kolaylaştırır; bu sırada ölçü sayılmaz ve hız artmaz. Kademeli hızlanma açıkken, bu turun başlangıç noktasından itibaren belirlenen ölçü aralığında hız bir kez artar; hedefe ulaşınca veya durunca başlangıç noktasına döner, yeniden başlatınca baştan çalışılır.",
+    "pl": "Takty wstępne rozbrzmiewają przez 1–2 takty przed właściwym rytmem, żeby łatwiej wyczuć tempo; w tym czasie takty nie są liczone ani tempo nie przyspiesza. Po włączeniu stopniowego przyspieszania tempo rośnie o jeden krok co ustawiony interwał taktów, licząc od punktu startowego tej rundy; po osiągnięciu celu lub zatrzymaniu wraca do punktu startowego, a ponowne uruchomienie zaczyna ćwiczenie od nowa.",
+    "ru": "Подготовительный такт звучит 1–2 такта, а затем начинается основной ритм, чтобы легче почувствовать темп; во время подготовки такты не считаются и ускорения нет. При включённом постепенном ускорении темп растёт на один шаг через заданный интервал тактов от начальной точки этого цикла; по достижении цели или при остановке возвращается к начальной точке, а при повторном запуске тренировка начинается заново.",
+    "ko": "준비 박자는 실제 박자에 들어가기 전에 1–2마디 먼저 울려서 템포를 잡기 쉽게 합니다. 준비 동안에는 마디를 세지 않고 속도도 올라가지 않습니다. 점진적 가속을 켜면 이번 회차 시작 지점에서 출발해 설정한 마디 간격마다 속도가 한 단계씩 오르고, 목표에 도달하거나 정지하면 시작 지점으로 돌아가며, 다시 시작하면 처음부터 연습합니다.",
+    "th": "จังหวะนำจะดัง 1–2 ห้องก่อนเข้าสู่จังหวะจริง เพื่อให้จับจังหวะได้ง่ายขึ้น ในช่วงจังหวะนำจะไม่นับห้องและไม่เพิ่มความเร็ว เมื่อเปิดการเร่งความเร็วทีละน้อย จะเริ่มจากจุดเริ่มต้นของรอบนี้ และเพิ่มความเร็วหนึ่งครั้งทุกช่วงห้องที่กำหนด เมื่อถึงเป้าหมายหรือหยุดจะกลับไปที่จุดเริ่มต้น เริ่มใหม่ก็จะฝึกตั้งแต่ต้น",
+    "en": "The count-in sounds for 1–2 bars before the main beat starts, which makes it easier to pick up the tempo; bars are not counted and speed does not increase during the count-in. With gradual acceleration on, speed rises by one step at each set bar interval starting from this round’s starting point; when the target is reached or you stop it returns to the start, and restarting practices from the beginning again."
+  },
+  "公历与农历双历日历，月 / 周 / 年 / 日程四视图切换，自动标注法定节假日放假（休）与调休上班（班）并提示假期倒计时；支持重复日程（工作日规则自动跳过法定假期、把调休上班日算作工作日）、完成勾选、到期提醒、全文搜索、拖拽改期，可导出 iCalendar（.ics）与 JSON 备份，数据仅存本机。": {
+    "en": "Gregorian and lunar dual calendar with month / week / year / agenda views; automatically marks statutory holidays (off) and make-up working days (work) with a holiday countdown; supports recurring events (the workday rule skips statutory holidays and counts make-up working days as workdays), completion check-off, due reminders, full-text search and drag-to-reschedule; exports iCalendar (.ics) and JSON backups, data stays on this device only."
+  },
+  "练稳定度时逐段提速": {
+    "pl": "Stopniowe przyspieszanie przy ćwiczeniu stabilności"
+  },
+  "从起点开始，每若干小节自动提速": {
+    "pl": "Od punktu startowego automatyczne przyspieszanie co kilka taktów"
+  },
+  "练吉他、钢琴、鼓用的电子节拍器：速度、每小节拍数、细分与音色都能调，支持 Tap 测速、预备拍和逐段加速练习。声音由浏览器实时合成，不联网也能用，设置只保存在本机。": {
+    "pl": "Elektroniczny metronom do ćwiczeń na gitarze, pianinie i perkusji: regulacja tempa, liczby uderzeń w takcie, podziału i barwy dźwięku, z pomiarem tempa przez Tap, taktami wstępnymi i stopniowym przyspieszaniem. Dźwięk jest syntezowany w przeglądarce w czasie rzeczywistym, działa bez internetu, a ustawienia zapisują się tylko na tym urządzeniu.",
+    "en": "Electronic metronome for practicing guitar, piano, and drums: tempo, beats per measure, subdivisions, and sound type are all adjustable, with tap tempo, count-in, and gradual step-up practice. The sound is synthesized in real time by the browser, works offline, and settings are saved only on this device.",
+    "de": "Elektronisches Metronom für Gitarre, Klavier und Schlagzeug: Geschwindigkeit, Schläge pro Takt, Unterteilungen und Klangfarbe sind einstellbar, dazu Tap-Tempo, Vortakt und Tempoübungen in Abschnitten. Der Ton wird in Echtzeit vom Browser erzeugt, funktioniert auch offline, die Einstellungen werden nur lokal gespeichert.",
+    "es": "Metrónomo electrónico para practicar guitarra, piano y batería: la velocidad, los pulsos por compás, la subdivisión y el timbre se pueden ajustar, con medición de tempo por Tap, compás de preparación y práctica de aceleración por secciones. El sonido se sintetiza en tiempo real en el navegador, se puede usar sin conexión a internet y los ajustes se guardan solo en este dispositivo.",
+    "pt": "Metrônomo eletrônico para praticar guitarra, piano e bateria: velocidade, batidas por compasso, subdivisões e timbre podem ser ajustados, com medição de tempo por Tap, contagem inicial e prática com aceleração por etapas. O som é sintetizado em tempo real pelo navegador, funciona offline e as configurações são salvas apenas neste dispositivo."
   }
 }
