@@ -112,11 +112,11 @@
 
   .task-add{display:flex;gap:8px;margin-bottom:14px}
   .task-add input{
-    flex:1;height:38px;border:1px solid var(--border);border-radius:3px;
+    flex:1;height:34px;border:1px solid var(--border);border-radius:3px;
     background:var(--panel-2);color:var(--text);font-size:13.5px;padding:0 12px;outline:none;
   }
   .task-add input:focus{border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-ring)}
-  .task-add .btn{height:38px;min-width:0;padding:0 16px;font-size:13.5px}
+  .task-add .btn{min-width:0}
   .task-list{
     list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;
     max-height:264px;overflow-y:auto;
@@ -871,10 +871,10 @@ input[type="range"]{accent-color:var(--primary)}
 
 /* 一排里第二个及以后的普通 .btn 不再重复落墨——同一屏只留一个实心主操作。
    弹窗/卡片底部的「取消 + 确定」不在其列，那里两个按钮等权更合适。 */
-*:not([class*="modal"]):not([class*="dialog"]):not([class*="drawer"]):not([class*="sheet"]):not([class*="popup"]):not([class*="confirm"]) > .btn + .btn:not(.secondary):not(.danger):not(.warn):not(.blue):not(.primary){
-  background:transparent;border-color:var(--border-strong);color:var(--text)}
-*:not([class*="modal"]):not([class*="dialog"]):not([class*="drawer"]):not([class*="sheet"]):not([class*="popup"]):not([class*="confirm"]) > .btn + .btn:not(.secondary):not(.danger):not(.warn):not(.blue):not(.primary):hover{
-  background:var(--panel-2);border-color:var(--text);color:var(--text)}
+*:not([class*="modal"]):not([class*="dialog"]):not([class*="drawer"]):not([class*="sheet"]):not([class*="popup"]):not([class*="confirm"]) > .btn:not(.secondary):not(.ghost):not(.danger):not(.warn):not(.blue):not(.primary) + .btn:not(.secondary):not(.danger):not(.warn):not(.blue):not(.primary){
+  background:transparent;border-color:var(--border-strong);color:var(--text);outline:none}
+*:not([class*="modal"]):not([class*="dialog"]):not([class*="drawer"]):not([class*="sheet"]):not([class*="popup"]):not([class*="confirm"]) > .btn:not(.secondary):not(.ghost):not(.danger):not(.warn):not(.blue):not(.primary) + .btn:not(.secondary):not(.danger):not(.warn):not(.blue):not(.primary):hover{
+  background:var(--panel-2);border-color:var(--text);color:var(--text);outline:none}
 
 /* ---------- 拖放区：细虚线 + 淡纸底 ---------- */
 .dropzone{margin-top:14px;border:1px dashed var(--border-strong);border-radius:calc(var(--radius) + 2px);
@@ -1278,7 +1278,21 @@ button:not(:disabled):active{filter:brightness(.97)}
 
 /* ICO 尺寸链在窄屏允许折行，避免 256×256 这类码块把面板顶出视口 */
 :root .active-sizes{flex-wrap:wrap;gap:6px 8px;min-width:0;max-width:100%}
-:root .active-sizes code{display:inline-block;margin:0 4px 4px 0;white-space:nowrap}</style>
+:root .active-sizes code{display:inline-block;margin:0 4px 4px 0;white-space:nowrap}
+
+/* ---------- 实心主题色按钮的悬浮反馈 ----------
+   原先 .btn:hover 的特异性 (0,2,0) 低于 :root[data-theme="dark"] .btn 的 (0,3,0)，
+   导致深色主题下主色实心按钮悬停完全不变；--primary-hover 的明度差也偏弱。
+   这里统一补上：底色转 --primary-hover，同时外扩一道 1px 主题色细框（不占布局、不加阴影、不浮起），
+   让浅色/深色/自定义主题色下都有明确可见的悬浮反馈。
+   排除次级、幽灵、危险、警告等描边按钮；特异性低于「同排第二个 .btn」降级规则，不影响降级按钮的纸面悬浮。 */
+:root .btn:not(.secondary):not(.ghost):not(.danger):not(.warn):not(.blue):not(.red):not(:disabled):hover,
+:root[data-theme="dark"] .btn:not(.secondary):not(.ghost):not(.danger):not(.warn):not(.blue):not(.red):not(:disabled):hover,
+:root .btn-primary:not(.secondary):not(.ghost):not(.danger):not(:disabled):hover,
+:root[data-theme="dark"] .btn-primary:not(.secondary):not(.ghost):not(.danger):not(:disabled):hover{
+  background:var(--primary-hover);border-color:var(--primary-hover);color:var(--on-primary);
+  outline:1px solid var(--primary);outline-offset:2px
+}</style>
 <style id="lp-i18n-style">
   /* v3 语言切换器：自绘按钮 + 纸面菜单（原生 select 只作状态锚点，彻底隐藏，不再弹系统下拉框） */
   .site-bar .lang-switch{position:relative;display:inline-flex;flex:none;align-items:center;height:auto;min-height:0;
@@ -1458,7 +1472,7 @@ button:not(:disabled):active{filter:brightness(.97)}
       <div class="card-title"><span>任务清单</span><span class="card-sub" id="taskCount">0</span></div>
       <form class="task-add" id="taskForm">
         <input type="text" id="taskInput" maxlength="80" placeholder="添加待办任务，回车确认" aria-label="添加待办任务">
-        <button class="btn" type="submit">添加</button>
+        <button class="btn secondary" type="submit">添加</button>
       </form>
       <ul class="task-list" id="taskList"></ul>
       <div class="task-empty" id="taskEmpty">还没有任务，先添加一个要专注的事。</div>
@@ -1471,7 +1485,7 @@ button:not(:disabled):active{filter:brightness(.97)}
     <div class="stat"><div class="stat-value" id="statMinutes">0</div><div class="stat-label">今日专注分钟</div></div>
     <div class="stat"><div class="stat-value" id="statTotal">0</div><div class="stat-label">累计番茄</div></div>
     <div class="stat"><div class="stat-value" id="statStreak">0</div><div class="stat-label">连续天数</div></div>
-    <button class="btn-ghost" id="clearStats" type="button">清空统计</button>
+    <button class="btn secondary" id="clearStats" type="button">清空统计</button>
   </section>
 
   <div class="hint">快捷键：空格 开始 / 暂停，R 重置，S 跳过当前阶段。计时基于系统时间，切到后台也不会走偏。</div>

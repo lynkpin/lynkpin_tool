@@ -73,7 +73,7 @@
   .mode-switch button{
     border:0;background:transparent;color:var(--muted);padding:7px 13px;font-size:13px;cursor:pointer;
   }
-  .mode-switch button.active{background:var(--primary);color:var(--on-primary)}
+  
 
   /* ============ 顶部吸顶区 ============ */
   .top-sticky{position:sticky;top:0;z-index:60;background:var(--bg)}
@@ -192,15 +192,6 @@
   .actions{
     display:flex;flex-wrap:wrap;gap:8px;align-items:center;
   }
-  .actions button{
-    border:1px solid var(--border);background:var(--panel);color:var(--text-2);
-    padding:8px 15px;border-radius:3px;font-size:13px;cursor:pointer;transition:.15s;
-  }
-  .actions button:hover{border-color:var(--primary);color:var(--primary-text)}
-  .actions button.primary{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
-  .actions button.primary:hover{background:var(--primary-dark)}
-  .actions button.danger{color:var(--red)}
-  .actions button.danger:hover{border-color:var(--red);background:#fef3ef}
 
   /* ============ 浮层 ============ */
   .toast{
@@ -229,6 +220,7 @@
     .toolbar{margin:0 auto 10px;width:calc(100% - 24px)}
     .statusbar{padding:9px 12px}
     .actions{width:100%;justify-content:flex-start}
+    .topbar .spacer{display:none}
     .doc-name{min-width:0;flex:1}
   }
 
@@ -290,9 +282,7 @@
   :root[data-theme="dark"] .site-bar{color:var(--muted);box-sizing:border-box}
 
   :root[data-theme="dark"] .topbar .doc-name{background:var(--panel-2);border-color:var(--border);color:var(--text)}
-  :root[data-theme="dark"] .mode-switch button.active{background:var(--primary);color:var(--on-primary)}
-  :root[data-theme="dark"] .actions button.primary{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
-  :root[data-theme="dark"] .actions button.danger:hover{background:var(--danger-soft)}
+  :root[data-theme="dark"] 
   :root[data-theme="dark"] #preview pre{background:var(--panel-2)}
   :root[data-theme="dark"] .toast{background:var(--text);color:var(--bg)}
   :root[data-theme="dark"] .toolbar,:root[data-theme="dark"] .panel{background:var(--panel);border-color:var(--border)}
@@ -845,10 +835,10 @@ input[type="range"]{accent-color:var(--primary)}
 
 /* 一排里第二个及以后的普通 .btn 不再重复落墨——同一屏只留一个实心主操作。
    弹窗/卡片底部的「取消 + 确定」不在其列，那里两个按钮等权更合适。 */
-*:not([class*="modal"]):not([class*="dialog"]):not([class*="drawer"]):not([class*="sheet"]):not([class*="popup"]):not([class*="confirm"]) > .btn + .btn:not(.secondary):not(.danger):not(.warn):not(.blue):not(.primary){
-  background:transparent;border-color:var(--border-strong);color:var(--text)}
-*:not([class*="modal"]):not([class*="dialog"]):not([class*="drawer"]):not([class*="sheet"]):not([class*="popup"]):not([class*="confirm"]) > .btn + .btn:not(.secondary):not(.danger):not(.warn):not(.blue):not(.primary):hover{
-  background:var(--panel-2);border-color:var(--text);color:var(--text)}
+*:not([class*="modal"]):not([class*="dialog"]):not([class*="drawer"]):not([class*="sheet"]):not([class*="popup"]):not([class*="confirm"]) > .btn:not(.secondary):not(.ghost):not(.danger):not(.warn):not(.blue):not(.primary) + .btn:not(.secondary):not(.danger):not(.warn):not(.blue):not(.primary){
+  background:transparent;border-color:var(--border-strong);color:var(--text);outline:none}
+*:not([class*="modal"]):not([class*="dialog"]):not([class*="drawer"]):not([class*="sheet"]):not([class*="popup"]):not([class*="confirm"]) > .btn:not(.secondary):not(.ghost):not(.danger):not(.warn):not(.blue):not(.primary) + .btn:not(.secondary):not(.danger):not(.warn):not(.blue):not(.primary):hover{
+  background:var(--panel-2);border-color:var(--text);color:var(--text);outline:none}
 
 /* ---------- 拖放区：细虚线 + 淡纸底 ---------- */
 .dropzone{margin-top:14px;border:1px dashed var(--border-strong);border-radius:calc(var(--radius) + 2px);
@@ -1252,7 +1242,21 @@ button:not(:disabled):active{filter:brightness(.97)}
 
 /* ICO 尺寸链在窄屏允许折行，避免 256×256 这类码块把面板顶出视口 */
 :root .active-sizes{flex-wrap:wrap;gap:6px 8px;min-width:0;max-width:100%}
-:root .active-sizes code{display:inline-block;margin:0 4px 4px 0;white-space:nowrap}</style>
+:root .active-sizes code{display:inline-block;margin:0 4px 4px 0;white-space:nowrap}
+
+/* ---------- 实心主题色按钮的悬浮反馈 ----------
+   原先 .btn:hover 的特异性 (0,2,0) 低于 :root[data-theme="dark"] .btn 的 (0,3,0)，
+   导致深色主题下主色实心按钮悬停完全不变；--primary-hover 的明度差也偏弱。
+   这里统一补上：底色转 --primary-hover，同时外扩一道 1px 主题色细框（不占布局、不加阴影、不浮起），
+   让浅色/深色/自定义主题色下都有明确可见的悬浮反馈。
+   排除次级、幽灵、危险、警告等描边按钮；特异性低于「同排第二个 .btn」降级规则，不影响降级按钮的纸面悬浮。 */
+:root .btn:not(.secondary):not(.ghost):not(.danger):not(.warn):not(.blue):not(.red):not(:disabled):hover,
+:root[data-theme="dark"] .btn:not(.secondary):not(.ghost):not(.danger):not(.warn):not(.blue):not(.red):not(:disabled):hover,
+:root .btn-primary:not(.secondary):not(.ghost):not(.danger):not(:disabled):hover,
+:root[data-theme="dark"] .btn-primary:not(.secondary):not(.ghost):not(.danger):not(:disabled):hover{
+  background:var(--primary-hover);border-color:var(--primary-hover);color:var(--on-primary);
+  outline:1px solid var(--primary);outline-offset:2px
+}</style>
 <style id="lp-i18n-style">
   /* v3 语言切换器：自绘按钮 + 纸面菜单（原生 select 只作状态锚点，彻底隐藏，不再弹系统下拉框） */
   .site-bar .lang-switch{position:relative;display:inline-flex;flex:none;align-items:center;height:auto;min-height:0;
@@ -1343,15 +1347,15 @@ button:not(:disabled):active{filter:brightness(.97)}
     <h1>Markdown 编辑器</h1>
     <p>本地实时预览 · 数据不上传 · 支持嵌套列表 / 表格 / 代码高亮 / 大纲导航</p>
   </div>
-  <input class="doc-name" id="docName" type="text" placeholder="文档名称" maxlength="60">
   <div class="spacer"></div>
+  <input class="doc-name" id="docName" type="text" placeholder="文档名称" maxlength="60">
   <div class="actions">
-    <button class="primary" id="btnExport">导出 .md</button>
-    <button class="blue" id="btnImport">导入 .md</button>
-    <button id="btnCopyMd">复制 Markdown</button>
-    <button id="btnCopyHtml">复制 HTML</button>
-    <button id="btnSample">示例文档</button>
-    <button class="danger" id="btnClear">清空</button>
+    <button class="btn" id="btnExport">导出 .md</button>
+    <button class="btn secondary" id="btnImport">导入 .md</button>
+    <button class="btn secondary" id="btnCopyMd">复制 Markdown</button>
+    <button class="btn secondary" id="btnCopyHtml">复制 HTML</button>
+    <button class="btn secondary" id="btnSample">示例文档</button>
+    <button class="btn danger" id="btnClear">清空</button>
     <input type="file" id="fileInput" accept=".md,.markdown,.txt" hidden>
   </div>
 </div>

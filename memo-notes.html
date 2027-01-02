@@ -495,7 +495,7 @@
     .bar .spacer{display:none}
     .search{max-width:none;flex:1 1 140px;min-width:0}
     .bar-actions{width:100%;justify-content:flex-end;gap:4px}
-    .bar-actions .btn{height:30px;padding:0 10px;font-size:12px}
+    
     .bar-sep{display:none}
     .ed-title{padding:12px 16px 2px}
     .ed-tags{padding:6px 16px 8px}
@@ -938,10 +938,10 @@ input[type="range"]{accent-color:var(--primary)}
 
 /* 一排里第二个及以后的普通 .btn 不再重复落墨——同一屏只留一个实心主操作。
    弹窗/卡片底部的「取消 + 确定」不在其列，那里两个按钮等权更合适。 */
-*:not([class*="modal"]):not([class*="dialog"]):not([class*="drawer"]):not([class*="sheet"]):not([class*="popup"]):not([class*="confirm"]) > .btn + .btn:not(.secondary):not(.danger):not(.warn):not(.blue):not(.primary){
-  background:transparent;border-color:var(--border-strong);color:var(--text)}
-*:not([class*="modal"]):not([class*="dialog"]):not([class*="drawer"]):not([class*="sheet"]):not([class*="popup"]):not([class*="confirm"]) > .btn + .btn:not(.secondary):not(.danger):not(.warn):not(.blue):not(.primary):hover{
-  background:var(--panel-2);border-color:var(--text);color:var(--text)}
+*:not([class*="modal"]):not([class*="dialog"]):not([class*="drawer"]):not([class*="sheet"]):not([class*="popup"]):not([class*="confirm"]) > .btn:not(.secondary):not(.ghost):not(.danger):not(.warn):not(.blue):not(.primary) + .btn:not(.secondary):not(.danger):not(.warn):not(.blue):not(.primary){
+  background:transparent;border-color:var(--border-strong);color:var(--text);outline:none}
+*:not([class*="modal"]):not([class*="dialog"]):not([class*="drawer"]):not([class*="sheet"]):not([class*="popup"]):not([class*="confirm"]) > .btn:not(.secondary):not(.ghost):not(.danger):not(.warn):not(.blue):not(.primary) + .btn:not(.secondary):not(.danger):not(.warn):not(.blue):not(.primary):hover{
+  background:var(--panel-2);border-color:var(--text);color:var(--text);outline:none}
 
 /* ---------- 拖放区：细虚线 + 淡纸底 ---------- */
 .dropzone{margin-top:14px;border:1px dashed var(--border-strong);border-radius:calc(var(--radius) + 2px);
@@ -1345,7 +1345,21 @@ button:not(:disabled):active{filter:brightness(.97)}
 
 /* ICO 尺寸链在窄屏允许折行，避免 256×256 这类码块把面板顶出视口 */
 :root .active-sizes{flex-wrap:wrap;gap:6px 8px;min-width:0;max-width:100%}
-:root .active-sizes code{display:inline-block;margin:0 4px 4px 0;white-space:nowrap}</style>
+:root .active-sizes code{display:inline-block;margin:0 4px 4px 0;white-space:nowrap}
+
+/* ---------- 实心主题色按钮的悬浮反馈 ----------
+   原先 .btn:hover 的特异性 (0,2,0) 低于 :root[data-theme="dark"] .btn 的 (0,3,0)，
+   导致深色主题下主色实心按钮悬停完全不变；--primary-hover 的明度差也偏弱。
+   这里统一补上：底色转 --primary-hover，同时外扩一道 1px 主题色细框（不占布局、不加阴影、不浮起），
+   让浅色/深色/自定义主题色下都有明确可见的悬浮反馈。
+   排除次级、幽灵、危险、警告等描边按钮；特异性低于「同排第二个 .btn」降级规则，不影响降级按钮的纸面悬浮。 */
+:root .btn:not(.secondary):not(.ghost):not(.danger):not(.warn):not(.blue):not(.red):not(:disabled):hover,
+:root[data-theme="dark"] .btn:not(.secondary):not(.ghost):not(.danger):not(.warn):not(.blue):not(.red):not(:disabled):hover,
+:root .btn-primary:not(.secondary):not(.ghost):not(.danger):not(:disabled):hover,
+:root[data-theme="dark"] .btn-primary:not(.secondary):not(.ghost):not(.danger):not(:disabled):hover{
+  background:var(--primary-hover);border-color:var(--primary-hover);color:var(--on-primary);
+  outline:1px solid var(--primary);outline-offset:2px
+}</style>
 <style id="lp-i18n-style">
   /* v3 语言切换器：自绘按钮 + 纸面菜单（原生 select 只作状态锚点，彻底隐藏，不再弹系统下拉框） */
   .site-bar .lang-switch{position:relative;display:inline-flex;flex:none;align-items:center;height:auto;min-height:0;
@@ -1444,13 +1458,13 @@ button:not(:disabled):active{filter:brightness(.97)}
     </div>
     <div class="spacer"></div>
     <div class="bar-actions">
-      <button class="btn ghost" id="btnExportMd" type="button">导出 Markdown</button>
-      <button class="btn ghost" id="btnExportJson" type="button">导出 JSON</button>
-      <button class="btn ghost" id="btnImport" type="button">导入备份</button>
+      <button class="btn secondary" id="btnExportMd" type="button">导出 Markdown</button>
+      <button class="btn secondary" id="btnExportJson" type="button">导出 JSON</button>
+      <button class="btn secondary" id="btnImport" type="button">导入备份</button>
       <span class="bar-sep" aria-hidden="true"></span>
       <button class="btn danger" id="btnClearAll" type="button">清空</button>
       <span class="bar-sep" aria-hidden="true"></span>
-      <button class="btn primary" id="btnNew" type="button">
+      <button class="btn" id="btnNew" type="button">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
         新建备忘
       </button>
@@ -1463,15 +1477,15 @@ button:not(:disabled):active{filter:brightness(.97)}
       <div class="pane-head">
         <h2>分类</h2>
         <span class="spacer"></span>
-        <button class="btn sm" id="btnNewCat" type="button">新建</button>
+        <button class="btn secondary" id="btnNewCat" type="button">新建</button>
       </div>
       <div class="pane-body">
         <div id="catList"></div>
         <div class="cat-editor" id="catEditor">
           <input id="catInput" type="text" maxlength="20" placeholder="分类名称，回车确认" aria-label="分类名称">
           <div class="cat-editor-btns">
-            <button class="btn sm" id="catCancel" type="button">取消</button>
-            <button class="btn sm primary" id="catOk" type="button">确定</button>
+            <button class="btn secondary" id="catCancel" type="button">取消</button>
+            <button class="btn secondary" id="catOk" type="button">确定</button>
           </div>
         </div>
         <div class="side-sec">
@@ -1497,7 +1511,7 @@ button:not(:disabled):active{filter:brightness(.97)}
         <div class="empty" id="listEmpty">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h13l4 4v12H4z"/><path d="M17 4v4h4"/><path d="M8 12h8M8 16h5"/></svg>
           <div id="listEmptyText">还没有备忘，点「新建备忘」开始记录</div>
-          <button class="btn sm primary" id="listEmptyNew" type="button">新建备忘</button>
+          <button class="btn secondary" id="listEmptyNew" type="button">新建备忘</button>
         </div>
       </div>
       <div class="side-foot" id="listFoot"></div>
@@ -1527,7 +1541,7 @@ button:not(:disabled):active{filter:brightness(.97)}
         <span class="dot-sep">·</span>
         <span id="edCreated">—</span>
         <span class="spacer"></span>
-        <button class="btn sm" id="btnExportNote" type="button">导出本条</button>
+        <button class="btn secondary" id="btnExportNote" type="button">导出本条</button>
       </div>
       <div class="empty editor-empty" id="editorEmpty">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h13l4 4v12H4z"/><path d="M17 4v4h4"/><path d="M9 14l3 3 4-5"/></svg>
