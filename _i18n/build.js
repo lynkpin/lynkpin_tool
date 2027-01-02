@@ -176,28 +176,72 @@ function valueOf(key, lang) {
 }
 
 const STYLE = `<style id="lp-i18n-style">
-  .lang-switch{position:relative;display:inline-flex;align-items:center;gap:5px;height:30px;padding:0 22px 0 8px;
-    border:1px solid var(--border);background:var(--panel);color:var(--muted);border-radius:8px;font-size:12px;
-    flex:none;cursor:pointer;transition:.15s}
-  .lang-switch:hover{border-color:var(--primary);color:var(--primary-text);background:var(--primary-soft)}
-  .lang-switch:focus-within{border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-soft)}
-  .lang-switch svg{width:14px;height:14px;flex:none}
-  .lang-switch .lang-select{appearance:none;-webkit-appearance:none;border:0;background:transparent;color:inherit;
-    font:inherit;font-size:12px;line-height:1.2;padding:0;margin:0;max-width:104px;cursor:pointer;outline:none;
-    text-overflow:ellipsis}
-  .lang-switch .lang-select option{background:var(--panel);color:var(--text)}
-  .lang-switch:after{content:"";position:absolute;right:9px;top:50%;width:5px;height:5px;margin-top:-4px;
-    border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg);pointer-events:none}
-  :root[data-theme="dark"] .lang-switch{color:var(--muted)}
-  :root[data-theme="dark"] .lang-switch .lang-select{color:var(--text)}
-  @media (max-width:720px){.lang-switch svg{display:none}.lang-switch{padding:0 18px 0 8px}.lang-switch .lang-select{max-width:76px}}
-  @media (max-width:640px){.site-bar{flex-wrap:wrap;row-gap:8px}.lang-switch{margin-left:auto}}
+  /* v3 语言切换器：自绘按钮 + 纸面菜单（原生 select 只作状态锚点，彻底隐藏，不再弹系统下拉框） */
+  .site-bar .lang-switch{position:relative;display:inline-flex;flex:none;align-items:center;height:auto;min-height:0;
+    padding:0;margin:0;border:0;border-radius:0;background:none;gap:0;box-sizing:border-box}
+  .site-bar .lang-switch .lang-select{position:absolute;left:0;top:0;width:1px;height:1px;min-width:0;max-width:1px;
+    margin:0;padding:0;border:0;opacity:0;pointer-events:none;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%)}
+  .site-bar .lang-switch .lang-trigger{display:inline-flex;align-items:center;gap:6px;height:28px;min-height:0;
+    padding:0 8px 0 9px;margin:0;box-sizing:border-box;border:1px solid var(--line);border-radius:3px;
+    background:transparent;color:var(--muted);font:500 11.5px/1 var(--sans);letter-spacing:.02em;text-transform:none;
+    white-space:nowrap;text-align:left;cursor:pointer;appearance:none;-webkit-appearance:none;box-shadow:none;outline:none;
+    transition:border-color var(--m-1) var(--e-decel),color var(--m-1) var(--e-decel),background var(--m-1) var(--e-decel)}
+  .site-bar .lang-switch .lang-trigger:hover{border-color:var(--border-strong);color:var(--text);background:var(--panel)}
+  .site-bar .lang-switch .lang-trigger:focus-visible{outline:2px solid var(--primary);outline-offset:1px}
+  .site-bar .lang-switch.is-open .lang-trigger{border-color:var(--border-strong);color:var(--text);background:var(--panel)}
+  .site-bar .lang-switch .lang-globe{width:13px;height:13px;flex:none;opacity:.85;display:block}
+  .site-bar .lang-switch .lang-cur{display:block;max-width:118px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .site-bar .lang-switch .lang-caret{width:9px;height:6px;flex:none;margin-left:1px;opacity:.75;display:block;
+    transition:transform var(--m-2) var(--e-decel)}
+  .site-bar .lang-switch.is-open .lang-caret{transform:rotate(180deg)}
+  .site-bar .lang-switch .lang-menu{position:absolute;top:calc(100% + 8px);right:0;left:auto;z-index:90;
+    min-width:204px;max-height:min(74vh,600px);overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;
+    padding:5px 0;margin:0;background:var(--panel);border:1px solid var(--border-strong);
+    border-radius:calc(var(--radius) + 2px);box-shadow:none;
+    animation:lp-lang-in var(--m-2) var(--e-decel) both;
+    scrollbar-width:thin;scrollbar-color:var(--border-strong) transparent}
+  .site-bar .lang-switch .lang-menu[hidden]{display:none}
+  .site-bar .lang-switch .lang-menu::-webkit-scrollbar{width:8px}
+  .site-bar .lang-switch .lang-menu::-webkit-scrollbar-track{background:transparent}
+  .site-bar .lang-switch .lang-menu::-webkit-scrollbar-thumb{background:var(--border-strong);border-radius:0}
+  .site-bar .lang-switch .lang-list{display:block;margin:0;padding:0}
+  .site-bar .lang-switch .lang-opt{position:relative;display:flex;align-items:center;justify-content:space-between;
+    gap:18px;width:100%;height:auto;min-height:0;padding:7px 12px 7px 16px;margin:0;border:0;border-radius:0;
+    background:transparent;color:var(--text);font:500 12.5px/1.3 var(--sans);letter-spacing:.01em;text-transform:none;
+    text-align:left;white-space:nowrap;cursor:pointer;appearance:none;-webkit-appearance:none;box-shadow:none;outline:none;
+    transition:background-color var(--m-1) var(--e-decel),color var(--m-1) var(--e-decel)}
+  .site-bar .lang-switch .lang-opt::before{content:"";position:absolute;left:0;top:6px;bottom:6px;width:2px;
+    background:var(--primary-text);transform:scaleY(0);transform-origin:50% 0;
+    transition:transform var(--m-1) var(--e-decel);pointer-events:none}
+  .site-bar .lang-switch .lang-opt:hover,.site-bar .lang-switch .lang-opt:focus{background:var(--panel-2);color:var(--text)}
+  .site-bar .lang-switch .lang-opt:focus-visible{outline:2px solid var(--primary);outline-offset:-2px}
+  .site-bar .lang-switch .lang-opt[aria-selected="true"]{color:var(--primary-text);font-weight:600}
+  .site-bar .lang-switch .lang-opt[aria-selected="true"]::before{transform:scaleY(1)}
+  .site-bar .lang-switch .lang-opt .lang-tick{width:11px;height:9px;flex:none;color:var(--primary-text);opacity:0;
+    display:block;transition:opacity var(--m-1) var(--e-decel)}
+  .site-bar .lang-switch .lang-opt[aria-selected="true"] .lang-tick{opacity:1}
+  @keyframes lp-lang-in{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+  @media (max-width:720px){
+    .site-bar .lang-switch .lang-globe{display:none}
+    .site-bar .lang-switch .lang-trigger{padding:0 7px 0 9px;gap:5px}
+    .site-bar .lang-switch .lang-cur{max-width:84px}
+    .site-bar .lang-switch .lang-menu{min-width:188px}
+  }
+  @media (max-width:640px){.site-bar{flex-wrap:wrap;row-gap:8px}.site-bar .lang-switch{margin-left:auto}}
+  @media (prefers-reduced-motion:reduce){.site-bar .lang-switch .lang-menu{animation:none}}
 </style>`;
 
-const SWITCH = `<label class="lang-switch" data-lp-ignore="1" title="切换语言" aria-label="切换语言">
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><ellipse cx="12" cy="12" rx="4.4" ry="9"/></svg>
-  <select id="langSelect" class="lang-select"></select>
-</label>
+const SWITCH = `<div class="lang-switch" data-lp-ignore="1">
+  <select id="langSelect" class="lang-select" tabindex="-1" aria-hidden="true"></select>
+  <button class="lang-trigger" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="langMenu" title="切换语言" aria-label="切换语言">
+    <svg class="lang-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><ellipse cx="12" cy="12" rx="4.4" ry="9"/></svg>
+    <span class="lang-cur">简体中文</span>
+    <svg class="lang-caret" viewBox="0 0 10 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg>
+  </button>
+  <div class="lang-menu" id="langMenu" hidden>
+    <div class="lang-list" role="listbox" aria-label="切换语言"></div>
+  </div>
+</div>
   `;
 
 function transform(f, html) {
@@ -216,7 +260,9 @@ function transform(f, html) {
   html = html.replace(/<script id="lp-i18n-data">[\s\S]*?<\/script>\s*/g, () => '');
   html = html.replace(/<script id="lp-i18n-runtime">[\s\S]*?<\/script>\s*/g, () => '');
   html = html.replace(/<style id="lp-i18n-style">[\s\S]*?<\/style>\s*/g, () => '');
-  html = html.replace(/<label class="lang-switch"[\s\S]*?<\/label>\s*/g, () => '');
+  // 切换器标记内嵌 .lang-menu/.lang-list 多层 div，不能按标签配对剥离；
+  // 结构约定切换器紧贴主题按钮之前，按「从 .lang-switch 到 .theme-toggle 之前」整段移除（可同时清掉历史重复副本）
+  html = html.replace(/<(?:label|div) class="lang-switch"[\s\S]*?(?=<button class="theme-toggle")/g, () => '');
 
   if (!/<\/head>/i.test(html) || !/<\/body>/i.test(html)) return { ok: false, reason: 'structure' };
   html = html.replace(/<\/head>/i, () => STYLE + '\n</head>');

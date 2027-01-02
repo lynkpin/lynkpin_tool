@@ -1,0 +1,1978 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>文字去重 · 灵品工具箱</title>
+<style>
+  /* ===== 文字去重 · 页面样式 ===== */
+  *{box-sizing:border-box}
+  body{margin:0}
+  .wrap{max-width:100%;margin:0 auto;padding:24px 20px 64px}
+  .hero{margin:0 0 20px}
+  h1{font-size:22px;letter-spacing:.2px;margin:0 0 8px}
+  .subtitle{color:var(--muted);font-size:14px;line-height:1.75;margin:0;max-width:none;text-wrap:pretty}
+
+  .panel{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
+    box-shadow:var(--shadow);padding:18px 20px 16px;margin-bottom:14px}
+
+  .editor-head{display:flex;align-items:baseline;gap:10px;margin-bottom:8px}
+  .editor-head strong{font-size:13.5px;font-weight:600}
+  .editor-head .meta,.result-head .meta{margin-left:auto;font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;
+    text-transform:uppercase;color:var(--muted);font-variant-numeric:tabular-nums}
+  textarea{width:100%;min-height:220px;resize:vertical;font-family:var(--mono);
+    font-size:12.8px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;overflow-y:auto;overflow-x:hidden;tab-size:4}
+  textarea.dragover{border-color:var(--primary);background:var(--primary-soft)}
+  .out-area{margin-top:12px;min-height:240px}
+  .actions-row{display:flex;gap:10px;margin:0 0 14px}
+  .opts{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin-top:14px;padding-top:14px;
+    border-top:1px solid var(--line)}
+  .opts .spacer{flex:1}
+  .opt{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;color:var(--text-2);
+    cursor:pointer;user-select:none}
+  .opt select,.sep-input{width:auto;min-height:30px;padding:4px 8px;font-size:12.5px}
+  .sep-input{width:140px;font-family:var(--mono)}
+  .opt[hidden]{display:none}
+  .result-head{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
+  .stats{font-family:var(--mono);font-size:12px;color:var(--text-2);font-variant-numeric:tabular-nums}
+  .stats b{color:var(--primary-text);font-weight:600}
+  .result-actions{margin-left:auto;display:flex;gap:8px}
+  .mini{padding:5px 11px;font-size:12px}
+  .btn[disabled],.mini[disabled]{opacity:.45;cursor:not-allowed}
+  .dup-title{font-size:13.5px;font-weight:600}
+  .dup-list{margin-top:10px;border-top:1px solid var(--line)}
+  .dup-row{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;align-items:baseline;
+    padding:7px 0;border-bottom:1px solid var(--line)}
+  .dup-row .cnt{font-family:var(--mono);font-size:12px;color:var(--primary-text);font-variant-numeric:tabular-nums}
+  .dup-row code{font-family:var(--mono);font-size:12.5px;color:var(--text-2);word-break:break-all;white-space:pre-wrap}
+  .dup-more{padding:10px 0 0;font-family:var(--mono);font-size:11px;color:var(--muted)}
+  .hint{font-size:12.5px;color:var(--muted)}
+  .toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,16px);z-index:120;
+    padding:9px 18px;background:var(--text);color:var(--card);border-radius:4px;font-size:13px;
+    opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;max-width:90vw}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  :root[data-theme="dark"] textarea{border-color:var(--border);background:var(--panel-2);color:var(--text)}
+  :root[data-theme="dark"] .opt select,:root[data-theme="dark"] .sep-input{background:var(--panel-2);color:var(--text);border-color:var(--border)}
+  @media(max-width:720px){.result-actions{margin-left:0}.stats{width:100%}}
+
+</style>
+<style>
+  /* ===== 灵品工具箱 · 统一视觉规范 ===== */
+  :root{
+    --bg:#f1f4f6; --card:#ffffff; --panel:#ffffff;
+    --border:#d5dee7; --line:#d5dee7;
+    --text:#111a21; --muted:#5b6874;
+    --primary:#0f5f4a; --accent:#0f5f4a;
+    --primary-hover:#0b4a39; --primary-dark:#0b4a39; --accent-hover:#0b4a39;
+    --primary-soft:#e4f0eb; --accent-soft:#e4f0eb;
+    --on-primary:#fff; --primary-text:var(--primary);
+    --radius:6px;
+    --shadow:0 1px 2px rgba(16,24,40,.05);
+  }
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    background:var(--bg); color:var(--text); line-height:1.5; padding:0;
+  }
+  .site-bar{
+    display:flex; align-items:center; gap:9px; max-width:100%; width:100%;
+    margin:0 auto; padding:14px 20px 0; font-size:13px; color:var(--muted);box-sizing:border-box}
+  .site-brand{display:inline-flex;align-items:center;gap:7px;color:var(--primary-text);font-weight:600;text-decoration:none}
+  .site-brand svg{width:16px;height:16px;flex:none}
+  .brand-logo{display:inline-flex;align-items:center;flex:none}
+  .brand-logo .company-logo{height:26px;width:auto;display:block}
+  :root[data-theme="dark"] .brand-logo .logo-light{display:none}
+  :root[data-theme="dark"] .brand-logo .logo-dark{display:block}
+  .brand-logo .logo-dark{display:none}
+  .site-brand:hover{color:var(--primary-text)}
+  .site-sep{opacity:.45}
+  .site-crumb{color:var(--muted)}
+  .site-home{margin-left:auto;color:var(--muted);text-decoration:none}
+  .site-home:hover{color:var(--primary-text)}
+  header{max-width:100%;width:100%;margin:0 auto;padding:20px 20px 0;box-sizing:border-box}
+  header h1{font-size:20px;font-weight:700}
+  header p{font-size:13px;color:var(--muted);line-height:1.6;margin-top:6px}
+  button{font-family:inherit;border-radius:3px}
+
+
+  .wrap{max-width:100%;margin:0 auto;padding:24px 20px 60px}
+  header{padding:0;box-sizing:border-box}
+  h1{font-size:22px}
+  .card,.preview-item{box-shadow:var(--shadow)}
+
+
+  /* ===== 灵品工具箱 · 主题系统 ===== */
+  :root{
+    --panel-2:#f7fafb; --surface-2:#eef2f5; --text-2:#44515e; --hover:#e4f0eb;
+    --ok:#16a34a; --ok-soft:#f0fdf4; --danger:#dc2626; --danger-soft:#fef2f2;
+    --checker:#e9edf1; --checker-alt:#ffffff;
+  }
+  :root[data-theme="dark"]{
+    --bg:#11100d; --card:#151b20; --panel:#151b20; --panel-2:#1b2229;
+    --surface-2:#1b2229; --text:#e8edf3; --text-2:#b8c4cf; --muted:#9aa9b8;
+    --border:#242d36; --line:#242d36;
+    --primary:#45cfa4; --accent:#45cfa4;
+    --primary-hover:#6adcb9; --primary-dark:#6adcb9; --accent-hover:#6adcb9;
+    --primary-soft:#12332a; --accent-soft:#12332a; --hover:#1d262e;
+    --ok:#2ecc71; --ok-soft:#13362b; --warn:#f5a623; --danger:#ff5d5d; --danger-soft:#3a2029;
+    --checker:#222a3c; --checker-alt:#151b20;
+    --shadow:0 1px 2px rgba(0,0,0,.3);
+  }
+  .theme-toggle{
+    display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 10px;
+    border:1px solid var(--border);background:var(--panel);color:var(--muted);
+    border-radius:3px;font-size:12px;cursor:pointer;transition:.15s;flex:none;
+  }
+  .theme-toggle:hover{border-color:var(--primary);color:var(--primary-text);background:var(--primary-soft)}
+  .theme-toggle svg{width:15px;height:15px}
+  .theme-toggle .icon-moon{display:none}
+  :root[data-theme="dark"] .theme-toggle .icon-sun{display:none}
+  :root[data-theme="dark"] .theme-toggle .icon-moon{display:block}
+  .site-bar-home .theme-toggle{margin-left:auto}
+  :root[data-theme="dark"] body{background:var(--bg);color:var(--text)}
+  :root[data-theme="dark"] .site-bar{color:var(--muted);box-sizing:border-box}
+
+  :root[data-theme="dark"] input[type="number"],:root[data-theme="dark"] select,:root[data-theme="dark"] input[type="color"]{background:var(--panel-2);border-color:var(--border);color:var(--text)}
+  :root[data-theme="dark"] .btn{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
+  :root[data-theme="dark"] .btn.secondary{background:var(--panel-2);border-color:var(--border);color:var(--text)}
+  :root[data-theme="dark"] .btn.secondary:hover{background:var(--hover)}
+  :root[data-theme="dark"] .preview-item{background:var(--panel);border-color:var(--border)}
+  :root[data-theme="dark"] .preview-item .thumb{background:repeating-conic-gradient(var(--checker) 0% 25%, var(--checker-alt) 0% 50%) 0 0 / 20px 20px}
+  :root[data-theme="dark"] .preview-item .meta{border-color:var(--border)}
+  :root[data-theme="dark"] .dropzone{border-color:var(--primary)}
+  :root[data-theme="dark"] .dropzone.dragover{background:var(--primary-soft);color:var(--primary-text)}
+  :root[data-theme="dark"] .card{background:var(--panel);border-color:var(--border)}
+
+
+  .site-company{color:var(--muted);text-decoration:none;white-space:nowrap}
+  .site-company:hover{color:var(--primary-text)}
+  .site-bar-home .site-company{margin-left:auto}
+  .site-bar-home .theme-toggle{margin-left:0}
+
+
+  /* 原生表单控件强调色跟随主题色 */
+  input[type="checkbox"],input[type="radio"],input[type="range"]{accent-color:var(--primary)}
+
+  /* ===== 设置面板 ===== */
+  .settings-btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:6px;height:30px;padding:0 10px;
+    border:1px solid var(--border);background:var(--panel);color:var(--muted);
+    border-radius:3px;font-size:12px;cursor:pointer;transition:.15s;flex:none;
+  }
+  .settings-btn:hover,.settings-btn[aria-expanded="true"]{
+    border-color:var(--primary);color:var(--primary-text);background:var(--primary-soft)
+  }
+  .settings-btn svg{width:15px;height:15px}
+  .settings-btn:hover svg{transform:rotate(30deg);transition:transform .2s}
+
+  .settings-mask{
+    position:fixed;inset:0;z-index:90;background:rgba(15,20,32,.42);backdrop-filter:blur(2px);
+    opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s;
+  }
+  .settings-mask.open{opacity:1;visibility:visible}
+  .settings-drawer{
+    position:fixed;top:0;right:0;bottom:0;z-index:91;width:min(360px,100vw);
+    display:flex;flex-direction:column;background:var(--panel);border-left:1px solid var(--border);
+    box-shadow:-8px 0 32px rgba(0,0,0,.16);
+    transform:translateX(100%);transition:transform .24s cubic-bezier(.2,.8,.2,1);
+  }
+  .settings-drawer.open{transform:none}
+  .settings-head{
+    display:flex;align-items:center;justify-content:space-between;padding:18px 20px;
+    border-bottom:1px solid var(--border);flex:none;
+  }
+  .settings-head h2{font-size:16px;font-weight:600;margin:0}
+  .settings-head p{font-size:12px;color:var(--muted);margin:3px 0 0}
+  .icon-btn{
+    display:grid;place-items:center;width:30px;height:30px;border:1px solid var(--border);
+    background:var(--panel-2);color:var(--muted);border-radius:3px;cursor:pointer;transition:.15s;
+  }
+  .icon-btn:hover{border-color:var(--primary);color:var(--primary-text);background:var(--primary-soft)}
+  .icon-btn svg{width:15px;height:15px}
+  .settings-body{flex:1;overflow-y:auto;padding:8px 20px 24px}
+  .setting-group{padding:18px 0;border-bottom:1px solid var(--border)}
+  .setting-group:last-child{border-bottom:0}
+  .setting-label{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+  .setting-label strong{font-size:13px;font-weight:600}
+  .setting-label span{font-size:12px;color:var(--muted)}
+  .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;background:var(--panel-2);border-radius:3px}
+  .seg button{
+    display:inline-flex;align-items:center;justify-content:center;gap:5px;height:30px;
+    border:1px solid transparent;background:transparent;color:var(--muted);
+    border-radius:3px;font-size:12px;cursor:pointer;transition:.15s;
+  }
+  .seg button svg{width:14px;height:14px}
+  .seg button:hover{color:var(--primary-text)}
+  .seg button.active{background:var(--card);border-color:var(--border);color:var(--primary-text);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+  .swatches{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  .swatch{
+    width:28px;height:28px;border-radius:50%;border:2px solid var(--card);cursor:pointer;
+    box-shadow:0 0 0 1px var(--border);transition:transform .15s,box-shadow .15s;position:relative;
+  }
+  .swatch:hover{transform:scale(1.12)}
+  .swatch.active{box-shadow:0 0 0 2px var(--primary);}
+  .swatch.default-swatch{
+    background:#9fee2f;
+  }
+  .color-row{display:flex;align-items:center;gap:8px;margin-top:14px}
+  .color-row input[type=color]{
+    width:38px;height:34px;padding:2px;border:1px solid var(--border);border-radius:3px;
+    background:var(--panel-2);cursor:pointer;flex:none;
+  }
+  .color-row input[type=text]{
+    flex:1;height:34px;padding:0 10px;border:1px solid var(--border);border-radius:3px;
+    background:var(--panel-2);color:var(--text);font:13px/1 ui-monospace,Consolas,monospace;outline:none;
+  }
+  .color-row input[type=text]:focus{border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-ring)}
+  .slider-row{display:flex;align-items:center;gap:12px}
+  .slider-row input[type=range]{flex:1;accent-color:var(--primary);cursor:pointer}
+  .slider-row output{
+    min-width:44px;text-align:right;font:12px/1 ui-monospace,Consolas,monospace;color:var(--muted);
+  }
+  .switch-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .switch-row small{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+  .switch{
+    width:40px;height:22px;flex:none;border-radius:999px;border:1px solid var(--border);
+    background:var(--panel-2);padding:2px;cursor:pointer;transition:.18s;position:relative;
+  }
+  .switch::after{
+    content:"";position:absolute;left:2px;top:2px;width:16px;height:16px;border-radius:50%;
+    background:var(--muted);transition:transform .18s,background .18s;
+  }
+  .switch[aria-checked="true"]{background:var(--primary);border-color:var(--primary)}
+  .switch[aria-checked="true"]::after{transform:translateX(18px);background:#fff}
+  .settings-foot{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 20px;
+    border-top:1px solid var(--border);flex:none;
+  }
+  .btn-ghost{
+    border:1px solid var(--border);background:var(--panel-2);color:var(--muted);
+    height:32px;padding:0 12px;border-radius:3px;font-size:12px;cursor:pointer;transition:.15s;
+  }
+  .btn-ghost:hover{border-color:var(--primary);color:var(--primary-text)}
+  .btn-primary{
+    border:1px solid var(--primary);background:var(--primary);color:var(--on-primary);
+    height:32px;padding:0 16px;border-radius:3px;font-size:12px;font-weight:600;cursor:pointer;transition:.15s;
+  }
+  .btn-primary:hover{background:var(--primary-hover);border-color:var(--primary-hover)}
+
+</style>
+<script>
+/* 外观设置（主题模式 / 主题色 / 圆角 / 密度），持久化到 localStorage 并兼容旧 lp-theme */
+(function(){
+  var KEY='lp-settings', THEME_KEY='lp-theme';
+  var DEFAULTS={mode:'dark',color:'#9fee2f',radius:4,compact:false};
+  var VARS=['--primary','--accent','--primary-hover','--primary-dark','--accent-hover','--accent2','--on-primary','--primary-text',
+            '--primary-soft','--accent-soft','--hover','--primary-border','--primary-ring','--primary-shadow'];
+  var mq=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)');
+  var settings=load();
+  var lastFocus=null;
+
+  function load(){
+    var s={};
+    try{s=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){}
+    var out={
+      mode:['auto','light','dark'].indexOf(s.mode)>=0?s.mode:'dark',
+      color:typeof s.color==='string'&&/^#[0-9a-fA-F]{6}$/.test(s.color)?s.color.toLowerCase():'#9fee2f',
+      radius:(s.v===2&&Number.isFinite(+s.radius))?Math.max(2,Math.min(18,Math.round(+s.radius))):4,v:2,
+      compact:!!s.compact
+    };
+    if(!localStorage.getItem(KEY)){
+      try{var old=localStorage.getItem(THEME_KEY);if(old==='light'||old==='dark')out.mode=old;}catch(e){}
+    }
+    return out;
+  }
+  function save(effective){
+    try{
+      localStorage.setItem(KEY,JSON.stringify(settings));
+      localStorage.setItem(THEME_KEY,effective);
+    }catch(e){}
+  }
+  function effectiveTheme(){
+    return settings.mode==='auto'?(mq&&mq.matches?'dark':'light'):settings.mode;
+  }
+  function hexToRgb(h){
+    h=h.replace('#','');
+    if(h.length===3)h=h.split('').map(function(c){return c+c;}).join('');
+    return [parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)];
+  }
+  function rgbToHex(r,g,b){
+    return '#'+[r,g,b].map(function(v){return Math.round(Math.max(0,Math.min(255,v))).toString(16).padStart(2,'0');}).join('');
+  }
+  function rgbToHsl(r,g,b){
+    r/=255;g/=255;b/=255;
+    var max=Math.max(r,g,b),min=Math.min(r,g,b),d=max-min,h=0,s=0,l=(max+min)/2;
+    if(d){
+      s=d/(1-Math.abs(2*l-1));
+      if(max===r)h=((g-b)/d)%6;else if(max===g)h=(b-r)/d+2;else h=(r-g)/d+4;
+      h*=60;if(h<0)h+=360;
+    }
+    return [h,s*100,l*100];
+  }
+  function hslToRgb(h,s,l){
+    s/=100;l/=100;
+    var c=(1-Math.abs(2*l-1))*s,x=c*(1-Math.abs((h/60)%2-1)),m=l-c/2;
+    var r=0,g=0,b=0;
+    if(h<60){r=c;g=x;}else if(h<120){r=x;g=c;}else if(h<180){g=c;b=x;}
+    else if(h<240){g=x;b=c;}else if(h<300){r=x;b=c;}else{r=c;b=x;}
+    return [(r+m)*255,(g+m)*255,(b+m)*255];
+  }
+  function shiftL(hex,delta){
+    var hsl=rgbToHsl.apply(null,hexToRgb(hex));
+    var rgb=hslToRgb(hsl[0],hsl[1],Math.max(12,Math.min(88,hsl[2]+delta)));
+    return rgbToHex.apply(null,rgb);
+  }
+  function mix(hex,bg,ratio){
+    var a=hexToRgb(hex),b=hexToRgb(bg);
+    return rgbToHex(a[0]*ratio+b[0]*(1-ratio),a[1]*ratio+b[1]*(1-ratio),a[2]*ratio+b[2]*(1-ratio));
+  }
+  function lum(hex){
+    var c=hexToRgb(hex).map(function(v){v/=255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4);});
+    return 0.2126*c[0]+0.7152*c[1]+0.0722*c[2];
+  }
+  function contrast(a,b){
+    var l1=lum(a),l2=lum(b);
+    return (Math.max(l1,l2)+0.05)/(Math.min(l1,l2)+0.05);
+  }
+  function pageBg(theme){
+    try{var v=getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();if(/^#[0-9a-fA-F]{6}$/.test(v))return v.toLowerCase();}catch(e){}
+    return theme==='dark'?'#131210':'#ece8df';
+  }
+  function pickInk(bg1,bg2,theme){
+    var inks=['#ffffff',theme==='dark'?'#11100d':'#111827'];
+    var best=inks[0],bestScore=-1;
+    inks.forEach(function(ink){
+      var score=Math.min(contrast(bg1,ink),contrast(bg2,ink));
+      if(score>bestScore){bestScore=score;best=ink;}
+    });
+    return best;
+  }
+  function primaryText(hex,theme,soft){
+    // 同时保证落在页面底与 --hover/--primary-soft 底（=soft）上都 >= 4.5，
+    // 部分主题色下 --primary-text 在悬停/柔底上只有 ~4.0，会有轻微发灰
+    var bg=pageBg(theme),out=hex,guard=0;
+    while((contrast(out,bg)<4.5||(soft&&contrast(out,soft)<4.5))&&guard++<40)out=shiftL(out,theme==='dark'?2:-2);
+    return out;
+  }
+  function derive(hex,theme){
+    var l=rgbToHsl.apply(null,hexToRgb(hex))[2];
+    // 保留用户所选主题色；仅深色模式下提亮过暗主色以保证与深底对比
+    var base=theme==='dark'&&l<52?shiftL(hex,56-l):hex;
+    var bg=pageBg(theme);
+    var hover=shiftL(base,theme==='dark'?8:-8);
+    var soft=mix(base,bg,theme==='dark'?.20:.08);
+    var rgb=hexToRgb(base);
+    return {
+      '--primary':base,'--accent':base,'--on-primary':pickInk(base,hover,theme),
+      '--primary-text':primaryText(base,theme,soft),
+      '--primary-hover':hover,'--primary-dark':hover,'--accent-hover':hover,'--accent2':shiftL(base,18),
+      '--primary-soft':soft,'--accent-soft':soft,'--hover':soft,
+      '--primary-border':mix(base,bg,theme==='dark'?.42:.18),
+      '--primary-ring':'rgba('+rgb.join(',')+','+(theme==='dark'?.24:.14)+')',
+      '--primary-shadow':'rgba('+rgb.join(',')+','+(theme==='dark'?.16:.10)+')'
+    };
+  }
+  function apply(){
+    var root=document.documentElement, theme=effectiveTheme();
+    root.dataset.theme=theme;
+    root.dataset.compact=settings.compact?'1':'0';
+    VARS.forEach(function(v){root.style.removeProperty(v);});
+    if(settings.color){
+      var derived=derive(settings.color,theme);
+      Object.keys(derived).forEach(function(k){root.style.setProperty(k,derived[k]);});
+    }
+    root.style.setProperty('--radius',settings.radius+'px');
+    document.querySelectorAll('.theme-toggle').forEach(function(b){
+      var t='当前：'+(theme==='dark'?'深色':'浅色')+'（点击切换'+(theme==='dark'?'浅色':'深色')+'）';
+      b.title=t;b.setAttribute('aria-label',t);
+    });
+    syncUI(theme);
+    return theme;
+  }
+  function commit(){save(apply());}
+  function syncUI(theme){
+    var drawer=document.getElementById('settingsDrawer');
+    if(!drawer)return;
+    drawer.querySelectorAll('[data-mode]').forEach(function(b){
+      b.classList.toggle('active',b.dataset.mode===settings.mode);
+    });
+    drawer.querySelectorAll('[data-color]').forEach(function(b){
+      b.classList.toggle('active',(b.dataset.color||'')===(settings.color||''));
+    });
+    var computed=getComputedStyle(document.documentElement).getPropertyValue('--primary').trim();
+    var shown=/^#[0-9a-fA-F]{6}$/.test(computed)?computed:(settings.color||'#9fee2f');
+    document.getElementById('customColor').value=shown;
+    var hexInput=document.getElementById('hexInput');
+    if(document.activeElement!==hexInput)hexInput.value=shown.toUpperCase();
+    document.getElementById('radiusRange').value=settings.radius;
+    document.getElementById('radiusOutput').textContent=settings.radius+'px';
+    document.getElementById('compactSwitch').setAttribute('aria-checked',settings.compact?'true':'false');
+    document.getElementById('settingsModeHint').textContent='当前生效：'+(theme==='dark'?'深色':'浅色');
+  }
+  function openSettings(){
+    lastFocus=document.activeElement;
+    var drawer=document.getElementById('settingsDrawer');
+    drawer.removeAttribute('inert');
+    document.getElementById('settingsMask').classList.add('open');
+    drawer.classList.add('open');
+    drawer.setAttribute('aria-hidden','false');
+    document.getElementById('settingsBtn').setAttribute('aria-expanded','true');
+    document.getElementById('settingsClose').focus();
+  }
+  function closeSettings(){
+    var drawer=document.getElementById('settingsDrawer');
+    document.getElementById('settingsMask').classList.remove('open');
+    drawer.classList.remove('open');
+    drawer.setAttribute('aria-hidden','true');
+    drawer.setAttribute('inert','');
+    document.getElementById('settingsBtn').setAttribute('aria-expanded','false');
+    if(lastFocus&&lastFocus.focus)lastFocus.focus();
+  }
+  function isOpen(){return document.getElementById('settingsDrawer').classList.contains('open');}
+
+  document.addEventListener('DOMContentLoaded',function(){
+    document.querySelectorAll('.theme-toggle').forEach(function(b){
+      b.addEventListener('click',function(){
+        var now=effectiveTheme();
+        settings.mode=now==='dark'?'light':'dark';
+        commit();
+      });
+    });
+    document.getElementById('settingsBtn').addEventListener('click',function(){
+      isOpen()?closeSettings():openSettings();
+    });
+    document.getElementById('settingsClose').addEventListener('click',closeSettings);
+    document.getElementById('settingsDone').addEventListener('click',closeSettings);
+    document.getElementById('settingsMask').addEventListener('click',closeSettings);
+    document.addEventListener('keydown',function(e){
+      if(e.key==='Escape'&&isOpen()){e.preventDefault();e.stopPropagation();closeSettings();}
+    },true);
+
+    document.getElementById('settingsDrawer').addEventListener('click',function(e){
+      var modeBtn=e.target.closest('[data-mode]');
+      if(modeBtn){settings.mode=modeBtn.dataset.mode;commit();return;}
+      var swatch=e.target.closest('[data-color]');
+      if(swatch){settings.color=swatch.dataset.color||null;commit();return;}
+    });
+    document.getElementById('customColor').addEventListener('input',function(e){
+      settings.color=e.target.value.toLowerCase();commit();
+    });
+    document.getElementById('hexInput').addEventListener('input',function(e){
+      var v=e.target.value.trim();
+      if(/^#?[0-9a-fA-F]{6}$/.test(v)){
+        settings.color=(v[0]==='#'?v:'#'+v).toLowerCase();commit();
+      }
+    });
+    document.getElementById('hexInput').addEventListener('blur',function(e){
+      e.target.value=(settings.color||'#9fee2f').toUpperCase();
+    });
+    document.getElementById('radiusRange').addEventListener('input',function(e){
+      settings.radius=+e.target.value;commit();
+    });
+    document.getElementById('compactSwitch').addEventListener('click',function(){
+      settings.compact=!settings.compact;commit();
+    });
+    document.getElementById('settingsReset').addEventListener('click',function(){
+      settings=Object.assign({},DEFAULTS);commit();
+      if(typeof toast==='function')toast('已恢复默认外观设置');
+    });
+    apply();
+  });
+  window.addEventListener('storage',function(e){
+    if(e.key===KEY||e.key===THEME_KEY){settings=load();apply();}
+  });
+  if(mq&&mq.addEventListener)mq.addEventListener('change',function(){
+    if(settings.mode==='auto')commit();
+  });
+  apply();
+})();
+</script>
+<style id="lp-lang-isolate">
+/* top bar language switcher isolation: keep page-level label/select/button rules from touching the switcher */
+.site-bar .lang-switch{position:relative;display:inline-flex;flex:none;align-items:center;height:auto;min-height:0;padding:0;margin:0;border:0;border-radius:0;background:none;gap:0;box-sizing:border-box}
+.site-bar .lang-switch .lang-select{position:absolute;left:0;top:0;width:1px;height:1px;min-width:0;max-width:1px;margin:0;padding:0;border:0;opacity:0;pointer-events:none;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%)}
+</style>
+<style id="lp-a11y">
+/* ===== 灵品工具箱 · 可访问性补丁 · 2027-01-02 ===== */
+:root{
+  --muted:#5b6874;          /* 与方向层同值：对 --bg 5.17:1（原 #6b7280 为 4.47:1）*/
+  --border-strong:#828e9e;  /* 表单控件边界：对白卡 1.23:1 → 3.33:1（WCAG 1.4.11）*/
+}
+:root[data-theme="dark"]{
+  --on-primary:#11100d;     /* 主色底文字：原白字 3.22:1 → 5.72:1 */
+  --border-strong:#6b7fa3;  /* 深色表单边界：对 --panel 4.11:1 */
+}
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),
+select,textarea{border-color:var(--border-strong)}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,
+textarea:focus-visible,summary:focus-visible,[tabindex]:focus-visible,[role="button"]:focus-visible{
+  outline:2px solid var(--primary)!important;outline-offset:2px;
+}
+.dropzone:focus-visible,.stage-wrap :focus-visible,.stage:focus-visible{outline-offset:-2px}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+}
+</style>
+<style id="lp-direction">/* ===== 视觉方向 v3 · 铅印定稿 Letterpress Proof =====
+   v2「索引纸本」去掉装饰之后，版面偏素、层级偏弱。
+   v3 在纸本骨架上补两样东西：衬线铅字做标题（印刷品的性格），
+   纸面下沉一档 + 更深的墨（让纸与纸之间有层次）。
+   依旧只有一处印色（默认深松绿），它只用于激活、焦点、刻痕；
+   依旧零投影、直角；控件全部自绘，不再让原生表单控件露馅。
+   设置抽屉里的主题色仍可覆盖 --primary 系列（用户选择优先）。 */
+:root{
+  /* 纸面：暖白纸 + 一档下沉底色，纸与纸之间才有层次 */
+  --bg:#ece8df; --panel:#fbf9f3; --card:#fbf9f3;
+  --panel-2:#f4f0e6; --surface-2:#e6e0d3;
+  /* 墨色 */
+  --text:#1c1b17; --text-2:#3d3c35; --muted:#5c5e56;
+  --border:#dcd5c6; --line:#e0d9cb; --border-strong:#938a76;
+  /* 印色：全站唯一强调色，默认青柠 #9fee2f（浅色纸面上文字自动压深成橄榄绿以保证对比度） */
+  --primary:#9fee2f; --accent:#9fee2f;
+  --primary-hover:#8ce212; --primary-dark:#8ce212; --accent-hover:#8ce212;
+  --primary-soft:#e6e8d1; --accent-soft:#e6e8d1; --hover:#e6e8d1;
+  --primary-border:#dee9bf;
+  --primary-ring:rgba(159,238,47,.14); --primary-shadow:rgba(159,238,47,.10);
+  --primary-text:#457107;
+  --on-primary:#111827;
+  /* 状态 */
+  --ok:#2f6f43; --ok-soft:#e8f1ea; --warn:#a35a12;
+  --danger:#a33321; --danger-soft:#f8e8e4;
+  /* 透明预览棋盘格固定高对比，不随主题变暗 */
+  --checker:#e4dfd5; --checker-alt:#fffefc;
+  /* 形状与字 */
+  --radius:4px; --shadow:none;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI Variable Text","Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  /* 铅字：西文 Palatino / Iowan，中文落到宋体一族（宋体、思源宋体） */
+  --display:"Palatino Linotype",Palatino,"Iowan Old Style",Georgia,"Songti SC","Source Han Serif SC","Noto Serif CJK SC","STSong","SimSun",serif;
+  --mono:ui-monospace,"SF Mono","Cascadia Mono","Consolas","Liberation Mono",monospace;
+  /* 动效节奏：微反馈 / 状态 / 位移 / 开场 */
+  --m-1:120ms; --m-2:200ms; --m-3:340ms; --m-4:620ms;
+  --e-decel:cubic-bezier(.05,.7,.1,1);
+  --e-accel:cubic-bezier(.3,0,.8,.15);
+  --e-spring:cubic-bezier(.34,1.56,.64,1);
+}
+:root[data-theme="dark"]{
+  --bg:#131210; --panel:#1a1815; --card:#1a1815;
+  --panel-2:#211e19; --surface-2:#282419;
+  --text:#ece8de; --text-2:#c9c3b6; --muted:#a69e90;
+  --border:#2e2923; --line:#2a2620; --border-strong:#7a7162;
+  --primary:#9fee2f; --accent:#9fee2f;
+  --primary-hover:#b0f155; --primary-dark:#b0f155; --accent-hover:#b0f155;
+  --primary-soft:#2f3e16; --accent-soft:#2f3e16; --hover:#2f3e16;
+  --primary-border:#4e6e1d;
+  --primary-ring:rgba(159,238,47,.24); --primary-shadow:rgba(0,0,0,.36);
+  --primary-text:#9fee2f;
+  --on-primary:#11100d;
+  --ok:#57c07f; --ok-soft:#13291c; --warn:#e0a35a;
+  --danger:#f08169; --danger-soft:#31201c;
+  /* 透明棋盘格在深色下同样收成暖炭，不出现冷蓝格 */
+  --checker:#22201b; --checker-alt:#1a1815;
+}
+
+/* ---------- 基础 ---------- */
+html{background:var(--bg)}
+body{font-family:var(--sans);font-size:14px;line-height:1.55;color:var(--text);background:var(--bg);
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+::selection{background:var(--primary);color:var(--on-primary)}
+h1,h2,h3{letter-spacing:-.02em}
+hr{border:0;border-top:1px solid var(--line)}
+*{scrollbar-width:thin;scrollbar-color:var(--border-strong) transparent}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-thumb{background:var(--border-strong);border-radius:0}
+::-webkit-scrollbar-track{background:transparent}
+
+/* ---------- 顶栏：细发丝线，不加色条 ---------- */
+.site-bar{
+  position:sticky; top:0; z-index:50;
+  display:flex; align-items:center; gap:8px; flex-wrap:wrap;
+  width:100%; max-width:100%; min-height:52px; padding:0 20px; box-sizing:border-box;
+  background:var(--bg);
+  border-bottom:1px solid var(--border);
+  font-size:12.5px; color:var(--muted);
+  box-shadow:none;
+}
+.brand-logo{display:inline-flex;align-items:center;flex:none;opacity:.92;transition:opacity var(--m-1) var(--e-decel)}
+.brand-logo:hover{opacity:1}
+.brand-logo .company-logo{height:22px;width:auto;display:block}
+:root[data-theme="dark"] .brand-logo .logo-light{display:none}
+:root[data-theme="dark"] .brand-logo .logo-dark{display:block}
+.brand-logo .logo-dark{display:none}
+.site-brand{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:650;letter-spacing:.01em;
+  color:var(--text);text-decoration:none}
+.site-brand svg{width:15px;height:15px;flex:none;opacity:.8}
+.site-brand:hover{color:var(--primary-text)}
+.site-sep{display:inline-block;width:0;height:13px;color:transparent;border-left:1px solid var(--border-strong);opacity:.55;margin:0 3px;font-size:0}
+.site-crumb{font-size:12px;letter-spacing:.02em;color:var(--muted)}
+.site-home,.site-company{margin-left:0;color:var(--muted);text-decoration:none;padding-bottom:1px;
+  border-bottom:1px solid transparent;transition:color var(--m-1) var(--e-decel),border-color var(--m-1) var(--e-decel)}
+.site-home:hover,.site-company:hover{color:var(--text);border-bottom-color:var(--primary-border)}
+.site-bar .site-home{margin-left:auto}
+.site-company{margin-left:2px}
+
+/* 顶栏里的控件：统一 28px 高、3px 圆角、等宽数字 */
+.site-bar .theme-toggle,.site-bar .settings-btn{
+  height:28px;padding:0 9px;border:1px solid var(--line);border-radius:3px;background:transparent;
+  color:var(--muted);font:500 11.5px/1 var(--sans);letter-spacing:.02em;gap:5px;
+  transition:border-color var(--m-1) var(--e-decel),color var(--m-1) var(--e-decel),background var(--m-1) var(--e-decel)}
+.site-bar .theme-toggle:hover,.site-bar .settings-btn:hover,.site-bar .settings-btn[aria-expanded="true"]{
+  border-color:var(--border-strong);color:var(--text);background:var(--panel)}
+.site-bar .theme-toggle svg,.site-bar .settings-btn svg{width:13px;height:13px}
+/* 语言切换器（.lang-switch）整套样式由多语言注入块 lp-i18n-style 负责，方向层不再重复定义（注意：CSS 注释里不能出现 style 结束标签的字面量，会提前截断内联样式块） */
+@media (max-width:780px){
+  .site-bar{min-height:46px;padding:0 14px;gap:6px;row-gap:6px}
+  .site-bar .theme-toggle span,.site-bar .settings-btn span{display:none}
+  .site-bar .theme-toggle,.site-bar .settings-btn{padding:0 7px}
+}
+
+/* ---------- 页头：标题 + 导读 + 一道横线 ---------- */
+.wrap>h1,h1{position:relative;font-size:clamp(21px,2vw,26px);font-weight:700;line-height:1.25;
+  letter-spacing:-.025em;color:var(--text);margin:0}
+.wrap>h1{padding-left:14px}
+.wrap>h1::before{content:"";position:absolute;left:0;top:.16em;width:3px;height:.86em;
+  background:var(--primary);border-radius:1px}
+.subtitle{font-size:13px;line-height:1.72;color:var(--muted);max-width:none;text-wrap:pretty;
+  margin:8px 0 20px;padding-bottom:16px;border-bottom:1px solid var(--line)}
+header p{font-size:13px;line-height:1.72;color:var(--muted)}
+
+/* ---------- 字段行：定宽列对齐，所有行的字段落在同一套列线上 ---------- */
+.row{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,220px));gap:14px 18px;align-items:end}
+.row>*{min-width:0}
+/* 控件群不压窄：含多个控件/按钮的表单项跨两列；按钮与分段控件文案一律不换行（AGENTS §5.1） */
+.row>.field.wide{grid-column:span 2}
+:root button,:root .btn,:root .btn-primary,:root .btn-ghost,:root .btn.secondary,
+:root .tb-btn,:root .mini-btn,:root .seg-item,:root .chip,:root .tab{white-space:nowrap}
+.row.actions,.actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+
+/* ---------- 面板：图纸页，无阴影 ---------- */
+.card,.panel{background:var(--panel);border:1px solid var(--border);border-radius:calc(var(--radius) + 2px);
+  padding:20px 22px;margin-bottom:14px;box-shadow:none}
+.card:last-child{margin-bottom:0}
+.card>.row>strong,.card>strong,.panel>h2{display:block;font:600 10.5px/1.3 var(--mono);letter-spacing:.14em;
+  text-transform:uppercase;color:var(--muted);margin:0 0 12px}
+.card>.row>strong:only-child{margin-bottom:0}
+
+/* ---------- 字段与控件 ---------- */
+.field label,.field>label,label.f-label{font:500 11px/1.4 var(--mono);letter-spacing:.08em;
+  text-transform:uppercase;color:var(--muted);display:block;margin-bottom:5px}
+:root input[type="number"],:root input[type="text"],:root input[type="search"],:root input[type="url"],
+:root input:not([type]),:root select,:root textarea{
+  background:var(--panel);border:1px solid var(--border-strong);border-radius:3px;color:var(--text);
+  font-family:var(--sans);font-size:13.5px;font-variant-numeric:tabular-nums;height:34px;padding:0 10px;
+  box-shadow:none;transition:border-color var(--m-1) var(--e-decel)}
+:root input[type="number"]{width:88px}
+:root textarea{height:auto;padding:8px 10px;line-height:1.6}
+:root select{min-width:132px;padding-right:6px}
+:root input[type="color"]{height:34px;padding:3px;border-radius:3px;border:1px solid var(--border-strong);
+  background:var(--panel);width:44px;cursor:pointer}
+:root[data-theme="dark"] input[type="number"],:root[data-theme="dark"] input[type="text"],
+:root[data-theme="dark"] input[type="search"],:root[data-theme="dark"] input[type="url"],
+:root[data-theme="dark"] select,:root[data-theme="dark"] textarea,
+:root[data-theme="dark"] input[type="color"]{background:var(--panel-2);border-color:var(--border-strong);color:var(--text)}
+input[type="checkbox"],input[type="radio"]{accent-color:var(--primary)}
+input[type="range"]{accent-color:var(--primary)}
+.file-info,.status,.tag,.note{font-family:var(--mono);font-size:11.5px;letter-spacing:.01em;
+  font-variant-numeric:tabular-nums;color:var(--muted)}
+.file-info strong,.status strong{color:var(--text)}
+.status.error,.file-info.error{color:var(--danger)}
+
+/* ---------- 按钮：主操作落墨（一道实心），同排其余按钮降为一道线 ---------- */
+.btn{height:34px;padding:0 15px;border:1px solid var(--primary);border-radius:3px;
+  background:var(--primary);color:var(--on-primary);
+  font:600 12.5px/1 var(--sans);letter-spacing:.02em;cursor:pointer;box-shadow:none;
+  transition:background var(--m-1) var(--e-decel),border-color var(--m-1) var(--e-decel),color var(--m-1) var(--e-decel)}
+.btn:hover{background:var(--primary-hover);border-color:var(--primary-hover);color:var(--on-primary)}
+.btn.secondary{background:transparent;border-color:var(--border-strong);color:var(--text)}
+.btn.secondary:hover{background:var(--panel-2);border-color:var(--text);color:var(--text)}
+.btn:disabled,.btn[disabled]{opacity:.42;cursor:not-allowed;box-shadow:none}
+.btn:not(:disabled):active{transform:translateY(1px)}
+:root[data-theme="dark"] .btn{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
+:root[data-theme="dark"] .btn.secondary{background:transparent;border-color:var(--border-strong);color:var(--text)}
+:root[data-theme="dark"] .btn.secondary:hover{background:var(--panel-2);border-color:var(--text)}
+
+/* 一排里第二个及以后的普通 .btn 不再重复落墨——同一屏只留一个实心主操作。
+   弹窗/卡片底部的「取消 + 确定」不在其列，那里两个按钮等权更合适。 */
+*:not([class*="modal"]):not([class*="dialog"]):not([class*="drawer"]):not([class*="sheet"]):not([class*="popup"]):not([class*="confirm"]) > .btn + .btn:not(.secondary):not(.danger):not(.warn):not(.blue):not(.primary){
+  background:transparent;border-color:var(--border-strong);color:var(--text)}
+*:not([class*="modal"]):not([class*="dialog"]):not([class*="drawer"]):not([class*="sheet"]):not([class*="popup"]):not([class*="confirm"]) > .btn + .btn:not(.secondary):not(.danger):not(.warn):not(.blue):not(.primary):hover{
+  background:var(--panel-2);border-color:var(--text);color:var(--text)}
+
+/* ---------- 拖放区：细虚线 + 淡纸底 ---------- */
+.dropzone{margin-top:14px;border:1px dashed var(--border-strong);border-radius:calc(var(--radius) + 2px);
+  background:var(--panel-2);padding:18px 16px;min-height:78px;display:grid;place-items:center;
+  text-align:center;font-size:12.5px;line-height:1.6;color:var(--muted);
+  transition:border-color var(--m-2) var(--e-decel),background var(--m-2) var(--e-decel),color var(--m-2) var(--e-decel)}
+.dropzone:hover{border-color:var(--primary-border);color:var(--text-2)}
+.dropzone.dragover{border-color:var(--primary);border-style:solid;background:var(--primary-soft);color:var(--primary-text)}
+:root[data-theme="dark"] .dropzone{background:var(--panel-2);border-color:var(--border-strong)}
+:root[data-theme="dark"] .dropzone.dragover{background:var(--primary-soft);border-color:var(--primary)}
+
+/* ---------- 提示：左侧一道细引线，不做色块 ---------- */
+.hint{margin-top:12px;padding:2px 0 2px 12px;border-left:2px solid var(--primary-border);
+  font-size:11.5px;line-height:1.78;color:var(--muted);max-width:none;text-wrap:pretty}
+.actions .status{margin-left:auto}
+.actions .status:empty{box-shadow:none;padding:0}
+
+/* ---------- 旧配色类名归入新语义：蓝/红/橙不再各占一块底色 ---------- */
+:root button.blue,:root .btn.blue,:root button.secondary-blue{
+  background:transparent;border:1px solid var(--border-strong);color:var(--text)}
+:root button.blue:hover,:root .btn.blue:hover{background:var(--panel-2);border-color:var(--text);color:var(--text)}
+:root button.danger,:root .btn.danger,:root button.red{
+  background:transparent;border:1px solid var(--border-strong);color:var(--danger)}
+:root button.danger:hover,:root .btn.danger:hover{
+  background:var(--danger-soft);border-color:var(--danger);color:var(--danger)}
+:root button.warn,:root .btn.warn{background:transparent;border:1px solid var(--border-strong);color:var(--warn)}
+:root button.warn:hover,:root .btn.warn:hover{background:var(--panel-2);border-color:var(--warn);color:var(--warn)}
+
+/* 引用块：一道边，不留色底（写作类工具的预览区通用） */
+blockquote{background:transparent!important;border:0!important;border-left:3px solid var(--primary-border)!important;
+  border-radius:0!important;padding:2px 0 2px 14px!important;margin:14px 0!important;color:var(--text-2)!important}
+
+/* ---------- 模式标签：与首页同一条下划线 ---------- */
+.tabs{display:flex;flex-wrap:wrap;gap:0;padding:0!important;background:transparent!important;
+  border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;box-shadow:none!important}
+.tabs button{border:0;border-radius:0;background:none;margin-bottom:-1px;padding:8px 12px 9px;
+  font:500 12.5px/1.4 var(--sans);color:var(--muted);border-bottom:2px solid transparent;
+  transition:color var(--m-1) var(--e-decel),border-color var(--m-1) var(--e-decel)}
+.tabs button:hover{background:none;color:var(--text);border-color:transparent;border-bottom-color:var(--primary-border)}
+.tabs button.active{background:none;color:var(--text);font-weight:600;border-color:transparent;
+  border-bottom-color:var(--primary);box-shadow:none}
+:root[data-theme="dark"] .tabs{background:transparent;border-color:var(--line);box-shadow:none}
+:root[data-theme="dark"] .tabs button{background:none;border:0;border-bottom:2px solid transparent;color:var(--muted)}
+:root[data-theme="dark"] .tabs button:hover{background:none;color:var(--text)}
+:root[data-theme="dark"] .tabs button.active{background:none;color:var(--text);border-bottom-color:var(--primary)}
+
+/* ---------- 状态行：色只用一道边，不铺底 ---------- */
+.status.ok,.status.success,.status.done{background:transparent!important;color:var(--ok);
+  box-shadow:inset 2px 0 0 var(--ok);padding-left:10px}
+.status.err,.status.error,.status.fail{background:transparent!important;color:var(--danger);
+  box-shadow:inset 2px 0 0 var(--danger);padding-left:10px}
+:root[data-theme="dark"] .status.ok,:root[data-theme="dark"] .status.success,:root[data-theme="dark"] .status.done{
+  background:transparent;color:var(--ok)}
+:root[data-theme="dark"] .status.err,:root[data-theme="dark"] .status.error,:root[data-theme="dark"] .status.fail{
+  background:transparent;color:var(--danger)}
+
+/* ---------- 预览件与其它通用块 ---------- */
+.preview-item{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);
+  box-shadow:none;overflow:hidden}
+.preview-item .meta{border-top:1px solid var(--line);font-family:var(--mono);font-size:11px}
+.preview-item .meta .name{color:var(--muted);letter-spacing:.01em}
+:root[data-theme="dark"] .preview-item{background:var(--panel);border-color:var(--border)}
+
+/* 工具页不做入场淡入（加载即用），只保留按下时的即时反馈 */
+button:not(:disabled):active{filter:brightness(.97)}
+
+/* ---------- 分段控件 / 视图切换：实心填充一律降为「纸面 + 印色字」 ----------
+   站点里这类小控件命名各不相同（.td-seg / .mode-switch / .pane-tabs / .view-switch …），
+   用属性包含选择器一次收口，避免逐页改；特异性 0,2,1 + 块更靠后，可压过页面自带的
+   .xxx-seg button.active{background:var(--primary)}。 */
+:root [class*="seg"] button.active,:root [class*="seg"] button.on,
+:root [class*="tab"] button.active,:root [class*="tab"] button.on,
+:root [class*="switch"] button.active,:root [class*="switch"] button.on,
+:root [class*="view"] button.active,:root [class*="view"] button.on,
+:root [class*="filter"] button.active,:root [class*="pill"] button.active,
+:root [class*="mode"] button.active{
+  background:var(--panel);color:var(--primary-text);border-color:var(--border);
+  box-shadow:none;font-weight:600}
+:root [class*="seg"] button:hover,:root [class*="tab"] button:hover,
+:root [class*="switch"] button:hover,:root [class*="view"] button:hover,
+:root [class*="filter"] button:hover,:root [class*="mode"] button:hover{color:var(--text)}
+:root[data-theme="dark"] [class*="seg"] button.active,:root[data-theme="dark"] [class*="seg"] button.on,
+:root[data-theme="dark"] [class*="tab"] button.active,:root[data-theme="dark"] [class*="tab"] button.on,
+:root[data-theme="dark"] [class*="switch"] button.active,:root[data-theme="dark"] [class*="switch"] button.on,
+:root[data-theme="dark"] [class*="view"] button.active,:root[data-theme="dark"] [class*="view"] button.on,
+:root[data-theme="dark"] [class*="filter"] button.active,:root[data-theme="dark"] [class*="pill"] button.active,
+:root[data-theme="dark"] [class*="mode"] button.active{
+  background:var(--panel-2);color:var(--primary-text);border-color:var(--border-strong);box-shadow:none}
+
+/* 抽屉里的主题模式分段：去阴影，靠一道边区分 */
+.seg button{box-shadow:none}
+.seg button.active{box-shadow:none}
+
+/* 全宽大按钮（仅个别页有）：收成普通主按钮尺寸，不做横幅式色带 */
+:root .big-pick{width:auto;min-width:150px;min-height:36px;margin:0 0 14px;padding:0 20px;
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;align-self:flex-start;
+  font:600 12.5px/1 var(--sans);letter-spacing:.02em}
+
+/* 拾色器顶部两栏切换：改成与全站一致的下划线标签页 */
+.pane-tabs{display:flex;gap:0;padding:0;background:transparent;border:0!important;
+  border-bottom:1px solid var(--line)!important;border-radius:0!important}
+.pane-tabs button{border:0!important;border-radius:0!important;background:none!important;
+  border-bottom:2px solid transparent!important;margin-bottom:-1px;padding:9px 12px}
+.pane-tabs button.active{background:none!important;border-bottom-color:var(--primary)!important;
+  color:var(--text);font-weight:600}
+.pane-tabs button svg{opacity:.7}
+
+/* ---------- 世界时钟：时相色收成「纸」与「影」两档 ---------- */
+.zone[data-phase],:root[data-theme="dark"] .zone[data-phase]{
+  --ph-bg:var(--panel);--ph-bar:var(--primary);--ph-chip:var(--muted);--ph-chip-bd:var(--border)}
+.zone[data-phase="night"],:root[data-theme="dark"] .zone[data-phase="night"]{
+  --ph-bg:var(--panel-2);--ph-bar:var(--primary-border);--ph-chip:var(--muted);--ph-chip-bd:var(--border)}
+
+/* 计时类页面的大数字：降一号、降一档字重，留出纸面呼吸 */
+.clock-time{font-weight:500;font-size:clamp(56px,min(26cqw,34vh),300px);letter-spacing:-.03em}
+
+/* ===== 交互与可达性精修（v2.1）：只动色彩/边框/透明度/位移，不浮起、不加阴影、不加第二色 ===== */
+
+/* 键盘焦点：全站统一一道印色焦点环；鼠标点击不残留 */
+:root button:focus-visible,
+:root a:focus-visible,
+:root [role="button"]:focus-visible,
+:root .chip:focus-visible,
+:root .seg button:focus-visible{
+  outline:2px solid var(--primary); outline-offset:2px; border-radius:3px;
+}
+:root input[type="text"]:focus-visible,
+:root input[type="search"]:focus-visible,
+:root input[type="number"]:focus-visible,
+:root input[type="url"]:focus-visible,
+:root input[type="password"]:focus-visible,
+:root select:focus-visible,
+:root textarea:focus-visible{
+  border-color:var(--primary);
+  box-shadow:0 0 0 3px var(--primary-ring);
+}
+:root :focus:not(:focus-visible){outline:none}
+
+/* 控件过渡统一到微反馈节奏（边框 / 纸面 / 颜色 / 焦点环） */
+:root select,
+:root textarea,
+:root input[type="color"],
+:root input[type="range"]{
+  transition:border-color var(--m-1) var(--e-decel),
+    background var(--m-1) var(--e-decel), color var(--m-1) var(--e-decel),
+    box-shadow var(--m-1) var(--e-decel);
+}
+:root .btn,:root .btn.secondary,:root .btn.ghost,:root .btn-primary,:root .btn-ghost,
+:root .chip{
+  transition:background var(--m-1) var(--e-decel), border-color var(--m-1) var(--e-decel),
+    color var(--m-1) var(--e-decel), box-shadow var(--m-1) var(--e-decel),
+    transform var(--m-1) var(--e-decel);
+}
+/* 文本链接：颜色与下划线平滑过渡 */
+:root a{transition:color var(--m-1) var(--e-decel), border-color var(--m-1) var(--e-decel)}
+
+/* 按钮按下：纸面内 1px 下压，不浮起、不缩放 */
+:root .btn:not(:disabled):active,
+:root .btn-primary:not(:disabled):active,
+:root .btn-ghost:not(:disabled):active{transform:translateY(1px)}
+
+/* 可勾选卡片：悬停纸面加深、边框收成印色边（盒子式选项，不改动纯文本行） */
+:root label.option{transition:border-color var(--m-1) var(--e-decel), background var(--m-1) var(--e-decel)}
+:root label.option:hover{background:var(--panel-2);border-color:var(--primary-border)}
+:root label.option:focus-within{border-color:var(--primary-border)}
+
+/* 开关 / 复选框 / 单选：悬停与选中态的平滑反馈 */
+:root input[type="checkbox"]:hover,:root input[type="radio"]:hover,:root input[type="range"]:hover{cursor:pointer}
+
+/* 减少动态：关闭一切过渡与动画，直接呈现最终态 */
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{
+    animation-duration:.01ms!important; animation-iteration-count:1!important;
+    transition-duration:.01ms!important; scroll-behavior:auto!important;
+  }
+}
+
+/* ---------- 参数面板：按「规格表」排，而不是把控件拉到整行宽 ----------
+   ico-generator / svg-to-png / avatar-extractor 共用 .param / .param-grid。
+   旧观感乱的根因：两列各 520px，select 被拉满整格，label 又是 13px 粗体，
+   整块没有行分隔，控件宽度还互不一致（select 518 / input 217 / 按钮 218）。 */
+:root .top-grid{gap:20px;grid-template-columns:360px minmax(0,1fr)}
+:root .panel>h2{gap:9px;padding-bottom:11px;border-bottom:1px solid var(--line);margin-bottom:0;
+  font-size:13.5px;font-weight:600;letter-spacing:-.005em}
+:root .step{width:auto;height:auto;background:none;border-radius:0;color:var(--primary-text);
+  font:600 11.5px/1 var(--mono);letter-spacing:.06em;place-items:center}
+:root .param{margin:0;padding:14px 0;border-top:1px solid var(--line)}
+:root .panel>.param:first-of-type,:root .panel>h2+.param{border-top:0;padding-top:14px}
+:root .param-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 40px;margin:0}
+:root .param>label{font:500 11.5px/1.5 var(--sans);letter-spacing:.02em;color:var(--muted);margin-bottom:6px}
+:root .param select,:root .param .slider-row,:root .param .radio-group,
+:root .param .chips,:root .param .active-sizes{max-width:360px}
+:root .param .row{display:flex;flex-wrap:nowrap;gap:8px;align-items:center;max-width:360px}
+:root .param .row>.flex1{flex:1 1 auto;min-width:0;width:auto}
+:root .param .row>button{flex:0 0 auto}
+:root .param .chip{border-radius:3px;background:transparent;border-color:var(--border);color:var(--text-2)}
+:root .param .chip:hover{border-color:var(--border-strong);background:var(--panel-2);color:var(--text)}
+:root .param .chip.active,:root[data-theme="dark"] .param .chip.active{
+  background:var(--panel);border-color:var(--primary-border);color:var(--primary-text);font-weight:600}
+:root .param .hint{margin-top:7px}
+@media (max-width:1100px){
+  :root .param-grid{grid-template-columns:minmax(0,1fr)}
+}
+
+/* 参数面板微调：序号后加一道竖线、尺寸链不再被 360 卡断、左栏给足 380 */
+:root .top-grid{grid-template-columns:380px minmax(0,1fr)}
+:root .panel>h2 .step{padding-right:9px;border-right:1px solid var(--border)}
+:root .param .active-sizes{max-width:none}
+:root .param .hint{max-width:100%}
+
+/* 结果预览框：与 .dropzone 同一套「1px 虚线 + 纸底」，棋盘格改用主题令牌 */
+:root .preview-box{background-color:var(--checker-alt);
+  background-image:
+    linear-gradient(45deg,var(--checker) 25%,transparent 25%),
+    linear-gradient(-45deg,var(--checker) 25%,transparent 25%),
+    linear-gradient(45deg,transparent 75%,var(--checker) 75%),
+    linear-gradient(-45deg,transparent 75%,var(--checker) 75%);
+  background-size:14px 14px;background-position:0 0,0 7px,7px -7px,-7px 0;
+  border-color:var(--border);border-radius:calc(var(--radius) + 2px)}
+:root .preview-box.is-empty{border:1px dashed var(--border-strong);background:var(--panel-2)}
+:root .preview-box.is-empty:hover{border-color:var(--primary-border)}
+:root .preview-box.dragover{outline:none;border:1px solid var(--primary);background:var(--primary-soft)}
+
+/* 头像提取：上传区 360 + 参数区单列排布（原三栏竖线拆碎，合并为一栏规格表） */
+:root .setup{grid-template-columns:360px minmax(0,1fr);align-items:start}
+:root .setup-col{padding:0 0 0 26px;border-left:1px solid var(--border)}
+:root .setup-col:first-child{padding:0 26px 0 0;border-left:0}
+:root .setup .param-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 18px}
+:root .setup .param-grid + .param-grid{margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
+@media (max-width:980px){
+  :root .setup{grid-template-columns:1fr}
+  :root .setup-col,:root .setup-col:first-child{padding:0;border-left:0}
+  :root .setup-col:first-child{padding-bottom:18px;border-bottom:1px solid var(--line)}
+}
+/* 空态结果框不必占三百像素，收到两百出头 */
+:root .preview-box.is-empty{min-height:clamp(190px,24vh,240px)}
+
+/* 参数区控件统一收到 360，左栏给到 400（拖拽说明不再折出孤字）
+   只在宽屏生效：原写法写在 <=980px 媒体查询之后，同权重覆盖了单列回退，
+   导致手机端左栏固定 400px、第二列宽度归零、页面横向溢出 553px（v3 修复）。 */
+@media (min-width:981px){
+  :root .setup{grid-template-columns:400px minmax(0,1fr)}
+}
+/* 窄屏：两栏参数骨架（.setup / .top-grid）一律回退单列，页面自己的媒体查询被方向层压过，这里补回 */
+@media (max-width:980px){
+  :root .top-grid{grid-template-columns:minmax(0,1fr)}
+}
+:root .setup .field input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+:root .setup .field select,
+:root .setup .field .slider-row{max-width:360px}
+
+/* ==========================================================================
+   v3 · 铅印定稿 Letterpress Proof（2027-01-02）
+   纸更深一档、标题换衬线铅字、字段标签回到安静的正文体、控件全部自绘。
+   动效只做两件事：按压的 1px 下压、悬浮时从左长出的下划线。
+   ========================================================================== */
+
+/* ---------- 1. 标题：衬线铅字（正文区/预览区内的 h1 不在此列） ---------- */
+:root h1{font-family:var(--display);font-weight:600;letter-spacing:-.005em}
+:root .md h1,:root #preview h1,:root .preview h1,:root .prose h1,:root .note-body h1{font-family:inherit;letter-spacing:normal}
+:root .wrap>h1,:root .wrap>header h1,:root .hero h1{
+  font-size:clamp(27px,2.5vw,35px);line-height:1.22;letter-spacing:-.01em;color:var(--text);padding-left:0}
+:root .wrap>h1::before{display:none}
+:root .topbar .title h1{font-size:24px;line-height:1.2;letter-spacing:-.005em}
+
+/* 页头导读：一道看得见的墨线收口，不再是一根几乎看不见的浅线 */
+:root .subtitle{font-size:13.5px;line-height:1.75;color:var(--muted);max-width:none;text-wrap:pretty;
+  margin:10px 0 22px;padding-bottom:16px;border-bottom:1px solid var(--border-strong)}
+
+/* 应用型页头（.wrap>header）：标题与说明收进同一块报头，底下一道墨线 */
+:root .wrap>header:not(:has(.masthead)){padding:0 0 15px;margin:0 0 20px;border-bottom:1px solid var(--border-strong);
+  display:flex;align-items:baseline;gap:4px 14px;flex-wrap:wrap}
+:root .wrap>header:not(:has(.masthead)) h1{margin:0}
+:root .wrap>header:not(:has(.masthead)) p{margin:0;font-size:13px;line-height:1.7;color:var(--muted);max-width:none}
+
+/* 独立页头（<body> 直属 <header>，出现在 .wrap 之外）与 .wrap>header 同一套报头：
+   标题与导读上下排，底部一道墨线（左右各缩进 20px，与 .wrap 内容对齐） */
+:root body>header{display:block;max-width:100%;width:100%;padding:22px 20px 14px;margin:0;box-sizing:border-box;position:relative}
+:root body>header::after{content:"";position:absolute;left:20px;right:20px;bottom:0;height:1px;background:var(--border-strong)}
+:root body>header h1{font-size:clamp(27px,2.5vw,35px);line-height:1.22;letter-spacing:-.01em;color:var(--text);margin:0 0 4px;padding:0}
+:root body>header p,:root body>header .sub{display:block;margin:4px 0 0;font-size:13.5px;line-height:1.75;color:var(--muted);max-width:none;text-wrap:pretty}
+/* main.page 页头（节拍器 / 番茄钟） */
+:root main.page>h1{font-size:clamp(27px,2.5vw,35px);line-height:1.22;letter-spacing:-.01em;padding-left:0;margin:0}
+:root .topbar .title h1{font-weight:600}
+
+/* ---------- 2. 面板与字段名：不再满屏等宽大写字母 ---------- */
+:root .card,:root .panel{padding:22px 24px;border-color:var(--border);border-radius:calc(var(--radius) + 2px)}
+:root .card>.row>strong,:root .card>strong,:root .panel>h2{
+  font:600 12.5px/1.4 var(--sans);letter-spacing:.02em;text-transform:none;color:var(--text-2)}
+:root .panel>h2 .step{font:600 11.5px/1 var(--mono);letter-spacing:.04em;color:var(--primary-text)}
+:root .field label,:root .field>label,:root label.f-label{
+  font:500 12px/1.5 var(--sans);letter-spacing:.01em;text-transform:none;color:var(--muted);margin-bottom:6px}
+
+/* ---------- 3. 表单控件：一套自绘的纸面控件 ---------- */
+:root input[type="number"],:root input[type="text"],:root input[type="search"],:root input[type="url"],
+:root input[type="password"],:root input:not([type]),:root select,:root textarea{
+  height:34px;padding:0 11px;font-size:13.5px;font-variant-numeric:tabular-nums;
+  background:var(--panel);color:var(--text);border:1px solid var(--border-strong);border-radius:3px;
+  transition:border-color var(--m-1) var(--e-decel),box-shadow var(--m-1) var(--e-decel),background var(--m-1) var(--e-decel);
+}
+:root textarea{height:auto;padding:9px 11px;line-height:1.65}
+:root input[type="number"]:hover:not(:disabled),:root input[type="text"]:hover:not(:disabled),
+:root input[type="search"]:hover:not(:disabled),:root input[type="url"]:hover:not(:disabled),
+:root input[type="password"]:hover:not(:disabled),:root textarea:hover:not(:disabled),
+:root select:hover:not(:disabled){border-color:var(--text-2)}
+:root input:disabled,:root select:disabled,:root textarea:disabled{opacity:.55;cursor:not-allowed}
+:root input::placeholder,:root textarea::placeholder{color:var(--muted);opacity:.72}
+
+/* 下拉：自绘尖角，不再露出系统控件 */
+:root select{
+  appearance:none;-webkit-appearance:none;-moz-appearance:none;padding:0 30px 0 11px;cursor:pointer;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23918975' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 11px center;
+}
+:root[data-theme="dark"] select{
+  background-color:var(--panel-2);color:var(--text);border-color:var(--border-strong);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23a69e90' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 11px center;
+}
+:root select option{background:var(--panel);color:var(--text)}
+
+/* 勾选框 / 单选框：纸面小方格与墨圈，选中才落印 */
+:root input[type="checkbox"],:root input[type="radio"]{
+  appearance:none;-webkit-appearance:none;flex:none;width:16px;height:16px;margin:0 6px 0 0;
+  border:1px solid var(--border-strong);border-radius:2px;background:var(--panel) center/10px 8px no-repeat;
+  vertical-align:-3px;cursor:pointer;box-sizing:border-box;
+  transition:background-color var(--m-1) var(--e-decel),border-color var(--m-1) var(--e-decel);
+}
+:root input[type="radio"]{border-radius:50%;background-position:center;background-size:auto}
+:root input[type="checkbox"]:hover,:root input[type="radio"]:hover{border-color:var(--primary)}
+:root input[type="checkbox"]:checked{
+  background-color:var(--primary);border-color:var(--primary);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='8' viewBox='0 0 10 8'%3E%3Cpath d='M1 4l2.6 2.6L9 1' fill='none' stroke='%23ffffff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+:root[data-theme="dark"] input[type="checkbox"]:checked{
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='8' viewBox='0 0 10 8'%3E%3Cpath d='M1 4l2.6 2.6L9 1' fill='none' stroke='%2308110e' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+:root input[type="radio"]:checked{border-color:var(--primary);background-image:radial-gradient(circle,var(--primary) 0 36%,transparent 40%)}
+:root input[type="checkbox"]:disabled,:root input[type="radio"]:disabled{opacity:.45;cursor:not-allowed}
+
+/* 滑杆：2px 墨线轨道 + 纸面墨圈手柄，悬停时手柄落印。
+   命中区全站统一 32px：盒高 32px 上下各外扩 6px 透明可点带，负外边距把多出的 12px 抵掉，
+   视觉轨道与排版占位（20px）都不变。页内不要再给 input[type=range] 写 height/margin。 */
+:root input[type="range"]{-webkit-appearance:none;appearance:none;height:32px;margin:-6px 0;background:transparent;border:0;padding:0;cursor:pointer}
+:root input[type="range"]:focus{outline:none}
+:root input[type="range"]::-webkit-slider-runnable-track{height:2px;background:var(--border-strong);border-radius:0}
+:root input[type="range"]::-webkit-slider-thumb{
+  -webkit-appearance:none;appearance:none;width:13px;height:13px;margin-top:-5.5px;border-radius:50%;
+  background:var(--panel);border:2px solid var(--primary);box-sizing:border-box;
+  transition:background-color var(--m-1) var(--e-decel);
+}
+:root input[type="range"]:hover::-webkit-slider-thumb,:root input[type="range"]:active::-webkit-slider-thumb{background:var(--primary)}
+:root input[type="range"]::-moz-range-track{height:2px;background:var(--border-strong);border-radius:0}
+:root input[type="range"]::-moz-range-thumb{width:13px;height:13px;border-radius:50%;background:var(--panel);border:2px solid var(--primary);box-sizing:border-box}
+
+/* ---------- 4. 链接的悬停下划线：从左长出，而不是整条变蓝 ---------- */
+:root .site-home,:root .site-company{
+  border-bottom:0;padding-bottom:2px;
+  background:linear-gradient(currentColor,currentColor) left bottom/0 1px no-repeat;
+  transition:color var(--m-1) var(--e-decel),background-size var(--m-2) var(--e-decel);
+}
+:root .site-home:hover,:root .site-company:hover{background-size:100% 1px}
+
+/* ---------- 5. 其余收口 ---------- */
+:root html{scroll-behavior:smooth}
+:root .card .subtitle,:root .panel .subtitle{border-bottom:0;padding-bottom:0;margin:8px 0 12px}
+:root .btn{font-weight:600;letter-spacing:.01em}
+.btn.secondary{color:var(--text-2)}
+.btn.secondary:hover{color:var(--text)}
+:root code,:root kbd{font-family:var(--mono)}
+
+/* 工作台底色：画布类工具的舞台用暖炭色，不再用冷蓝灰 */
+:root{--stage-bg:#2b2720;--stage-canvas:#fffefb;--stage-text:#cfc8ba}
+:root[data-theme="dark"]{--stage-bg:#0e0d0b;--stage-canvas:#1e1b16;--stage-text:#a69e90}
+
+/* 下划线标签页（.tabs）的选中态：压过上面「分段控件纸面选中」的通用收口，保持只有下划线。
+   v3 动效：下划线是一条从左长出的墨线（background-size 过渡），不再整条闪变。 */
+:root .tabs button,:root[data-theme="dark"] .tabs button{
+  background:linear-gradient(var(--primary),var(--primary)) left bottom/0% 2px no-repeat!important;
+  border:0!important;color:var(--muted);padding-bottom:10px;
+  transition:color var(--m-1) var(--e-decel),background-size var(--m-2) var(--e-decel)}
+:root .tabs button:hover,:root[data-theme="dark"] .tabs button:hover{
+  background:linear-gradient(var(--primary),var(--primary)) left bottom/0% 2px no-repeat!important;color:var(--text)}
+:root .tabs button.active,:root[data-theme="dark"] .tabs button.active{
+  background:linear-gradient(var(--primary),var(--primary)) left bottom/100% 2px no-repeat!important;
+  color:var(--text);box-shadow:none;font-weight:600}
+:root .pane-tabs button,:root[data-theme="dark"] .pane-tabs button{
+  background:linear-gradient(var(--primary),var(--primary)) left bottom/0% 2px no-repeat!important;
+  border:0!important;transition:color var(--m-1) var(--e-decel),background-size var(--m-2) var(--e-decel)}
+:root .pane-tabs button.active,:root[data-theme="dark"] .pane-tabs button.active{
+  background:linear-gradient(var(--primary),var(--primary)) left bottom/100% 2px no-repeat!important;color:var(--text)}
+
+/* 世界时钟的 24 小时进度条：六色彩带收成一道墨线，进度即墨长 */
+:root .day-bar{height:5px!important;border-radius:0!important;background:var(--border)!important}
+:root .day-bar .fill,:root[data-theme="dark"] .day-bar .fill{background:var(--primary)!important;border-radius:0!important}
+
+@media (max-width:780px){
+  :root .wrap>h1,:root .wrap>header h1,:root .hero h1{font-size:25px}
+  :root .card,:root .panel{padding:18px 16px}
+}
+
+/* ICO 尺寸链在窄屏允许折行，避免 256×256 这类码块把面板顶出视口 */
+:root .active-sizes{flex-wrap:wrap;gap:6px 8px;min-width:0;max-width:100%}
+:root .active-sizes code{display:inline-block;margin:0 4px 4px 0;white-space:nowrap}</style>
+<style id="lp-i18n-style">
+  /* v3 语言切换器：自绘按钮 + 纸面菜单（原生 select 只作状态锚点，彻底隐藏，不再弹系统下拉框） */
+  .site-bar .lang-switch{position:relative;display:inline-flex;flex:none;align-items:center;height:auto;min-height:0;
+    padding:0;margin:0;border:0;border-radius:0;background:none;gap:0;box-sizing:border-box}
+  .site-bar .lang-switch .lang-select{position:absolute;left:0;top:0;width:1px;height:1px;min-width:0;max-width:1px;
+    margin:0;padding:0;border:0;opacity:0;pointer-events:none;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%)}
+  .site-bar .lang-switch .lang-trigger{display:inline-flex;align-items:center;gap:6px;height:28px;min-height:0;
+    padding:0 8px 0 9px;margin:0;box-sizing:border-box;border:1px solid var(--line);border-radius:3px;
+    background:transparent;color:var(--muted);font:500 11.5px/1 var(--sans);letter-spacing:.02em;text-transform:none;
+    white-space:nowrap;text-align:left;cursor:pointer;appearance:none;-webkit-appearance:none;box-shadow:none;outline:none;
+    transition:border-color var(--m-1) var(--e-decel),color var(--m-1) var(--e-decel),background var(--m-1) var(--e-decel)}
+  .site-bar .lang-switch .lang-trigger:hover{border-color:var(--border-strong);color:var(--text);background:var(--panel)}
+  .site-bar .lang-switch .lang-trigger:focus-visible{outline:2px solid var(--primary);outline-offset:1px}
+  .site-bar .lang-switch.is-open .lang-trigger{border-color:var(--border-strong);color:var(--text);background:var(--panel)}
+  .site-bar .lang-switch .lang-globe{width:13px;height:13px;flex:none;opacity:.85;display:block}
+  .site-bar .lang-switch .lang-cur{display:block;max-width:118px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .site-bar .lang-switch .lang-caret{width:9px;height:6px;flex:none;margin-left:1px;opacity:.75;display:block;
+    transition:transform var(--m-2) var(--e-decel)}
+  .site-bar .lang-switch.is-open .lang-caret{transform:rotate(180deg)}
+  .site-bar .lang-switch .lang-menu{position:absolute;top:calc(100% + 8px);right:0;left:auto;z-index:90;
+    min-width:204px;max-height:min(74vh,600px);overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;
+    padding:5px 0;margin:0;background:var(--panel);border:1px solid var(--border-strong);
+    border-radius:calc(var(--radius) + 2px);box-shadow:none;
+    animation:lp-lang-in var(--m-2) var(--e-decel) both;
+    scrollbar-width:thin;scrollbar-color:var(--border-strong) transparent}
+  .site-bar .lang-switch .lang-menu[hidden]{display:none}
+  .site-bar .lang-switch .lang-menu::-webkit-scrollbar{width:8px}
+  .site-bar .lang-switch .lang-menu::-webkit-scrollbar-track{background:transparent}
+  .site-bar .lang-switch .lang-menu::-webkit-scrollbar-thumb{background:var(--border-strong);border-radius:0}
+  .site-bar .lang-switch .lang-list{display:block;margin:0;padding:0}
+  .site-bar .lang-switch .lang-opt{position:relative;display:flex;align-items:center;justify-content:space-between;
+    gap:18px;width:100%;height:auto;min-height:0;padding:7px 12px 7px 16px;margin:0;border:0;border-radius:0;
+    background:transparent;color:var(--text);font:500 12.5px/1.3 var(--sans);letter-spacing:.01em;text-transform:none;
+    text-align:left;white-space:nowrap;cursor:pointer;appearance:none;-webkit-appearance:none;box-shadow:none;outline:none;
+    transition:background-color var(--m-1) var(--e-decel),color var(--m-1) var(--e-decel)}
+  .site-bar .lang-switch .lang-opt::before{content:"";position:absolute;left:0;top:6px;bottom:6px;width:2px;
+    background:var(--primary-text);transform:scaleY(0);transform-origin:50% 0;
+    transition:transform var(--m-1) var(--e-decel);pointer-events:none}
+  .site-bar .lang-switch .lang-opt:hover,.site-bar .lang-switch .lang-opt:focus{background:var(--panel-2);color:var(--text)}
+  .site-bar .lang-switch .lang-opt:focus-visible{outline:2px solid var(--primary);outline-offset:-2px}
+  .site-bar .lang-switch .lang-opt[aria-selected="true"]{color:var(--primary-text);font-weight:600}
+  .site-bar .lang-switch .lang-opt[aria-selected="true"]::before{transform:scaleY(1)}
+  .site-bar .lang-switch .lang-opt .lang-tick{width:11px;height:9px;flex:none;color:var(--primary-text);opacity:0;
+    display:block;transition:opacity var(--m-1) var(--e-decel)}
+  .site-bar .lang-switch .lang-opt[aria-selected="true"] .lang-tick{opacity:1}
+  @keyframes lp-lang-in{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+  @media (max-width:720px){
+    .site-bar .lang-switch .lang-globe{display:none}
+    .site-bar .lang-switch .lang-trigger{padding:0 7px 0 9px;gap:5px}
+    .site-bar .lang-switch .lang-cur{max-width:84px}
+    .site-bar .lang-switch .lang-menu{min-width:188px}
+  }
+  @media (max-width:640px){.site-bar{flex-wrap:wrap;row-gap:8px}.site-bar .lang-switch{margin-left:auto}}
+  @media (prefers-reduced-motion:reduce){.site-bar .lang-switch .lang-menu{animation:none}}
+</style>
+</head>
+<body>
+<div class="site-bar">
+  <a class="brand-logo" href="index.html" title="灵品互娱信息科技有限公司">
+    <img class="company-logo logo-light" src="assets/company-logo-black.png" alt="LYNKPIN GAME 标志">
+    <img class="company-logo logo-dark" src="assets/company-logo-white.png" alt="LYNKPIN GAME 标志">
+  </a>
+  <a class="site-brand" href="index.html" title="灵品工具箱首页">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M8 7V5a4 4 0 0 1 8 0v2"/></svg>
+    <span>灵品工具箱</span>
+  </a>
+  <span class="site-sep">/</span>
+  <span class="site-crumb">文字去重</span>
+  <a class="site-home" href="index.html">全部工具 ↗</a>
+  <a class="site-company" href="https://lynkpin.github.io/web/" target="_blank" rel="noopener noreferrer">公司主页 ↗</a>
+  <div class="lang-switch" data-lp-ignore="1">
+  <select id="langSelect" class="lang-select" tabindex="-1" aria-hidden="true"></select>
+  <button class="lang-trigger" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="langMenu" title="切换语言" aria-label="切换语言">
+    <svg class="lang-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><ellipse cx="12" cy="12" rx="4.4" ry="9"/></svg>
+    <span class="lang-cur">简体中文</span>
+    <svg class="lang-caret" viewBox="0 0 10 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg>
+  </button>
+  <div class="lang-menu" id="langMenu" hidden>
+    <div class="lang-list" role="listbox" aria-label="切换语言"></div>
+  </div>
+</div>
+  <button class="theme-toggle" type="button" title="切换主题（浅色 / 深色）" aria-label="切换主题"><svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg><span>主题</span></button>
+  <button class="settings-btn" id="settingsBtn" type="button" title="打开外观设置" aria-label="打开外观设置" aria-expanded="false" aria-controls="settingsDrawer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg><span>设置</span></button>
+</div>
+
+
+<div class="wrap">
+  <div class="hero">
+    <h1>文字去重</h1>
+    <p class="subtitle">逐字去掉重复的字、字母或符号，默认按原顺序只保留第一次出现的那个字；也可切换为按行 / 分隔项去重。支持忽略大小写、全角 / 半角差异、空格换行或首尾空白，可选保留末次出现、只留唯一字或排序，并列出重复字及出现次数。全部在本机浏览器内离线完成，不上传任何数据。</p>
+  </div>
+
+  <section class="panel">
+    <div class="editor-head"><strong>文本输入</strong><span class="meta" id="metaIn">0 字 · 0 字符</span></div>
+    <div class="actions-row"><button class="btn" id="runBtn" type="button">立即去重</button><button class="btn" id="clearBtn" type="button">清空</button></div>
+    <textarea id="taIn" spellcheck="false" placeholder="粘贴要去重的文字，默认逐个字符去掉重复；也可把文本文件拖到这里…"></textarea>
+    <div class="opts">
+      <label class="opt">去重粒度
+        <select id="unitSel">
+          <option value="char">逐字去重（每个字 / 字符）</option>
+          <option value="item">按条目去重（每行 / 分隔项）</option>
+        </select>
+      </label>
+      <label class="opt" id="sepModeWrap" hidden>分隔方式
+        <select id="sepMode">
+          <option value="line">换行（每行一项）</option>
+          <option value="space">空白字符（空格 / 制表符）</option>
+          <option value="custom">自定义分隔符</option>
+        </select>
+      </label>
+      <label class="opt" id="sepWrap" hidden>分隔符
+        <input type="text" id="sepCustom" class="sep-input" value="," spellcheck="false" placeholder="如 , 或 ;">
+      </label>
+      <label class="opt">去重方式
+        <select id="modeSel">
+          <option value="first">保留首次出现</option>
+          <option value="last">保留末次出现</option>
+          <option value="unique">只保留唯一项（剔除有重复的）</option>
+          <option value="sort">去重后按字典序排序</option>
+        </select>
+      </label>
+    </div>
+    <div class="opts">
+      <label class="opt"><input type="checkbox" id="optCase">忽略大小写</label>
+      <label class="opt" id="trimWrap"><input type="checkbox" id="optTrim">去掉首尾空白</label>
+      <label class="opt"><input type="checkbox" id="optWidth">全角半角视为相同</label>
+      <label class="opt" id="spaceWrap"><input type="checkbox" id="optSkipSpace">忽略空格与换行</label>
+      <label class="opt" id="emptyWrap" hidden><input type="checkbox" id="optEmpty" checked>忽略空项</label>
+    </div>
+  </section>
+
+  <section class="panel" id="resultPanel" hidden>
+    <div class="result-head">
+      <span class="stats" id="stats" data-lp-ignore="1"></span>
+      <div class="result-actions">
+        <button class="mini" id="copyBtn" type="button">复制结果</button>
+        <button class="mini" id="exportBtn" type="button">导出 .txt</button>
+      </div>
+    </div>
+    <textarea id="taOut" class="out-area" readonly spellcheck="false" aria-label="去重结果"></textarea>
+  </section>
+
+  <section class="panel" id="dupPanel" hidden>
+    <div class="result-head"><strong class="dup-title">重复项明细</strong><span class="meta" id="dupMeta" data-lp-ignore="1"></span></div>
+    <div class="dup-list" id="dupList" data-lp-ignore="1"></div>
+  </section>
+
+  <p class="hint">默认逐字去重：每个汉字、字母、标点、Emoji 各算一个字符（Emoji 等 surrogate pair 不会被拆碎），空格与换行也作为字符保留，不想保留可勾「忽略空格与换行」。「忽略大小写」「全角半角视为相同」只影响是否判为重复，输出保留首次出现的原始写法。切到「按条目去重」后按行 / 空白 / 自定义分隔符拆分。拖入文本文件可直接载入，Ctrl+Enter 立即执行。</p>
+</div>
+
+<div class="settings-mask" id="settingsMask"></div>
+<aside class="settings-drawer" id="settingsDrawer" role="dialog" aria-modal="true" aria-labelledby="settingsTitle" aria-hidden="true" inert>
+  <div class="settings-head">
+    <div>
+      <h2 id="settingsTitle">外观设置</h2>
+      <p id="settingsModeHint">当前生效：浅色</p>
+    </div>
+    <button class="icon-btn" id="settingsClose" type="button" aria-label="关闭设置"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+  </div>
+
+  <div class="settings-body">
+    <div class="setting-group">
+      <div class="setting-label"><strong>主题模式</strong><span>深浅主题</span></div>
+      <div class="seg" role="group" aria-label="主题模式">
+        <button type="button" data-mode="auto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>跟随系统</button>
+        <button type="button" data-mode="light"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>浅色</button>
+        <button type="button" data-mode="dark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>深色</button>
+      </div>
+    </div>
+
+    <div class="setting-group">
+      <div class="setting-label"><strong>主题色</strong><span>自动派生悬浮与柔底色</span></div>
+      <div class="swatches" role="group" aria-label="预设主题色">
+        <button class="swatch default-swatch active" type="button" data-color="#9fee2f" title="默认" aria-label="默认主题色"></button>
+        <button class="swatch" type="button" data-color="#0f5f4a" style="background:#0f5f4a" title="经典蓝" aria-label="经典蓝"></button>
+        <button class="swatch" type="button" data-color="#0284c7" style="background:#0284c7" title="天空蓝" aria-label="天空蓝"></button>
+        <button class="swatch" type="button" data-color="#0369a1" style="background:#0369a1" title="深海蓝" aria-label="深海蓝"></button>
+        <button class="swatch" type="button" data-color="#4f46e5" style="background:#4f46e5" title="靛蓝" aria-label="靛蓝"></button>
+        <button class="swatch" type="button" data-color="#7c3aed" style="background:#7c3aed" title="紫色" aria-label="紫色"></button>
+        <button class="swatch" type="button" data-color="#9333ea" style="background:#9333ea" title="紫罗兰" aria-label="紫罗兰"></button>
+        <button class="swatch" type="button" data-color="#c026d3" style="background:#c026d3" title="洋红" aria-label="洋红"></button>
+        <button class="swatch" type="button" data-color="#db2777" style="background:#db2777" title="玫红" aria-label="玫红"></button>
+        <button class="swatch" type="button" data-color="#e11d48" style="background:#e11d48" title="绯红" aria-label="绯红"></button>
+        <button class="swatch" type="button" data-color="#dc2626" style="background:#dc2626" title="红色" aria-label="红色"></button>
+        <button class="swatch" type="button" data-color="#ea580c" style="background:#ea580c" title="橙色" aria-label="橙色"></button>
+        <button class="swatch" type="button" data-color="#d97706" style="background:#d97706" title="琥珀" aria-label="琥珀"></button>
+        <button class="swatch" type="button" data-color="#65a30d" style="background:#65a30d" title="橄榄绿" aria-label="橄榄绿"></button>
+        <button class="swatch" type="button" data-color="#16a34a" style="background:#16a34a" title="绿色" aria-label="绿色"></button>
+        <button class="swatch" type="button" data-color="#059669" style="background:#059669" title="翡翠" aria-label="翡翠"></button>
+        <button class="swatch" type="button" data-color="#0891b2" style="background:#0891b2" title="青色" aria-label="青色"></button>
+        <button class="swatch" type="button" data-color="#0d9488" style="background:#0d9488" title="青碧" aria-label="青碧"></button>
+        <button class="swatch" type="button" data-color="#334155" style="background:#334155" title="墨灰" aria-label="墨灰"></button>
+      </div>
+      <div class="color-row">
+        <input type="color" id="customColor" value="#9fee2f" aria-label="自定义主题色取色器">
+        <input type="text" id="hexInput" value="#9FEE2F" maxlength="7" spellcheck="false" aria-label="自定义主题色 HEX 值">
+      </div>
+    </div>
+
+    <div class="setting-group">
+      <div class="setting-label"><strong>圆角大小</strong><span>卡片与控件</span></div>
+      <div class="slider-row">
+        <input type="range" id="radiusRange" min="2" max="18" step="1" value="4" aria-label="圆角大小">
+        <output id="radiusOutput">4px</output>
+      </div>
+    </div>
+
+    <div class="setting-group" hidden>
+      <div class="switch-row">
+        <div><strong>紧凑布局</strong><small>缩小留白与卡片间距，一屏展示更多工具</small></div>
+        <button class="switch" id="compactSwitch" type="button" role="switch" aria-checked="false" aria-label="紧凑布局"></button>
+      </div>
+    </div>
+  </div>
+
+  <div class="settings-foot">
+    <button class="btn-ghost" id="settingsReset" type="button">恢复默认</button>
+    <button class="btn-primary" id="settingsDone" type="button">完成</button>
+  </div>
+</aside>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  'use strict';
+  var $=function(id){return document.getElementById(id);};
+  var taIn=$('taIn'), taOut=$('taOut'), metaIn=$('metaIn'), stats=$('stats');
+  var unitSel=$('unitSel'), sepMode=$('sepMode'), sepWrap=$('sepWrap'), sepModeWrap=$('sepModeWrap'), sepCustom=$('sepCustom'), modeSel=$('modeSel');
+  var optCase=$('optCase'), optTrim=$('optTrim'), optWidth=$('optWidth'), optEmpty=$('optEmpty'), optSkipSpace=$('optSkipSpace');
+  var emptyWrap=$('emptyWrap'), spaceWrap=$('spaceWrap');
+  var resultPanel=$('resultPanel'), dupPanel=$('dupPanel'), dupList=$('dupList'), dupMeta=$('dupMeta');
+  var copyBtn=$('copyBtn'), exportBtn=$('exportBtn');
+  var timer=null, lastText='';
+
+  window.toast=function(msg){
+    var t=$('toast'); if(!t)return;
+    t.textContent=msg; t.classList.add('show');
+    clearTimeout(window.toast._t);
+    window.toast._t=setTimeout(function(){t.classList.remove('show');},2200);
+  };
+  function esc(s){
+    return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+  function toHalf(s){
+    return s.replace(/[\uFF01-\uFF5E\u3000]/g,function(ch){
+      return ch==='\u3000'?' ':String.fromCharCode(ch.charCodeAt(0)-0xFEE0);
+    });
+  }
+  function getSep(){
+    var m=sepMode.value;
+    if(m==='space')return {kind:'space',sep:' '};
+    if(m==='custom')return {kind:'custom',sep:sepCustom.value||'\n'};
+    return {kind:'line',sep:'\n'};
+  }
+  function joinerOf(sp){ return sp.kind==='space'?' ':sp.sep; }
+
+  function splitItems(text,sp){
+    if(text==='')return [];
+    if(sp.kind==='space')return text.split(/\s+/).filter(function(s){return s!=='';});
+    var raw=text.replace(/\r\n?/g,'\n');
+    if(sp.kind==='custom'&&sp.sep!=='\n')return raw.split(sp.sep);
+    return raw.split('\n');
+  }
+
+
+  function run(){
+    var isChar=unitSel.value==='char';
+    var sp=getSep();
+    sepModeWrap.hidden=isChar;
+    sepWrap.hidden=isChar||sepMode.value!=='custom';
+    emptyWrap.hidden=isChar;
+    spaceWrap.hidden=!isChar;
+    var trimOn=optTrim.checked, emptyOff=optEmpty.checked, caseOff=optCase.checked, widthOn=optWidth.checked;
+    var items=[], joiner, u=isChar?' 字':' 项';
+    if(isChar){
+      var src=trimOn?taIn.value.replace(/^\s+|\s+$/g,''):taIn.value;
+      var chars=Array.from(src), skipSp=optSkipSpace.checked;
+      for(var i=0;i<chars.length;i++){
+        if(skipSp&&/\s/.test(chars[i]))continue;
+        items.push(chars[i]);
+      }
+      joiner='';
+    }else{
+      var rawItems=splitItems(taIn.value,sp);
+      items=[];
+      for(i=0;i<rawItems.length;i++){
+        var s=trimOn?rawItems[i].replace(/^\s+|\s+$/g,''):rawItems[i];
+        if(emptyOff && s.trim()==='')continue;
+        items.push(s);
+      }
+      joiner=joinerOf(sp);
+    }
+    metaIn.textContent=items.length+u+' · '+taIn.value.length+' 字符';
+
+    var map=new Map(), order=[];
+    for(i=0;i<items.length;i++){
+      var t=items[i], k=widthOn?toHalf(t):t;
+      if(caseOff)k=k.toLocaleLowerCase();
+      var rec=map.get(k);
+      if(!rec){rec={key:k,text:t,lastText:t,count:1,first:i,last:i};map.set(k,rec);order.push(rec);}
+      else{rec.count++;rec.lastText=t;rec.last=i;}
+    }
+
+    var mode=modeSel.value, out=[];
+    if(mode==='first'){
+      for(i=0;i<order.length;i++)out.push(order[i].text);
+    }else if(mode==='last'){
+      var byLast=order.slice().sort(function(a,b){return a.last-b.last;});
+      for(i=0;i<byLast.length;i++)out.push(byLast[i].lastText);
+    }else if(mode==='unique'){
+      for(i=0;i<order.length;i++)if(order[i].count===1)out.push(order[i].text);
+    }else{
+      var sorted=order.slice().sort(function(a,b){return a.key.localeCompare(b.key,'zh-Hans-CN');});
+      for(i=0;i<sorted.length;i++)out.push(sorted[i].text);
+    }
+
+    if(taIn.value===''){
+      resultPanel.hidden=true; dupPanel.hidden=true; lastText='';
+      return;
+    }
+    resultPanel.hidden=false;
+    lastText=out.join(joiner);
+    taOut.value=lastText;
+
+    var dups=order.filter(function(r){return r.count>1;})
+      .sort(function(a,b){return b.count-a.count || a.first-b.first;});
+    var removed=items.length-out.length;
+    stats.innerHTML='<b>'+items.length+'</b>'+u+' → 去重后 <b>'+out.length+'</b>'+u+' · 移除 <b>'+removed+'</b>'+u+
+      (dups.length?(' · 重复'+(isChar?'字':'项')+' '+dups.length+' 种'):'');
+    copyBtn.disabled=exportBtn.disabled=(out.length===0);
+
+    if(dups.length===0){
+      dupPanel.hidden=true;
+    }else{
+      dupPanel.hidden=false;
+      var LIMIT=300, html='';
+      for(i=0;i<Math.min(dups.length,LIMIT);i++){
+        html+='<div class="dup-row"><span class="cnt">× '+dups[i].count+'</span><code>'+esc(dups[i].text)+'</code></div>';
+      }
+      if(dups.length>LIMIT)html+='<div class="dup-more">仅展示前 '+LIMIT+' 种，共 '+dups.length+' 种重复项</div>';
+      dupList.innerHTML=html;
+      dupMeta.textContent='共 '+dups.length+' 种';
+    }
+  }
+
+  function schedule(){
+    clearTimeout(timer);
+    timer=setTimeout(run,350);
+  }
+
+  taIn.addEventListener('input',schedule);
+  [unitSel,sepMode,modeSel,optCase,optTrim,optWidth,optEmpty,optSkipSpace].forEach(function(el){
+    el.addEventListener('change',run);
+  });
+  sepCustom.addEventListener('input',schedule);
+  taIn.addEventListener('keydown',function(e){
+    if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();run();}
+  });
+  ['dragenter','dragover'].forEach(function(ev){
+    taIn.addEventListener(ev,function(e){e.preventDefault();taIn.classList.add('dragover');});
+  });
+  taIn.addEventListener('dragleave',function(){taIn.classList.remove('dragover');});
+  taIn.addEventListener('drop',function(e){
+    e.preventDefault();taIn.classList.remove('dragover');
+    var f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0];
+    if(!f)return;
+    var r=new FileReader();
+    r.onload=function(){taIn.value=r.result;run();toast('已载入文本文件');};
+    r.readAsText(f);
+  });
+
+  $('runBtn').addEventListener('click',run);
+  $('clearBtn').addEventListener('click',function(){
+    taIn.value='';taOut.value='';resultPanel.hidden=true;dupPanel.hidden=true;lastText='';
+    metaIn.textContent=unitSel.value==='char'?'0 字 · 0 字符':'0 项 · 0 字符';taIn.focus();
+  });
+
+  function fallbackCopy(text){
+    var ta=document.createElement('textarea');
+    ta.value=text;ta.style.cssText='position:fixed;left:-9999px';
+    document.body.appendChild(ta);ta.select();
+    try{document.execCommand('copy');}catch(e){}
+    ta.remove();
+  }
+  copyBtn.addEventListener('click',function(){
+    var text=lastText;
+    function ok(){toast('去重结果已复制到剪贴板');}
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(ok,function(){fallbackCopy(text);ok();});
+    }else{fallbackCopy(text);ok();}
+  });
+  exportBtn.addEventListener('click',function(){
+    var blob=new Blob([lastText],{type:'text/plain;charset=utf-8'});
+    var a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);
+    a.download='text-dedup.txt';
+    document.body.appendChild(a);a.click();a.remove();
+    setTimeout(function(){URL.revokeObjectURL(a.href);},1000);
+    toast('已导出 text-dedup.txt');
+  });
+})();
+
+</script>
+
+<script id="lp-i18n-data">window.__LP_I18N={"keys":["灵品互娱信息科技有限公司","LYNKPIN GAME 标志","灵品工具箱首页","切换语言","切换主题（浅色 / 深色）","切换主题","打开外观设置","粘贴要去重的文字，默认逐个字符去掉重复；也可把文本文件拖到这里…","如 , 或 ;","去重结果","关闭设置","主题模式","预设主题色","默认","默认主题色","经典蓝","天空蓝","深海蓝","靛蓝","紫色","紫罗兰","洋红","玫红","绯红","红色","橙色","琥珀","橄榄绿","绿色","翡翠","青色","青碧","墨灰","自定义主题色取色器","自定义主题色 HEX 值","圆角大小","紧凑布局","文字去重 · 灵品工具箱","灵品工具箱","文字去重","全部工具 ↗","公司主页 ↗","简体中文","主题","设置","逐字去掉重复的字、字母或符号，默认按原顺序只保留第一次出现的那个字；也可切换为按行 / 分隔项去重。支持忽略大小写、全角 / 半角差异、空格换行或首尾空白，可选保留末次出现、只留唯一字或排序，并列出重复字及出现次数。全部在本机浏览器内离线完成，不上传任何数据。","文本输入","0 字 · 0 字符","立即去重","清空","去重粒度","逐字去重（每个字 / 字符）","按条目去重（每行 / 分隔项）","分隔方式","换行（每行一项）","空白字符（空格 / 制表符）","自定义分隔符","分隔符","去重方式","保留首次出现","保留末次出现","只保留唯一项（剔除有重复的）","去重后按字典序排序","忽略大小写","去掉首尾空白","全角半角视为相同","忽略空格与换行","忽略空项","复制结果","导出 .txt","重复项明细","默认逐字去重：每个汉字、字母、标点、Emoji 各算一个字符（Emoji 等 surrogate pair 不会被拆碎），空格与换行也作为字符保留，不想保留可勾「忽略空格与换行」。「忽略大小写」「全角半角视为相同」只影响是否判为重复，输出保留首次出现的原始写法。切到「按条目去重」后按行 / 空白 / 自定义分隔符拆分。拖入文本文件可直接载入，Ctrl+Enter 立即执行。","外观设置","当前生效：浅色","深浅主题","跟随系统","浅色","深色","主题色","自动派生悬浮与柔底色","卡片与控件","缩小留白与卡片间距，一屏展示更多工具","恢复默认","完成","当前：","（点击切换","当前生效：","已恢复默认外观设置","字","项","字符","→ 去重后","· 移除","· 重复","种","仅展示前","种，共","种重复项","共","已载入文本文件","0 项 · 0 字符","去重结果已复制到剪贴板","已导出 text-dedup.txt","当前：浅色（点击切换深色）","当前：深色（点击切换浅色）","当前生效：深色","${0} 个工具","${0} 个","${0} 字符 / ${1} B","共 ${0} 个尺寸"],"data":{"zh-TW":["Lynkpin 互娛信息科技有限公司","LYNKPIN GAME 標誌","Lynkpin Toolbox home","切換語言","切換主題（淺色 / 深色）","切換主題","打開外觀設定","粘貼要去重的文字，預設逐個字符去掉重複；也可把文本檔案拖到這裡…","如 , 或 ;","去重結果","關閉設定","主題模式","預設主題色","預設","預設主題色","經典藍","天空藍","深海藍","靛藍","紫色","紫羅蘭","洋紅","玫紅","緋紅","紅色","橙色","琥珀","橄欖綠","綠色","翡翠","青色","青碧","墨灰","自訂主題色取色器","自訂主題色 HEX 值","圓角大小","緊湊佈局","文字去重 · Lynkpin Toolbox","Lynkpin Toolbox","文字去重","全部工具 ↗","公司主頁 ↗","簡體中文","主題","設定","逐字去掉重複的字、字母或符號，預設按原順序只保留第一次出現的那個字；也可切換為按行 / 分隔項去重。支援忽略大小寫、全角 / 半角差異、空格換行或首尾空白，可選保留末次出現、只留唯一字或排序，並列出重複字及出現次數。全部在本機瀏覽器內離線完成，不上傳任何資料。","文本輸入","0 字 · 0 字符","立即去重","清空","去重粒度","逐字去重（每個字 / 字符）","按條目去重（每行 / 分隔項）","分隔方式","換行（每行一項）","空白字符（空格 / 制表符）","自定義分隔符","分隔符","去重方式","保留首次出現","保留末次出現","只保留唯一項（剔除有重複的）","去重後按字典序排序","忽略大小寫","去掉首尾空白","全角半角視為相同","忽略空格與換行","忽略空項","複製結果","匯出 .txt","重複項明細","預設逐字去重：每個漢字、字母、標點、Emoji 各算一個字符（Emoji 等 surrogate pair 不會被拆碎），空格與換行也作為字符保留，不想保留可勾「忽略空格與換行」。「忽略大小寫」「全角半角視為相同」只影響是否判為重複，輸出保留首次出現的原始寫法。切到「按條目去重」後按行 / 空白 / 自訂分隔符拆分。拖入文本檔案可直接載入，Ctrl Enter 立即執行。","外觀設定","當前生效：淺色","深淺主題","跟隨系統","淺色","深色","主題色","自動派生懸浮與柔底色","卡片與控制項","縮小留白與卡片間距，一螢幕展示更多工具","恢復預設","完成","當前：","（點擊切換","當前生效：","已恢復預設外觀設定","字","項","字符","→ 去重後","· 移除","· 重複","種","僅展示前","種，共","種重複項","共","已載入文本檔案","0 項 · 0 字符","去重結果已複製到剪貼簿","已匯出 text-dedup.txt","目前：淺色（點擊切換深色）","目前：深色（點擊切換淺色）","當前生效：深色","{0} 個工具","{0} 個","{0} 字符 / {1} B","共 {0} 個尺寸"],"en":["Lynkpin Interactive Entertainment Information Technology Co., Ltd.","LYNKPIN GAME logo","Lynkpin Toolbox home","Switch language","Switch Theme (Light / Dark)","Switch Theme","Open Appearance Settings","Paste the text to remove duplicates from, default is to remove duplicates character by character; you can also drag a text file here…","Like, or;","Deduplication Results","Close Settings","Theme Mode","Preset Theme Colors","Default","Default Theme Color","Classic Blue","Sky Blue","Deep Sea Blue","Indigo","Purple","Violet","Magenta","Rose Red","Crimson","Red","Orange","Amber","Olive Green","Green","Emerald","Cyan","Turquoise","Ink Gray","Custom Theme Color Picker","Custom Theme Color HEX Value","Corner Radius","Compact Layout","Text Deduplication · Lynkpin Toolbox","Lynkpin Toolbox","Text Deduplication","All Tools ↗","Company Homepage ↗","Simplified Chinese","Theme","Settings","Remove duplicate characters, letters, or symbols one by one, by default keeping only the first occurrence in the original order; you can also switch to removing duplicates by line or separated items. Supports ignoring case, full-width / half-width differences, spaces, line breaks, or leading and trailing whitespace, optionally keeping the last occurrence, keeping only unique characters, or sorting, and listing duplicates and their counts. All operations are completed offline in your browser, no data is uploaded.","Text Input","0 characters · 0 symbols","Deduplicate Now","Clear","Deduplication level","Character-by-character deduplication (each character / symbol)","Item deduplication (each line / separated item)","Separator","Line breaks (one item per line)","Whitespace (spaces/tabs)","Custom separator","Separator","Deduplication Method","Keep first occurrence","Keep last occurrence","Keep only unique items (remove duplicates)","Sort alphabetically after deduplication","Ignore Case","Remove leading and trailing whitespace","Treat full-width and half-width as the same","Ignore spaces and line breaks","Ignore empty items","Copy Result","Export.txt","Duplicate Details","Default character-by-character deduplication: each Chinese character, letter, punctuation, or Emoji counts as one character (Emoji and other surrogate pairs are not split), spaces and line breaks are also counted as characters; check \"Ignore spaces and line breaks\" if you do not want to keep them. \"Ignore case\" and \"Treat full-width and half-width as the same\" only affect whether it is considered duplicate; the output retains the original first occurrence. When switched to \"Item deduplication\", split by line / whitespace / custom delimiter. Dragging in a text file loads it directly, Ctrl Enter executes immediately.","Appearance Settings","Currently Active: Light","Light/Dark Theme","Follow System","Light","Dark","Theme Color","Automatically Derive Hover and Soft Background Colors","Cards and Controls","Reduce Padding and Card Spacing, Show More Tools on One Screen","Restore Default","Done","Current:","(Click to Switch","Currently Active:","Default appearance settings restored","Characters","Item(s)","Character","→ After deduplication","· Remove","· Duplicates","seed / kind / type","Show only the first","species, total","Duplicate types","Total","Text file loaded","0 items · 0 characters","The deduplication result has been copied to the clipboard","text-dedup.txt has been exported","Current: light (click to switch to dark)","Current: dark (click to switch to light)","Currently active: Dark","{0} Tools","{0}","{0} characters / {1} B","Total {0} sizes"],"ja":["Lynkpin Interactive Entertainment Information Technology Co., Ltd.","LYNKPIN GAME ロゴ","Lynkpin Toolbox ホーム","言語切り替え","テーマ切り替え（ライト / ダーク）","テーマ切り替え","外観設定を開く","重複を取り除きたいテキストを貼り付けます。デフォルトでは文字ごとに重複を削除します。テキストファイルをここにドラッグすることもできます…","例 , または ;","重複削除結果","設定を閉じる","テーマモード","プリセットテーマカラー","デフォルト","デフォルトテーマカラー","クラシックブルー","スカイブルー","ディープブルー","インディゴ","紫色","バイオレット","マゼンタ","ローズ","クリムゾン","赤色","オレンジ","アンバー","オリーブグリーン","緑色","エメラルド","青色","青緑","墨グレー","カスタムテーマ色ピッカー","カスタムテーマ色 HEX 値","角丸サイズ","コンパクトレイアウト","文字の重複を削除 · Lynkpin Toolbox","Lynkpin Toolbox","文字の重複を削除","すべてのツール ↗","会社ホームページ ↗","簡体字中国語","テーマ","設定","文字ごとに重複する文字、アルファベット、記号を取り除き、デフォルトでは元の順序で最初に出現した文字のみを保持します。行ごとや区切り項目ごとの重複削除に切り替えることも可能です。大文字小文字、全角半角の違い、空白や改行、前後の空白を無視することができ、最後に出現した文字を保持、唯一の文字のみ保持、並べ替えも選択可能です。重複文字および出現回数も表示されます。すべての操作はブラウザ内でオフラインで行われ、データはアップロードされません。","テキスト入力","0 文字 · 0 キャラクター","今すぐ重複削除","クリア","重複削除の粒度","文字ごとに重複削除（各文字 / キャラクター）","項目ごとに重複削除（各行 / 区切り項目）","区切り方法","改行（1行に1項目）","空白文字（スペース / タブ）","カスタム区切り文字","区切り文字","重複削除方法","最初の出現を保持","最後の出現を保持","唯一の項目のみを保持（重複しているものを削除）","重複削除後に辞書順で並べ替え","大小文字を無視","前後の空白を削除","全角・半角を同一視","空白と改行を無視","空項目を無視","結果をコピー",". txt をエクスポート","重複項目の詳細","デフォルトの文字ごとの重複削除：各漢字、アルファベット、句読点、絵文字を1文字としてカウントします（絵文字などのサロゲートペアは分割されません）。空白や改行も文字として保持されます。保持したくない場合は「空白と改行を無視」にチェックします。「大文字小文字を無視」「全角半角を同一視」は重複判定にのみ影響し、出力では最初に出現した元の書式を保持します。「項目ごとの重複削除」に切り替えると、行 / 空白 / カスタム区切りで分割されます。テキストファイルをドラッグすると直接読み込むことができ、Ctrl + Enter ですぐに実行されます。","外観設定","現在有効：ライト","テーマの明暗","システムに従う","ライト","ダーク","テーマカラー","ホバーと淡い背景色を自動生成","カードとコントロール","余白とカード間隔を縮小し、1画面でより多くのツールを表示","デフォルトに戻す","完了","現在：","（クリックで切替","現在有効：","デフォルトの外観設定に戻りました","文字","項目","文字","→ 重複削除後","· 削除","· 重複","種類","前","種類のみ表示、合計","種類の重複項目","合計","テキストファイルを読み込み済み","0 件 · 0 文字","重複排除の結果をクリップボードにコピー済み","text-dedup.txt にエクスポート済み","現在：ライト（クリックでダークに切り替え）","現在：ダーク（クリックでライトに切り替え）","現在有効：ダーク","{0} 個のツール","{0} 個","{0} 文字 / {1} B","合計 {0} 件のサイズ"],"ko":["Lynkpin Interactive Entertainment Information Technology Co., Ltd.","LYNKPIN GAME 로고","Lynkpin Toolbox 홈","언어 전환","테마 변경 (라이트 / 다크)","테마 변경","외관 설정 열기","중복 제거할 텍스트를 붙여넣으면 기본적으로 한 글자씩 중복을 제거합니다. 텍스트 파일을 여기로 드래그할 수도 있습니다…","예:, 또는;","중복 제거 결과","설정 닫기","테마 모드","사전 설정 테마 색상","기본","기본 테마 색상","클래식 블루","스카이 블루","딥 씨 블루","인디고","보라색","바이올렛","마젠타","로즈 레드","진홍색","빨간색","주황색","앰버","올리브 그린","녹색","에메랄드","청색","청벽","먹회색","사용자 정의 테마 색상 선택기","사용자 정의 테마 색상 HEX 값","둥근 모서리 크기","컴팩트 레이아웃","문자 중복 제거 · Lynkpin Toolbox","Lynkpin Toolbox","문자 중복 제거","모든 도구 ↗","회사 홈페이지 ↗","간체 중국어","테마","설정","중복되는 글자, 문자 또는 기호를 한 글자씩 제거하며 기본적으로 원래 순서대로 처음 나온 글자만 유지합니다. 줄별 / 구분 항목별 중복 제거로 전환할 수도 있습니다. 대소문자, 전각/반각 차이, 공백/줄바꿈 또는 앞뒤 공백 무시를 지원하며, 마지막 발생 글자를 유지하거나, 한 번만 나타나는 글자만 남기거나, 정렬할 수 있습니다. 중복 글자와 등장 횟수도 나열됩니다. 모두 로컬 브라우저 내에서 오프라인으로 처리되며, 데이터를 업로드하지 않습니다.","텍스트 입력","0 글자 · 0 문자","즉시 중복 제거","비우기","중복 제거 단위","글자별 중복 제거(각 글자/문자)","항목별 중복 제거(각 줄/구분 항목)","구분 방식","줄 바꿈(한 줄에 하나씩)","공백 문자(스페이스 / 탭)","사용자 정의 구분자","구분자","중복 제거 방식","처음 출현 유지","마지막 출현 유지","유일 항목만 유지(중복 항목 제거)","중복 제거 후 사전 순 정렬","대소문자 무시","앞뒤 공백 제거","전각/반각 동일하게 취급","공백 및 줄바꿈 무시","빈 항목 무시","결과 복사",".txt로 내보내기","중복 항목 세부 정보","기본 글자별 중복 제거: 각 한자, 문자, 구두점, 이모지(Emoji) 등을 한 문자로 계산하며(Eomji 등 서러게이트 페어는 분리되지 않음), 공백 및 줄바꿈도 문자로 유지됩니다. 유지하지 않으려면 \"공백 및 줄바꿈 무시\"를 선택하세요. \"대소문자 무시\" 및 \"전각/반각 동일시\"는 중복 판단에만 영향을 미치며, 출력은 처음 나온 원본 글자 형태를 유지합니다. \"항목별 중복 제거\"로 전환하면 줄 / 공백 / 사용자 지정 구분자로 나누어 처리합니다. 텍스트 파일을 드래그하여 즉시 로드 가능하며, Ctrl+Enter로 바로 실행할 수 있습니다.","외관 설정","현재 적용: 밝은 색","밝고 어두운 테마","시스템 따르기","밝은 색","어두운 색","테마 색상","자동으로 플로팅 및 부드러운 배경 색상 파생","카드 및 컨트롤","여백과 카드 간격 축소, 한 화면에 더 많은 도구 표시","기본값 복원","완료","현재:","(클릭하여 전환","현재 적용:","기본 외관 설정이 복원되었습니다","글자","항","문자","→ 중복 제거 후","· 제거","· 중복","종류","앞의","종류만 표시, 총","종류의 중복 항목","총","텍스트 파일이 로드되었습니다","0 항목 · 0 문자","중복 제거 결과가 클립보드에 복사되었습니다","text-dedup.txt로 내보내기 완료","현재: 라이트 (클릭하면 다크로 전환)","현재: 다크 (클릭하면 라이트로 전환)","현재 적용: 다크","{0}개 도구","{0}개","{0} 문자 / {1} B","총 {0}개 크기"],"fr":["Lynkpin Interactive Entertainment Information Technology Co., Ltd.","Logo LYNKPIN GAME","Accueil Lynkpin Toolbox","Changer de langue","Changer de thème (clair / sombre)","Changer de thème","Ouvrir les paramètres d'apparence","Collez le texte à dédupliquer, par défaut, les doublons sont supprimés caractère par caractère; vous pouvez également glisser un fichier texte ici…","Comme, ou;","Résultat de la déduplication","Fermer les paramètres","Mode de thème","Couleur de thème prédéfinie","Par défaut","Couleur de thème par défaut","Bleu classique","Bleu ciel","Bleu profond","Indigo","Violet","Violette","Fuchsia","Rose foncé","Rouge vif","Rouge","Orange","Ambre","Vert olive","Vert","Émeraude","Cyan","Turquoise","Gris encre","Sélecteur de couleur du thème personnalisé","Valeur HEX du thème personnalisé","Taille des angles arrondis","Disposition compacte","Suppression des doublons de texte · Lynkpin Toolbox","Lynkpin Toolbox","Suppression des doublons de texte","Tous les outils ↗","Page de l'entreprise ↗","Chinois simplifié","Thème","Paramètres","Supprimer les caractères, lettres ou symboles en double un par un, en conservant par défaut le premier caractère existant dans l'ordre original; vous pouvez aussi passer à la suppression par ligne / élément séparé. Prise en charge de l'ignorance de la casse, des différences entre pleine et demi-largeur, des espaces ou sauts de ligne, ou des espaces en début et fin de texte; options pour conserver la dernière occurrence, ne laisser que les caractères uniques ou trier, en listant également les caractères répétés et leur nombre d'apparitions. Tout est effectué hors ligne dans le navigateur, aucune donnée n'est téléchargée.","Entrée de texte","0 caractères · 0 caractères","Dédupliquer maintenant","Vider","Granularité de suppression des doublons","Suppression caractère par caractère (chaque caractère / lettre)","Suppression par élément (chaque ligne / élément séparé)","Mode de séparation","Sauts de ligne (une entrée par ligne)","Caractères d'espacement (espace / tabulation)","Séparateur personnalisé","Séparateur","Mode de déduplication","Conserver la première occurrence","Conserver la dernière occurrence","Ne conserver que les éléments uniques (supprimer les doublons)","Trier par ordre alphabétique après déduplication","Ignorer la casse","Supprimer les espaces au début et à la fin","Considérer les caractères plein/demi-largeur comme identiques","Ignorer les espaces et sauts de ligne","Ignorer les éléments vides","Copier le résultat","Exporter en.txt","Détails des doublons","Suppression par défaut caractère par caractère: chaque caractère chinois, lettre, ponctuation, emoji est compté comme un caractère (les paires de substitution emoji ne sont pas scindées), les espaces et sauts de ligne sont également conservés comme caractères, cochez « Ignorer les espaces et sauts de ligne » si vous ne voulez pas les conserver. « Ignorer la casse » et « Considérer pleine et demi-largeur comme identiques » affectent uniquement la détermination des doublons, la sortie conserve la forme originale du premier caractère rencontré. Passez à « Suppression par élément » pour découper par ligne / espace / séparateur personnalisé. Glisser un fichier texte permet de le charger directement, Ctrl Enter pour exécuter immédiatement.","Paramètres d'apparence","Actuel en vigueur: clair","Thème clair et foncé","Suivre le système","Clair","Sombre","Couleur du thème","Dériver automatiquement la couleur flottante et la couleur de fond douce","Cartes et contrôles","Réduire les marges et les espacements des cartes, montrer plus d'outils sur un écran","Restaurer par défaut","Terminé","Actuel:","(cliquez pour changer","Actuel en vigueur:","Réglages d'apparence par défaut rétablis","Caractère","Élément","caractère","→ Après suppression des doublons","· Retirer","· Dupliquer","Type","Afficher seulement les","types, sur un total de","éléments en double","Total","Fichier texte chargé","0 éléments · 0 caractères","Le résultat de la suppression des doublons a été copié dans le presse-papiers","Exporté vers text-dedup.txt","Actuel : clair (cliquer pour passer en sombre)","Actuel : sombre (cliquer pour passer en clair)","Actif actuellement: sombre","{0} outils","{0}","{0} caractères / {1} B","Total {0} tailles"],"de":["Lynkpin Interactive Entertainment Information Technology Co., Ltd.","LYNKPIN GAME Logo","Lynkpin Toolbox Startseite","Sprache wechseln","Thema wechseln (Hell/Dunkel)","Thema wechseln","Erscheinungseinstellungen öffnen","Fügen Sie den Text ein, dessen Duplikate entfernt werden sollen. Standardmäßig werden Duplikate pro Zeichen entfernt; Sie können auch Textdateien hierher ziehen…","Wie z. B., oder;","Duplizierte Ergebnisse","Einstellungen schließen","Themenmodus","Voreingestellte Themenfarbe","Standard","Standard-Themenfarbe","Klassisches Blau","Himmelblau","Tiefseeblau","Indigo","Lila","Veilchen","Magenta","Rosa","Karmesinrot","Rot","Orange","Bernstein","Olivgrün","Grün","Smaragd","Türkis","Türkisgrün","Tinten Grau","Benutzerdefinierter Themenfarbwähler","Benutzerdefinierte Themenfarbe HEX Wert","Eckenradius","Kompaktes Layout","Text duplizieren entfernen · Lynkpin Toolbox","Lynkpin Toolbox","Text duplizieren entfernen","Alle Werkzeuge ↗","Unternehmenshomepage ↗","Vereinfachtes Chinesisch","Thema","Einstellungen","Entfernen Sie wiederholte Zeichen, Buchstaben oder Symbole buchstabengetreu. Standardmäßig wird nur das erste Vorkommen jedes Zeichens in ursprünglicher Reihenfolge beibehalten; Sie können auch zwischen zeilenweise / durch Trennzeichen Duplikate entfernen wechseln. Unterstützt das Ignorieren von Groß-/Kleinschreibung, Voll-/Halbwinkelzeichen, Leerzeichen und Zeilenumbrüchen sowie führende und nachgestellte Leerzeichen. Optional können Sie das letzte Vorkommen beibehalten, nur einzigartige Zeichen beibehalten oder sortieren und die Wiederholungen mit Anzahl auflisten. Alles geschieht offline im Browser, ohne dass Daten hochgeladen werden.","Texteingabe","0 Zeichen · 0 Buchstaben","Jetzt duplizieren entfernen","Leeren","Duplikationsgrad","Zeichenweise Duplikate entfernen (jedes Zeichen/Buchstabe)","Elementweise Duplikate entfernen (jede Zeile / jedes Element)","Trennungsart","Zeilenumbruch (ein Eintrag pro Zeile)","Leerzeichen-Zeichen (Space / Tabulator)","Benutzerdefiniertes Trennzeichen","Trennzeichen","Duplizierungsmodus","Erstes Vorkommen behalten","Letztes Vorkommen behalten","Nur eindeutige Einträge behalten (doppelte entfernen)","Nach Duplizierung alphabetisch sortieren","Groß-/Kleinschreibung ignorieren","Führende und nachgestellte Leerzeichen entfernen","Voll- und Halbbreite als gleich betrachten","Leerzeichen und Zeilenumbrüche ignorieren","Leere Einträge ignorieren","Ergebnis kopieren","Als.txt exportieren","Details zu Duplikaten","Standardmäßig zeichenweise Duplikate entfernen: Jedes chinesische Zeichen, jeder Buchstabe, Satzzeichen, Emoji gilt als ein Zeichen (Emoji und andere Surrogate-Paare werden nicht aufgespalten). Auch Leerzeichen und Zeilenumbrüche werden als Zeichen beibehalten; wenn Sie sie nicht behalten möchten, aktivieren Sie „Leerzeichen und Zeilenumbrüche ignorieren“. „Groß-/Kleinschreibung ignorieren“ und „Voll-/Halbwinkelzeichen als gleich behandeln“ beeinflussen nur, ob es als Duplikat gewertet wird. Die Ausgabe behält die ursprüngliche Schreibweise des ersten Vorkommens bei. Wenn Sie auf „Elementweise Duplikate entfernen“ wechseln, werden die Elemente nach Zeilen / Leerzeichen / benutzerdefiniertem Trennzeichen aufgeteilt. Sie können Textdateien hineinziehen, um sie direkt zu laden, und mit Ctrl+Enter sofort ausführen.","Aussehen-Einstellungen","Aktuell aktiv: Hell","Heller/Dunkler Modus","System folgen","Hell","Dunkel","Themenfarbe","Schwebende und weiche Hintergrundfarben automatisch ableiten","Karten und Steuerelemente","Abstand zwischen Karten und Rändern verkleinern, um mehr Werkzeuge auf einer Seite anzuzeigen","Standardeinstellungen wiederherstellen","Fertig","Aktuell:","(Zum Wechseln klicken","Aktuell aktiv:","Die Standardeinstellungen wurden wiederhergestellt","Zeichen","Punkt","Zeichen","→ Nach der Duplikatentfernung","· Entfernen","· Wiederholungen","Sorten","Nur die ersten anzeigen","Sorten, insgesamt","Doppelte Einträge","Insgesamt","Textdatei geladen","0 Einträge · 0 Zeichen","Dedup-Ergebnis wurde in die Zwischenablage kopiert","Exportiert als text-dedup.txt","Aktuell: hell (klicken für dunkel)","Aktuell: dunkel (klicken für hell)","Aktuell aktiv: Dunkel","{0} Werkzeuge","{0}","{0} Zeichen / {1} B","Insgesamt {0} Größen"],"es":["Lynkpin Interactive Entertainment Information Technology Co., Ltd.","Logotipo de LYNKPIN GAME","Inicio de Lynkpin Toolbox","Cambiar idioma","Cambiar tema (claro / oscuro)","Cambiar tema","Abrir configuración de apariencia","Pegue el texto que desea deduplicar, por defecto eliminará duplicados carácter por carácter; también se puede arrastrar un archivo de texto aquí…","como, o;","Resultado de desduplicación","Cerrar configuración","Modo tema","Color de tema predefinido","Predeterminado","Color de tema predeterminado","Azul clásico","Azul cielo","Azul profundo del mar","añil","morado","violeta","magenta","fucsia","Escarlata","rojo","naranja","ámbar","Verde oliva","verde","jade","Azul verdoso","Turquesa","Gris tinta","Selector de color de tema personalizado","Valor HEX del color de tema personalizado","Tamaño del radio","Diseño compacto","Eliminación de duplicados de texto · Lynkpin Toolbox","Lynkpin Toolbox","Eliminación de duplicados de texto","Todas las herramientas ↗","Página principal de la empresa ↗","Chino simplificado","Tema","Configuración","Eliminar letra por letra los caracteres, letras o símbolos duplicados, por defecto conservar solamente la primera aparición de cada carácter; también se puede cambiar para eliminar duplicados por línea / por elementos separados. Se admite ignorar mayúsculas y minúsculas, diferencias entre ancho completo / medio ancho, espacios o saltos de línea o espacios en blanco al inicio y al final, con opción de conservar la última aparición, dejar solo caracteres únicos o ordenar, y listar los caracteres duplicados con el número de veces que aparecen. Todo se realiza de manera local en el navegador, sin subir ningún dato.","Entrada de texto","0 caracteres · 0 letras","Eliminar duplicados ahora","Vaciar","Grado de deduplicación","Deduplicación letra por letra (cada carácter / letra)","Deduplicación por elemento (cada línea / elemento separado)","Modo de separación","Salto de línea (un elemento por línea)","Caracteres en blanco (espacio / tabulación)","Separador personalizado","Separador","Método de eliminación de duplicados","Conservar la primera aparición","Conservar la última aparición","Dejar solo elementos únicos (eliminar duplicados)","Ordenar alfabéticamente después de eliminar duplicados","Ignorar mayúsculas","Eliminar espacios al inicio y al final","Tratar ancho completo y medio como iguales","Ignorar espacios y saltos de línea","Ignorar elementos vacíos","Copiar resultado","Exportar.txt","Detalles de duplicados","Deduplicación letra por letra por defecto: cada carácter chino, letra, signo de puntuación o emoji se cuenta como un carácter (los pares sustitutos de emoji no se dividirán), los espacios y saltos de línea también se conservan como caracteres; si no desea conservarlos, marque \"Ignorar espacios y saltos de línea\". \"Ignorar mayúsculas y minúsculas\" y \"Tratar ancho completo y medio ancho como iguales\" solo afectan a si se considera duplicado, la salida conserva la forma original de la primera aparición. Al cambiar a \"Deduplicación por elemento\", se divide por línea / por espacios / por separador personalizado. Arrastrando un archivo de texto se puede cargar directamente, Ctrl Enter ejecuta inmediatamente.","Configuración de apariencia","Actualmente activo: Claro","Tema claro/oscuro","Seguir al sistema","Claro","Oscuro","Color del tema","Derivar automáticamente color flotante y color suave","Tarjetas y controles","Reducir el espacio en blanco y el espacio entre tarjetas, mostrar más herramientas en una pantalla","Restaurar predeterminado","Completo","Actual:","(Haz clic para cambiar","Actualmente activo:","Se han restaurado los ajustes de apariencia predeterminados","Caracteres","Elemento","carácter","→ Después de deduplicar","· Eliminar","· Duplicados","Tipo","Mostrar solo los primeros","Tipos, total de","Elementos duplicados","Total","Archivo de texto cargado","0 elementos · 0 caracteres","El resultado de la eliminación de duplicados se ha copiado al portapapeles","Exportado a text-dedup.txt","Actual: claro (clic para cambiar a oscuro)","Actual: oscuro (clic para cambiar a claro)","Actualmente activo: oscuro","{0} herramientas","{0}","{0} caracteres / {1} B","Total {0} tamaños"],"pt":["Lynkpin Interactive Entertainment Information Technology Co., Ltd.","Logotipo da LYNKPIN GAME","Início do Lynkpin Toolbox","Alterar idioma","Alternar tema (claro / escuro)","Alternar tema","Abrir configurações de aparência","Cole o texto a ser deduplicado, por padrão remove duplicatas por caractere; também é possível arrastar arquivos de texto aqui...","como, ou;","Resultado da deduplicação","Fechar configurações","Modo de tema","Cores de tema predefinidas","Padrão","Cor de tema padrão","Azul clássico","Azul céu","Azul profundo","Índigo","Roxo","Violeta","Magenta","Rosa","Vermelho escuro","Vermelho","Laranja","Âmbar","Verde oliva","Verde","Esmeralda","Azul","Verde-azulado","Cinza escuro","Seletor de cor do tema personalizado","Valor HEX da cor do tema personalizado","Tamanho do canto arredondado","Layout compacto","Remoção de textos duplicados · Lynkpin Toolbox","Lynkpin Toolbox","Remoção de textos duplicados","Todas as ferramentas ↗","Página inicial da empresa ↗","Chinês Simplificado","Tema","Configurações","Remova repetidamente os caracteres, letras ou símbolos, por padrão mantém apenas a primeira ocorrência na ordem original; também é possível alternar para remover duplicatas por linha / item separado. Suporta ignorar maiúsculas/minúsculas, diferença entre largura total/meia largura, espaços e quebras de linha ou espaços em branco nas extremidades, opção para manter a última ocorrência, manter apenas caracteres únicos ou ordenar, e listar caracteres duplicados e suas ocorrências. Todo o processo é realizado offline no navegador, sem enviar nenhum dado.","Entrada de texto","0 caracteres · 0 símbolos","Deduplicar agora","Limpar","Nível de deduplicação","Deduplicação por caractere (cada caractere / símbolo)","Deduplicação por item (cada linha / item separado)","Modo de separação","Quebra de linha (um item por linha)","Caractere de espaço (espaço/tabulação)","Separador personalizado","Separador","Modo de deduplicação","Manter a primeira ocorrência","Manter a última ocorrência","Manter apenas itens únicos (remover duplicados)","Classificar por ordem alfabética após deduplicar","Ignorar maiúsculas/minúsculas","Remover espaços em branco nas extremidades","Tratar largura total e meia-largura como iguais","Ignorar espaços e quebras de linha","Ignorar itens vazios","Copiar resultado","Exportar.txt","Detalhes das duplicatas","Deduplicação padrão por caractere: cada caractere chinês, letra, pontuação, emoji conta como um caractere (emojis e outros pares substitutos não serão quebrados), espaços e quebras de linha também são contados como caracteres; para não manter, marque \"Ignorar espaços e quebras de linha\". \"Ignorar maiúsculas e minúsculas\" e \"tratar largura total e meia largura como iguais\" afetam apenas se é considerado duplicado, a saída mantém a forma original da primeira ocorrência. Ao mudar para \"Deduplicação por item\", o texto é dividido por linha / espaços em branco / separadores personalizados. Arquivos de texto podem ser arrastados para carregar diretamente, Ctrl Enter executa imediatamente.","Configurações de aparência","Ativo atualmente: Claro","Tema claro e escuro","Seguir o sistema","Claro","Escuro","Cor do tema","Gerar automaticamente cor de destaque e fundo suave","Cartões e controles","Reduzir margens e espaçamento entre cartões, mostrar mais ferramentas em uma tela","Restaurar padrão","Concluído","Atual:","(clique para alternar","Ativo atualmente:","As configurações de aparência foram restauradas para o padrão","Caracteres","Itens","Caracteres","→ Após deduplicação","· Remover","· Duplicados","Tipos","Apenas mostrar os primeiros","Tipos, de um total de","Itens duplicados","Total","Arquivo de texto carregado","0 itens · 0 caracteres","Resultado da remoção de duplicatas copiado para a área de transferência","Exportado para text-dedup.txt","Atual: claro (clique para mudar para escuro)","Atual: escuro (clique para mudar para claro)","Atualmente ativo: Escuro","{0} ferramentas","{0} unidades","{0} caracteres / {1} B","Total de {0} tamanhos"],"it":["Lynkpin Interactive Entertainment Information Technology Co., Ltd.","Logo LYNKPIN GAME","Home di Lynkpin Toolbox","Cambia lingua","Cambia tema (chiaro / scuro)","Cambia tema","Apri impostazioni aspetto","Incolla il testo da deduplicare, per impostazione predefinita rimuove i duplicati carattere per carattere; è anche possibile trascinare qui un file di testo…","come, o;","Risultato rimozione duplicati","Chiudi impostazioni","Modalità tema","Colori tema preimpostati","Predefinito","Colore tema predefinito","Blu classico","Blu cielo","Blu profondo","Indaco","Viola","Violetto","Fucsia","Rosa acceso","Rosso intenso","Rosso","Arancione","Ambra","Verde oliva","Verde","Smeraldo","Ciano","Blu-verde","Grigio inchiostro","Selettore colore tema personalizzato","Valore HEX del tema personalizzato","Dimensione angolo arrotondato","Layout compatto","Rimozione duplicati di testi · Lynkpin Toolbox","Lynkpin Toolbox","Rimozione duplicati di testi","Tutti gli strumenti ↗","Pagina aziendale ↗","Cinese semplificato","Tema","Impostazioni","Rimuovere letteralmente caratteri, lettere o simboli duplicati, per impostazione predefinita mantiene solo il primo carattere apparso nell'ordine originale; si può anche passare alla rimozione dei duplicati per riga / elemento. Supporta l'ignorare maiuscole e minuscole, differenze tra caratteri a larghezza piena / mezza larghezza, spazi o ritorni a capo, spazi iniziali e finali; opzionalmente mantenere l'ultima occorrenza, lasciare solo caratteri unici o ordinare, e elencare i duplicati e il numero di occorrenze. Tutto viene eseguito offline nel browser locale, senza caricare alcun dato.","Input testo","0 caratteri · 0 simboli","Rimuovi duplicati subito","Svuota","Granularità della deduplicazione","Deduplicazione carattere per carattere (ogni carattere / lettera)","Deduplicazione per voce (ogni riga / elemento)","Metodo di separazione","Interruzione di riga (una voce per riga)","Caratteri bianchi (spazio / tabulazione)","Separatore personalizzato","Separatore","Metodo di deduplicazione","Mantieni la prima occorrenza","Mantieni l'ultima occorrenza","Mantieni solo voci uniche (rimuovi quelle duplicate)","Ordina per ordine lessicografico dopo la deduplicazione","Ignora maiuscole/minuscole","Rimuovere spazi iniziali e finali","Tratta caratteri a piena larghezza e mezzi caratteri come uguali","Ignorare spazi e ritorni a capo","Ignora voci vuote","Copia risultato","Esporta.txt","Dettagli duplicati","Deduplicazione predefinita carattere per carattere: ogni carattere cinese, lettera, punteggiatura, Emoji è considerato un carattere (gli Emoji e altri surrogate pair non verranno divisi), spazi e ritorni a capo sono considerati caratteri e mantenuti; per non mantenerli selezionare \"Ignorare spazi e ritorni a capo\". \"Ignorare maiuscole e minuscole\" e \"Considerare uguali larghezza piena e mezza larghezza\" influenzano solo se viene considerato duplicato, l'output mantiene la scrittura originale della prima apparizione. Passando a \"Deduplicazione per voce\" si divide per riga / spazi / separatore personalizzato. Trascinando un file di testo viene caricato direttamente, Ctrl+Invio esegue immediatamente.","Impostazioni aspetto","Attivo corrente: Chiaro","Tema chiaro o scuro","Segui il sistema","Chiaro","Scuro","Colore tema","Genera automaticamente colore hover e colore di sfondo morbido","Schede e controlli","Riduci spazi bianchi e distanza tra le schede, mostra più strumenti a schermo","Ripristina predefinito","Completa","Corrente:","(Clicca per cambiare","Attivo corrente:","Impostazioni dell'aspetto predefinito ripristinate","Carattere","Elemento","carattere","→ Dopo deduplicazione","· Rimuovere","· Duplicati","Tipo","Mostra solo i primi","Tipo, totale","voci duplicate","Totale","File di testo caricato","0 voci · 0 caratteri","Il risultato della rimozione dei duplicati è stato copiato negli appunti","Esportato in text-dedup.txt","Attuale: chiaro (clicca per passare a scuro)","Attuale: scuro (clicca per passare a chiaro)","Attualmente attivo: scuro","{0} strumenti","{0}","{0} caratteri / {1} B","Totale {0} dimensioni"],"ru":["Lynkpin Interactive Entertainment Information Technology Co., Ltd.","Логотип LYNKPIN GAME","Главная Lynkpin Toolbox","Сменить язык","Переключить тему (светлая / тёмная)","Переключить тему","Открыть настройки внешнего вида","Вставьте текст для удаления дубликатов, по умолчанию удаляются повторяющиеся символы по одному; также можно перетащить сюда текстовый файл…","например, или;","Результат удаления дубликатов","Закрыть настройки","Режим темы","Предустановленные цвета темы","По умолчанию","Цвет темы по умолчанию","Классический синий","Небесно-голубой","Глубокий синий","Индиго","Фиолетовый","Фиалковый","Маджента","Розовый","Алый","Красный","Оранжевый","Янтарный","Оливково-зелёный","Зелёный","Изумрудный","Голубой","Бирюзовый","Темно-серый","Настраиваемый выбор цвета темы","HEX значение настраиваемого цвета темы","Размер скругления углов","Компактная компоновка","Удаление дубликатов текста · Lynkpin Toolbox","Lynkpin Toolbox","Удаление дубликатов текста","Все инструменты ↗","Главная страница компании ↗","Упрощённый китайский","Тема","Настройки","По буквам удалять повторяющиеся символы, буквы или знаки, по умолчанию сохраняется только первый встреченный символ; также можно переключаться на удаление дубликатов по строкам / разделителям. Поддерживается игнорирование регистра, различий между полной и половинной шириной символов, пробелов и переносов, либо пробелов в начале и конце, можно выбрать сохранение последнего вхождения, оставить только уникальные символы или отсортировать, а также отображать повторяющиеся символы и количество их появлений. Всё выполняется оффлайн в браузере, данные не загружаются.","Ввод текста","0 символов · 0 знаков","Удалить дубликаты сейчас","Очистить","Гранулярность удаления дубликатов","Удаление дубликатов по буквам (каждый символ / буква)","Удаление дубликатов по элементам (каждая строка / разделитель)","Способ разделения","Перенос строки (по одному элементу на строку)","Пробельные символы (пробел / табуляция)","Пользовательский разделитель","Разделитель","Метод удаления дубликатов","Сохранить первое вхождение","Сохранить последнее вхождение","Оставить только уникальные элементы (удалить повторяющиеся)","Отсортировать после удаления дубликатов","Игнорировать регистр","Удалить пробелы в начале и конце","Считать полноширинные и полуширинные символы одинаковыми","Игнорировать пробелы и переносы строк","Игнорировать пустые элементы","Скопировать результат","Экспорт.txt","Детали повторов","По умолчанию удаление дубликатов по буквам: каждый китайский иероглиф, буква, пунктуация, Emoji считается отдельным символом (Emoji и другие суррогатные пары не разрываются), пробелы и переносы также учитываются как символы, если не хотите их сохранять, отметьте «Игнорировать пробелы и переносы». Опции «Игнорировать регистр» и «Рассматривать полную и половинную ширину как одинаковые» влияют только на распознавание дубликатов, выход сохраняет первый встреченный вариант написания. После переключения на «Удаление дубликатов по элементам» текст разбивается по строкам / пробелам / пользовательскому разделителю. Перетащите текстовый файл для прямой загрузки, Ctrl+Enter выполнит сразу.","Настройки внешнего вида","Текущее: светлая тема","Светлая/темная тема","Следовать системе","Светлая","Темная","Цвет темы","Автоматически создавать цвета при наведении и мягкие цвета фона","Карточки и элементы управления","Уменьшить отступы и расстояние между карточками, чтобы разместить больше инструментов на одном экране","Восстановить по умолчанию","Готово","Текущее:","(нажмите для переключения","Текущее:","Восстановлены настройки внешнего вида по умолчанию","Символы","Элементы","символ","→ После удаления дубликатов","· Удалить","· Дубликаты","Тип","Показывать только первые","Типов, всего","Дубликатов","Всего","Файл текста загружен","0 элементов · 0 символов","Результат удаления дубликатов скопирован в буфер обмена","Экспортировано в text-dedup.txt","Сейчас: светлая (нажмите, чтобы переключить на тёмную)","Сейчас: тёмная (нажмите, чтобы переключить на светлую)","В данный момент активно: тёмная","{0} инструментов","{0} штук","{0} символов / {1} B","Всего {0} размеров"],"uk":["Lynkpin Interactive Entertainment Information Technology Co., Ltd.","Логотип LYNKPIN GAME","Головна Lynkpin Toolbox","Змінити мову","Змінити тему (світла / темна)","Змінити тему","Відкрити налаштування зовнішнього вигляду","Вставте текст для видалення повторів, за замовчуванням видаляються повтори по одному символу; також можна перетягнути текстовий файл сюди…","наприклад, або;","Результат видалення дублікатів","Закрити налаштування","Режим теми","Попередньо встановлені кольори теми","За замовчуванням","Колір теми за замовчуванням","Класичний синій","Небесно-блакитний","Темно-синій","Індиго","Фіолетовий","Фіалковий","Малиновий","Рожевий","Яскраво-червоний","Червоний","Помаранчевий","бурштиновий","Оливково-зелений","Зелений","Смарагдовий","Блакитний","Тіффані","Темно-сірий","Вибір кольору теми користувача","HEX-значення кольору теми користувача","Розмір заокруглення","Компактне розташування","Видалення дублікатів тексту · Lynkpin Toolbox","Lynkpin Toolbox","Видалення дублікатів тексту","Усі інструменти ↗","Головна сторінка компанії ↗","Спрощена китайська","Тема","Налаштування","Покроково видаляйте повторювані символи, літери або знаки, за замовчуванням зберігається лише перший символ у оригінальному порядку; також можна перемикати на видалення повторів за рядками / роздільними елементами. Підтримується ігнорування регістру, повних / напівширинних символів, пробілів і переносів рядків або початкових/кінцевих пробілів, можна зберегти останній символ, залишити лише унікальні символи або сортувати, а також перерахувати повтори та кількість їх появи. Все виконується локально в браузері, без завантаження будь-яких даних.","Введення тексту","0 символів · 0 знаків","Видалити дублікати зараз","Очистити","Гранулярність видалення повторів","Покрокове видалення повторів (кожен символ / знак)","Видалення повторів за елементами (кожен рядок / розділений елемент)","Спосіб розділення","Перенос рядка (по одному елементу на рядок)","Пробіли (пробіли / табуляції)","Власний роздільник","Роздільник","Спосіб видалення дублікатів","Зберегти перше входження","Зберегти останнє входження","Залишити тільки унікальні елементи (видалити всі повтори)","Після видалення сортувати за алфавітом","Ігнорувати регістр","Видалити пробіли на початку і в кінці","Вважати повноширинні та напівширинні символи однаковими","Ігнорувати пробіли та переноси рядка","Ігнорувати порожні елементи","Копіювати результат","Експорт.txt","Деталі повторів","За замовчуванням покрокове видалення повторів: кожен китайський ієрогліф, літера, знак пунктуації, Emoji вважається окремим символом (Emoji та інші сурогатні пари не розділяються), пробіли та переноси рядків також враховуються як символи; якщо не хочете зберігати — позначте «Ігнорувати пробіли та переноси рядка». Параметри «Ігнорувати регістр», «Повні та напівширинні символи вважаються однаковими» впливають лише на визначення повторів, вихід зберігає перше зустрічене написання. Переключившись на «Видалення повторів за елементами», дані розбиваються за рядками / пробілами / користувацьким роздільником. Перетягнувши текстовий файл, його можна завантажити безпосередньо, Ctrl Enter — миттєве виконання.","Налаштування зовнішнього вигляду","Поточне застосування: світла тема","Темна і світла тема","Слідувати системі","Світла","Темна","Колір теми","Автоматичне виведення колірного ефекту при наведенні та м’який фон","Карти та елементи управління","Зменшити поля та відстань між картками, щоб показати більше інструментів на одному екрані","Відновити стандартні налаштування","Завершити","Поточне:","(клік для перемикання","Поточне застосування:","Відновлено налаштування зовнішнього вигляду за замовчуванням","Символ","пункт","Характер","→ Після видалення повторів","· Видалити","· Повторюється","Види","Показати лише перші","види, всього","повторюваних елементів","Всього","Текстовий файл завантажено","0 елементів · 0 символів","Результат видалення дублікатів скопійовано в буфер обміну","Експортовано в text-dedup.txt","Зараз: світла (натисніть, щоб перемкнути на темну)","Зараз: темна (натисніть, щоб перемкнути на світлу)","Зараз активний: темний","{0} інструментів","{0} штук","{0} символів / {1} B","Всього {0} розмірів"],"th":["Lynkpin Interactive Entertainment Information Technology Co., Ltd.","โลโก้ LYNKPIN GAME","หน้าแรก Lynkpin Toolbox","สลับภาษา","สลับธีม (สว่าง / มืด)","สลับธีม","เปิดการตั้งค่าลักษณะ","วางข้อความที่ต้องการลบซ้ำ โดยค่าเริ่มต้นจะลบซ้ำทีละตัวอักษร; หรือสามารถลากไฟล์ข้อความมาที่นี่…","เช่น, หรือ;","ผลลัพธ์การลบซ้ำ","ปิดการตั้งค่า","โหมดธีม","สีธีมที่ตั้งล่วงหน้า","ค่าเริ่มต้น","สีธีมเริ่มต้น","สีน้ำเงินคลาสสิก","สีน้ำเงินท้องฟ้า","สีน้ำเงินเข้ม","สีน้ำเงินคราม","สีม่วง","สีม่วงอ่อน","สีม่วงแดง","สีแดงกุหลาบ","สีแดงสด","สีแดง","สีส้ม","สีอำพัน","สีเขียวมะกอก","สีเขียว","สีมรกต","สีน้ำเงิน","สีฟ้าอมเขียว","สีเทาเข้ม","ตัวเลือกสีธีมกำหนดเอง","ค่า HEX ของสีธีมกำหนดเอง","ขนาดมุมโค้ง","เค้าโครงแบบกระชับ","การลบข้อความซ้ำ · Lynkpin Toolbox","Lynkpin Toolbox","การลบข้อความซ้ำ","เครื่องมือทั้งหมด ↗","หน้าแรกของบริษัท ↗","จีนตัวย่อ","ธีม","การตั้งค่า","ลบตัวอักษร ตัวอักษรซ้ำ หรือสัญลักษณ์ทีละตัว โดยค่าเริ่มต้นจะเก็บเพียงครั้งแรกที่ปรากฏตามลำดับเดิม; สามารถเปลี่ยนเป็นลบซ้ำตามบรรทัด / รายการแยกได้ รองรับการละเว้นตัวพิมพ์ใหญ่-เล็ก ความแตกต่างระหว่างฟูลไหวง / ฮาล์ฟไหวง ช่องว่าง การขึ้นบรรทัด หรือช่องว่างต้น-ท้าย ตัวเลือกเก็บครั้งสุดท้าย เก็บเฉพาะตัวที่ไม่ซ้ำ หรือจัดเรียง และแสดงรายการตัวซ้ำพร้อมจำนวนครั้งทั้งหมด ทำทุกอย่างในเบราว์เซอร์บนเครื่องโดยออฟไลน์ ไม่อัปโหลดข้อมูลใด ๆ","การป้อนข้อความ","0 ตัวอักษร · 0 ตัวอักษร","ลบซ้ำทันที","ล้างทั้งหมด","ความละเอียดในการลบข้อมูลที่ซ้ำ","ลบซ้ำตัวอักษรทีละตัว (แต่ละตัวอักษร/ตัวอักษร)","ลบรายการซ้ำตามรายการ (แต่ละบรรทัด / รายการที่แยกด้วยเครื่องหมาย /)","วิธีการแยก","ขึ้นบรรทัดใหม่ (แต่ละบรรทัด 1 รายการ)","อักขระว่าง (ช่องว่าง / แท็บ)","ตัวคั่นที่กำหนดเอง","ตัวคั่น","วิธีการลบข้อมูลซ้ำ","เก็บการปรากฏครั้งแรก","เก็บการปรากฏครั้งสุดท้าย","เก็บเฉพาะรายการที่ไม่ซ้ำ (ลบรายการที่ซ้ำกัน)","หลังจากลบค่าที่ซ้ำกันแล้ว ให้จัดเรียงตามลำดับตัวอักษร","ไม่สนใจตัวพิมพ์ใหญ่-เล็ก","ลบช่องว่างที่ต้นและท้าย","ตัวเต็มตัวครึ่งถือว่าเหมือนกัน","ละเว้นช่องว่างและการขึ้นบรรทัดใหม่","ละเว้นค่าที่ว่าง","คัดลอกผลลัพธ์","ส่งออก.txt","รายละเอียดรายการซ้ำ","การลบซ้ำตามตัวอักษรโดยค่าเริ่มต้น: แต่ละอักษรจีน ตัวอักษร ตัวอักษรเครื่องหมายวรรคตอน และอีโมจิจะถูกนับเป็นตัวอักษรหนึ่งตัว (อีโมจิและคู่ตัวแทนจะไม่ถูกแยก) เว้นวรรคและขึ้นบรรทัดใหม่ก็จะถูกเก็บเป็นตัวอักษรเช่นกัน หากไม่ต้องการเก็บสามารถเลือก \"ละเว้นเว้นวรรคและขึ้นบรรทัดใหม่\" \"ละเว้นตัวพิมพ์ใหญ่-เล็ก\" และ \"เต็มมุมและครึ่งมุมถือว่าเหมือนกัน\" มีผลแค่ต่อการตรวจสอบซ้ำ โดยผลลัพธ์จะเก็บรูปแบบเดิมครั้งแรกไว้ เมื่อสลับไปที่ \"ลบซ้ำตามรายการ\" จะแยกตามบรรทัด / เว้นวรรค / ตัวคั่นที่กำหนดเอง ลากไฟล์ข้อความเข้ามาจะโหลดได้ทันที กด Ctrl Enter ดำเนินการทันที","การตั้งค่าหน้าตา","ใช้งานปัจจุบัน: สีอ่อน","ธีมเข้ม-อ่อน","ตามระบบ","สีอ่อน","สีเข้ม","สีธีม","สร้างสีลอยและสีพื้นอ่อนโดยอัตโนมัติ","การ์ดและเครื่องควบคุม","ลดช่องว่างและระยะระหว่างการ์ด แสดงเครื่องมือมากขึ้นในหน้าจอเดียว","คืนค่าเริ่มต้น","เสร็จสิ้น","ปัจจุบัน:","(คลิกเพื่อสลับ","ใช้งานปัจจุบัน:","ได้คืนค่าเป็นการตั้งค่ารูปลักษณ์เริ่มต้นแล้ว","ตัวอักษร","รายการ","ลักษณะนิสัย","→ หลังจากลบรายการซ้ำ","· ลบออก","· ทำซ้ำ","ชนิด","แสดงเฉพาะ","ชนิด, รวม","ชนิดซ้ำ","รวม","ไฟล์ข้อความถูกโหลดแล้ว","0 รายการ · 0 ตัวอักษร","ผลลัพธ์การลบซ้ำถูกคัดลอกไปยังคลิปบอร์ดแล้ว","ถูกส่งออกเป็น text-dedup.txt","ปัจจุบัน: สว่าง (คลิกเพื่อสลับเป็นมืด)","ปัจจุบัน: มืด (คลิกเพื่อสลับเป็นสว่าง)","กำลังใช้งาน: โหมดมืด","{0} เครื่องมือ","{0} รายการ","{0} ตัวอักษร / {1} B","รวม {0} ขนาด"],"vi":["Lynkpin Interactive Entertainment Information Technology Co., Ltd.","Logo LYNKPIN GAME","Trang chủ Lynkpin Toolbox","Chuyển ngôn ngữ","Chuyển chủ đề (Sáng / Tối)","Chuyển chủ đề","Mở cài đặt giao diện","Dán văn bản cần loại bỏ trùng lặp, mặc định loại bỏ từng ký tự; cũng có thể kéo thả tệp văn bản vào đây…","Như, hoặc;","Kết quả loại bỏ trùng lặp","Đóng cài đặt","Chế độ chủ đề","Màu chủ đề mặc định","Mặc định","Màu chủ đề mặc định","Xanh lam cổ điển","Xanh da trời","Xanh biển sâu","Chàm","Tím","Tím nhạt","Hồng đỏ","Hồng đậm","Đỏ tươi","Đỏ","Cam","Hổ phách","Xanh ô liu","Xanh lá","Ngọc lục bảo","Xanh lam","Xanh lam ngọc","Xám mực","Bộ chọn màu chủ đề tùy chỉnh","Giá trị HEX màu chủ đề tùy chỉnh","Kích thước bo góc","Bố cục gọn gàng","Loại bỏ văn bản trùng lặp · Lynkpin Toolbox","Lynkpin Toolbox","Loại bỏ văn bản trùng lặp","Tất cả công cụ ↗","Trang chủ công ty ↗","Tiếng Trung giản thể","Chủ đề","Cài đặt","Loại bỏ các chữ, chữ cái hoặc ký hiệu trùng lặp từng chữ, mặc định giữ lần xuất hiện đầu tiên theo thứ tự ban đầu; cũng có thể chuyển sang loại bỏ trùng lặp theo dòng / mục phân tách. Hỗ trợ bỏ qua phân biệt chữ hoa/ chữ thường, khác biệt toàn/ bán góc, khoảng trắng xuống dòng hoặc khoảng trắng đầu cuối, có thể chọn giữ lần xuất hiện cuối, chỉ giữ ký tự duy nhất hoặc sắp xếp, và liệt kê ký tự trùng lặp cùng số lần xuất hiện. Tất cả thực hiện ngoại tuyến trên trình duyệt, không tải lên bất kỳ dữ liệu nào.","Nhập văn bản","0 chữ · 0 ký tự","Loại bỏ trùng lặp ngay","Xóa tất cả","Mức độ loại trùng","Loại trùng từng chữ (mỗi chữ / ký tự)","Loại trùng theo mục (mỗi dòng / mục phân tách)","Phương thức phân tách","Xuống dòng (mỗi dòng một mục)","Ký tự trắng (dấu cách / tab)","Ký tự phân cách tùy chỉnh","Ký tự phân cách","Cách loại bỏ trùng lặp","Giữ lần xuất hiện đầu tiên","Giữ lần xuất hiện cuối cùng","Chỉ giữ mục duy nhất (loại bỏ các mục trùng lặp)","Sau khi loại bỏ trùng lặp, sắp xếp theo thứ tự từ điển","Bỏ qua chữ hoa/thường","Loại bỏ khoảng trắng đầu cuối","Xem toàn/ nửa chiều rộng là giống nhau","Bỏ qua khoảng trắng và xuống dòng","Bỏ qua mục trống","Sao chép kết quả","Xuất.txt","Chi tiết mục trùng lặp","Mặc định loại trùng từng chữ: mỗi chữ Hán, chữ cái, dấu câu, Emoji tính là một ký tự (Emoji và các ký tự surrogate không bị tách ra), khoảng trắng và xuống dòng cũng được giữ, nếu không muốn giữ có thể chọn “Bỏ qua khoảng trắng và xuống dòng”. “Bỏ qua phân biệt chữ hoa chữ thường” và “Xem toàn/ bán góc như nhau” chỉ ảnh hưởng việc xác định trùng lặp, đầu ra giữ nguyên cách viết xuất hiện lần đầu. Chuyển sang “Loại trùng theo mục” sẽ tách theo dòng / khoảng trắng / ký tự phân tách tự định nghĩa. Kéo thả tệp văn bản có thể tải trực tiếp, Ctrl Enter thực hiện ngay.","Cài đặt giao diện","Hiện áp dụng: Sáng","Chủ đề sáng - tối","Theo hệ thống","Sáng","Tối","Màu chủ đề","Tự động sinh màu nổi khi di chuột và màu nền mềm","Thẻ và công cụ","Thu nhỏ khoảng trống và khoảng cách giữa các thẻ, hiển thị nhiều công cụ hơn trên một màn hình","Khôi phục mặc định","Hoàn tất","Hiện tại:","(nhấp để chuyển đổi","Hiện áp dụng:","Đã khôi phục cài đặt giao diện mặc định","Chữ","mục","Ký tự","→ Sau khi loại trùng","· Loại bỏ","· Trùng lặp","Loại","Chỉ hiển thị trước","Loại, tổng cộng","Mục trùng lặp","Tổng cộng","Đã tải tệp văn bản","0 mục · 0 ký tự","Kết quả loại trùng đã được sao chép vào bảng tạm","Đã xuất text-dedup.txt","Hiện tại: sáng (nhấp để chuyển sang tối)","Hiện tại: tối (nhấp để chuyển sang sáng)","Hiện đang có hiệu lực: Tối","{0} công cụ","{0} cái","{0} ký tự / {1} B","Tổng cộng {0} kích thước"],"id":["Lynkpin Interactive Entertainment Information Technology Co., Ltd.","Logo LYNKPIN GAME","Beranda Lynkpin Toolbox","Ganti bahasa","Ganti Tema (Terang / Gelap)","Ganti Tema","Buka Pengaturan Tampilan","Tempelkan teks yang ingin dihapus duplikatnya, secara default hapus duplikat per karakter; juga bisa menyeret file teks ke sini…","Seperti, atau;","Hasil Penghapusan Duplikat","Tutup Pengaturan","Mode Tema","Warna Tema Bawaan","Default","Warna Tema Default","Biru Klasik","Biru Langit","Biru Laut Dalam","Indigo","Ungu","Violet","Magenta","Merah Muda","Merah Tua","Merah","Oranye","Amber","Hijau Zaitun","Hijau","Permata","Biru","Biru kehijauan","Abu-abu tinta","Pemilih warna tema kustom","Nilai HEX warna tema kustom","Ukuran sudut melengkung","Tata letak kompak","Penghapusan Teks Duplikat · Lynkpin Toolbox","Lynkpin Toolbox","Penghapusan Teks Duplikat","Semua alat ↗","Beranda perusahaan ↗","Bahasa Mandarin Sederhana","Tema","Pengaturan","Hapus karakter, huruf, atau simbol yang duplikat satu per satu, secara default hanya pertahankan karakter pertama yang muncul dalam urutan asli; juga bisa beralih ke penghapusan berdasarkan baris / item terpisah. Mendukung mengabaikan huruf besar/kecil, perbedaan lebar penuh / setengah, spasi atau ganti baris, dan spasi di awal/akhir; opsional pertahankan kemunculan terakhir, hanya pertahankan karakter unik, atau sortir, serta menampilkan karakter duplikat dan jumlah kemunculannya. Semua dilakukan secara offline di browser lokal, tanpa mengunggah data apa pun.","Input Teks","0 karakter · 0 huruf","Hapus Duplikat Sekarang","Bersihkan","Tingkat penghapusan duplikat","Hapus duplikat per karakter (setiap huruf / karakter)","Hapus duplikat per item (setiap baris / item terpisah)","Cara Pemisahan","Baris baru (satu item per baris)","Karakter spasi (spasi / tab)","Pemisah kustom","Pemisah","Metode Penghapusan Duplikat","Simpan kemunculan pertama","Simpan kemunculan terakhir","Hanya simpan item unik (hapus yang duplikat)","Urutkan hasil penghapusan berdasarkan abjad","Abaikan huruf besar/kecil","Hapus spasi di awal/akhir","Anggap full-width dan half-width sama","Abaikan spasi dan ganti baris","Abaikan item kosong","Salin hasil","Ekspor.txt","Rincian Item Duplikat","Default hapus duplikat per karakter: setiap karakter Tionghoa, huruf, tanda baca, Emoji dihitung sebagai satu karakter (Emoji dan sejenis surrogate pair tidak akan terpecah), spasi dan ganti baris juga dihitung sebagai karakter; jika tidak ingin dipertahankan, centang \"Abaikan spasi dan ganti baris\". \"Abaikan huruf besar/kecil\" dan \"Lebar penuh dan setengah diperlakukan sama\" hanya memengaruhi penentuan duplikat, output mempertahankan penulisan asli kemunculan pertama. Beralih ke \"Hapus duplikat per item\" akan memisahkan berdasarkan baris / spasi / pemisah kustom. Seret file teks untuk langsung memuat, Ctrl Enter untuk mengeksekusi.","Pengaturan tampilan","Saat ini berlaku: Tema terang","Tema terang dan gelap","Ikuti sistem","Terang","Gelap","Warna tema","Otomatis menurunkan kecerahan hover dan warna dasar","Kartu dan kontrol","Perkecil margin dan jarak antar kartu, tampilkan lebih banyak alat dalam satu layar","Kembalikan ke default","Selesai","Saat ini:","(Klik untuk mengganti","Saat ini berlaku:","Pengaturan tampilan default telah dipulihkan","Karakter","Item","Karakter","→ Setelah penghapusan duplikat","· Hapus","· Duplikat","jenis","Hanya tampilkan sebelumnya","Jenis, bersama","Jenis duplikat","Total","Berkas teks telah dimuat","0 Item · 0 Karakter","Hasil penghapusan duplikat telah disalin ke papan klip","text-dedup.txt telah diekspor","Saat ini: terang (klik untuk beralih ke gelap)","Saat ini: gelap (klik untuk beralih ke terang)","Saat ini berlaku: Gelap","{0} alat","{0}","{0} karakter / {1} B","Total {0} ukuran"],"tr":["Lynkpin Interactive Entertainment Information Technology Co., Ltd.","LYNKPIN GAME logosu","Lynkpin Toolbox ana sayfa","Dili değiştir","Temayı Değiştir (Açık / Koyu)","Temayı Değiştir","Görünüm Ayarlarını Aç","Kaldırmak istediğiniz metni buraya yapıştırın, varsayılan olarak karakter bazında tekrarı kaldırır; ayrıca metin dosyasını buraya sürükleyebilirsiniz…","Örnek:, veya;","Tekilleştirme Sonuçları","Ayarları Kapat","Tema Modu","Önceden Belirlenmiş Tema Renkleri","Varsayılan","Varsayılan Tema Rengi","Klasik Mavi","Gökyüzü Mavisi","Derin Deniz Mavisi","Çivit Mavisi","Mor","Menekşe","Macenta","Gül Kırmızısı","Kızıl","Kırmızı","Turuncu","Kehribar","Zeytin Yeşili","Yeşil","Zümrüt","Mavi","Turkuaz","Kömür Grisi","Özel Tema Rengi Seçici","Özel Tema Rengi HEX Değeri","Yuvarlatılmış Köşe Boyutu","Kompakt Düzen","Metin Tekilleştirme · Lynkpin Toolbox","Lynkpin Toolbox","Metin Tekilleştirme","Tüm Araçlar ↗","Şirket Ana Sayfası ↗","Basitleştirilmiş Çince","Tema","Ayarlar","Her bir harf, karakter veya sembolü tekrarsız olacak şekilde kaldırın, varsayılan olarak yalnızca ilk kez görünen karakteri orijinal sırada bırakır; ayrıca satır / ayırıcı öğe bazında da tekrarı kaldırabilirsiniz. Büyük/küçük harf, tam yarı genişlik farkı, boşluk, satır başı/sonu boşlukları göz ardı etmeyi destekler; son kez görünen karakteri saklama, yalnızca benzersiz karakterleri bırakma veya sıralama seçenekleri vardır ve tekrar eden karakterlerin sayısını ve tekrar sayısını listeler. Tüm işlemler yerel tarayıcıda çevrimdışı olarak yapılır, hiçbir veri yüklenmez.","Metin Girişi","0 karakter · 0 harf","Hemen Tekilleştir","Temizle","Tekrar kaldırma hassasiyeti","Karakter bazında kaldır (her harf / karakter)","Öğe bazında kaldır (her satır / ayırıcı öğe)","Ayırıcı Türü","Satır sonu (her satır bir öğe)","Boşluk karakteri (boşluk / sekme)","Özel ayırıcı","Ayırıcı","Tekilleştirme Yöntemi","İlk görüneni sakla","Son görüneni sakla","Yalnızca benzersiz olanı sakla (tekrar edenleri çıkar)","Tekilleştirdikten sonra alfabetik sıraya göre sırala","Büyük-küçük harfi yok say","Baş ve son boşlukları kaldır","Tam/yarım genişliği aynı say","Boşluk ve satır atlamayı yok say","Boş öğeleri yok say","Sonucu kopyala",".txt olarak Dışa Aktar","Tekrar Eden Öğelerin Detayları","Varsayılan karakter bazında kaldır: Her Çince karakter, harf, noktalama işareti, emoji bir karakter olarak sayılır (emoji gibi surrogate pair parçalanmaz), boşluk ve satırlar da karakter olarak korunur, saklamak istemiyorsanız “Boşluk ve satır atlamayı yok say” seçeneğini işaretleyin. “Büyük/küçük harfi yok say” ve “Tam/yarı genişlik farkını yok say” yalnızca tekrar sayılıp sayılmadığını etkiler, çıktı ilk kez görünen orijinal yazımı korur. “Öğe bazında kaldır” seçeneğine geçtiğinizde satır / boşluk / özel ayırıcıya göre bölünür. Metin dosyasını sürükleyerek doğrudan yükleyebilirsiniz, Ctrl Enter ile hemen çalıştırabilirsiniz.","Görünüm ayarları","Mevcut geçerli: Açık renk","Açık koyu tema","Sistemi takip et","Açık renk","Koyu renk","Tema rengi","Otomatik olarak yüzen ve hafif zemin renklerini türet","Kartlar ve kontroller","Boşluk ve kart aralığını küçült, bir ekranda daha fazla araç göster","Varsayılanı geri yükle","Tamamlandı","Mevcut:","(Tıklayarak değiştir","Mevcut geçerli:","Varsayılan görünüm ayarları geri yüklendi","Karakter","madde","karakter","→ Tekrar kaldırıldıktan sonra","· Kaldır","· Tekrar","Tür","Yalnızca ilk","Tür gösteriliyor, toplam","Tür tekrarlayan öğe","Toplam","Metin dosyası yüklendi","0 öğe · 0 karakter","Tekrarlardan arındırma sonucu panoya kopyalandı","text-dedup.txt olarak dışa aktarıldı","Şu an: açık (koyuya geçmek için tıklayın)","Şu an: koyu (açığa geçmek için tıklayın)","Geçerli ayar: Koyu","{0} araç","{0} adet","{0} karakter / {1} B","Toplam {0} boyut"],"nl":["Lynkpin Interactive Entertainment Information Technology Co., Ltd.","LYNKPIN GAME-logo","Lynkpin Toolbox startpagina","Wissel van taal","Schakel thema (licht / donker)","Schakel thema","Open uiterlijkinstellingen","Plak de tekst die je wilt dedupliceren; standaard wordt het per karakter gedaan; je kunt ook een tekstbestand hierheen slepen…","Bijv., of;","Deduplicatieresultaten","Sluit instellingen","Thema-modus","Vooraf ingestelde themakleuren","Standaard","Standaard themakleur","Klassiek blauw","Hemelsblauw","Diepzee blauw","Indigo","Paars","Violet","Magenta","Roze","Karmijn","Rood","Oranje","Amber","Olijfgroen","Groen","Smaragd","Cyaan","Azuur","Inktgrijs","Aangepaste themakleur-kiezer","Aangepaste themakleur HEX-waarde","Hoekradius","Compacte lay-out","Tekst deduplicatie · Lynkpin Toolbox","Lynkpin Toolbox","Tekst deduplicatie","Alle tools ↗","Bedrijfspagina ↗","Vereenvoudigd Chinees","Thema","Instellingen","Verwijder herhaalde karakters, letters of symbolen één voor één, standaard wordt alleen het eerst voorkomende karakter in de originele volgorde behouden; je kunt ook overschakelen naar het verwijderen van dubbele regels / gescheiden items. Ondersteuning voor het negeren van hoofdletters, full-width / half-width, spaties / regeleinden of voor- en achteraan witruimte, optioneel behouden van het laatst voorkomende, alleen unieke karakters of sorteren, en vermeld de herhaalde karakters en hun aantal. Alles gebeurt offline in de browser, er worden geen gegevens geüpload.","Tekstinvoer","0 tekens · 0 karakters","Direct dedupliceren","Leegmaken","Deduplicatieniveau","Per karakter dedupliceren (elk karakter / teken)","Per item dedupliceren (elke regel / gescheiden item)","Scheidingsmethode","Regeleinden (één item per regel)","Witte ruimte (spatie / tab)","Aangepast scheidingsteken","Scheidingsteken","Deduplicatiemethode","Behoud eerste verschijning","Behoud laatste verschijning","Alleen unieke items behouden (verwijder dubbele)","Sorteren na deduplicatie","Negeer hoofdletters","Verwijder voor- en achteraan witruimte","Volle-/halve breedte als gelijk beschouwen","Negeer spaties en regeleinden","Negeer lege items","Resultaat kopiëren","Exporteren als.txt","Details van dubbele items","Standaard per karakter dedupliceren: elk Chinees karakter, letter, interpunctieteken, Emoji telt als één teken (Emoji en andere surrogate pairs worden niet gesplitst), spaties en regeleinden worden ook als teken behouden; vink \"Negeer spaties en regeleinden\" uit als je ze niet wilt behouden. \"Negeer hoofdletters\" en \"full-width / half-width als gelijk beschouwen\" beïnvloeden alleen of iets als dubbel wordt beschouwd; de uitvoer behoudt de oorspronkelijke schrijfwijze van de eerste keer dat het voorkomt. Schakel over naar \"per item dedupliceren\" om te splitsen per regel / witruimte / aangepaste scheidingsteken. Sleep tekstbestanden om direct te laden, Ctrl Enter om onmiddellijk uit te voeren.","Uiterlijk instellingen","Huidig actief: Licht","Licht/donker thema","Volg systeem","Licht","Donker","Themakleur","Automatisch afgeleide zwevende en zachte achtergrondkleur","Kaarten en besturingselementen","Kleinere marges en kaartspatiëring, meer tools op één scherm weergeven","Herstel standaard","Voltooi","Huidig:","(Klik om te wisselen","Huidig actief:","Herstellen van standaard uiterlijk instellingen voltooid","Karakter","items","Personage","→ Na deduplicatie","· Verwijderen","· Herhaling","soort","Alleen de eerste tonen","soort, samen","duplicaat","Totaal","Tekstbestand geladen","0 items · 0 tekens","De resultaten van het verwijderen van duplicaten zijn naar het klembord gekopieerd","text-dedup.txt is geëxporteerd","Nu: licht (klik om naar donker te schakelen)","Nu: donker (klik om naar licht te schakelen)","Momenteel actief: donker","{0} gereedschappen","{0} stuks","{0} tekens / {1} B","In totaal {0} afmetingen"],"pl":["Lynkpin Interactive Entertainment Information Technology Co., Ltd.","Logo LYNKPIN GAME","Strona główna Lynkpin Toolbox","Zmień język","Przełącz motyw (jasny / ciemny)","Przełącz motyw","Otwórz ustawienia wyglądu","Wklej tekst do usunięcia powtórzeń, domyślnie usuwanie powtarzających się znaków jeden po drugim; można też przeciągnąć tutaj plik tekstowy...","np., lub;","Wynik usuwania powtórzeń","Zamknij ustawienia","Tryb motywu","Wstępnie ustawione kolory motywu","Domyślny","Domyślny kolor motywu","Klasyczny niebieski","Błękit nieba","Głęboki niebieski","Indygo","Fioletowy","Fiolet","Magenta","Różowy","Skarłatny","Czerwony","Pomarańczowy","Bursztynowy","Oliwkowozielony","Zielony","Szmaragdowy","Błękitny","Błękitno-zielony","Ciemnoszary","Własny wybór koloru motywu","HEX wartości własnego koloru motywu","Rozmiar zaokrąglenia","Kompaktowy układ","Usuwanie powtarzających się tekstów · Lynkpin Toolbox","Lynkpin Toolbox","Usuwanie powtarzających się tekstów","Wszystkie narzędzia ↗","Strona firmowa ↗","Chiński uproszczony","Motyw","Ustawienia","Usuwaj powtarzające się znaki, litery lub symbole jeden po drugim, domyślnie zachowując tylko ich pierwsze wystąpienie; można też przełączyć na usuwanie powtórzeń według linii / elementów rozdzielonych. Obsługuje ignorowanie wielkości liter, różnic pełna/półszerokość, spacji, nowych linii lub białych znaków na początku i końcu, opcjonalnie można zachować ostatnie wystąpienie, pozostawić tylko unikalne znaki lub sortować, oraz wyświetlić powtarzające się znaki i liczbę ich wystąpień. Wszystko odbywa się offline w przeglądarce lokalnej, bez przesyłania danych.","Wprowadzenie tekstu","0 znaków · 0 liter","Usuń powtórzenia teraz","Wyczyść","Poziom usuwania powtórzeń","Usuwanie powtarzających się znaków (po każdy znak / literę)","Usuwanie powtórzeń według elementów (po każdej linii / elemencie rozdzielonym)","Sposób podziału","Nowa linia (po jednej pozycji na wiersz)","Znak biały (spacja / tabulator)","Własny separator","Separator","Metoda usuwania powtórzeń","Zachowaj pierwsze wystąpienie","Zachowaj ostatnie wystąpienie","Pozostaw tylko unikalne pozycje (usuń powtarzające się)","Po usunięciu powtórzeń sortuj według słownika","Ignoruj wielkość liter","Usuń białe znaki na początku i końcu","Pełna i półszeroka forma traktowane jako takie same","Ignoruj spacje i nowe linie","Ignoruj puste pozycje","Kopiuj wynik","Eksportuj.txt","Szczegóły powtarzających się pozycji","Domyślne usuwanie powtarzających się znaków: każdy chiński znak, litera, znak przestankowy, emoji liczone są jako jeden znak (surrogate pair w emoji nie będą rozdzielane), spacje i nowe linie liczone są również jako znaki, jeśli nie chcesz ich zachowywać, zaznacz opcję „Ignoruj spacje i nowe linie”. „Ignoruj wielkość liter” i „pełna/półszerokość traktowana jako ta sama” wpływają tylko na określenie, czy znak jest powtórzony; wynik zachowuje oryginalną pisownię pierwszego wystąpienia. Po przełączeniu na „Usuwanie powtórzeń według elementów” dzieli według linii / spacji / własnego separatora. Przeciągnięcie pliku tekstowego umożliwia bezpośrednie wczytanie, Ctrl Enter uruchamia od razu.","Ustawienia wyglądu","Obecnie aktywne: jasny","Motyw jasny/ciemny","Podążaj za systemem","Jasny","Ciemny","Kolor motywu","Automatyczne pochodzenie dla efektu unoszenia i delikatnego tła","Karty i kontrolki","Zmniejsz marginesy i odstępy między kartami, aby wyświetlić więcej narzędzi na ekranie","Przywróć domyślne","Zakończ","Obecnie:","(kliknij, aby zmienić)","Obecnie aktywne:","Przywrócono domyślne ustawienia wyglądu","Znak","pozycja","Znaki","→ po usunięciu powtórzeń","· Usuń","· Powtórzenia","Rodzaj","Pokaż tylko pierwsze","Rodzaj, łącznie","Duplikaty","Razem","Plik tekstowy został załadowany","0 pozycji · 0 znaków","Wyniki deduplikacji zostały skopiowane do schowka","Eksportowano do text-dedup.txt","Teraz: jasny (kliknij, aby przełączyć na ciemny)","Teraz: ciemny (kliknij, aby przełączyć na jasny)","Obecnie aktywne: ciemny tryb","{0} narzędzi","{0}","{0} znaków / {1} B","Łącznie {0} rozmiarów"]}};</script>
+<script id="lp-i18n-runtime">
+/* 灵品工具箱 · 多语言运行时（构建脚本会把它内联进每个工具页） */
+(function () {
+  var NS = window.__LP_I18N;
+  if (!NS || !NS.keys) return;
+
+  var KEYS = NS.keys;
+  var TRANS = NS.data || {};
+  var LANGS = [
+    ['zh-CN', '简体中文'], ['zh-TW', '繁體中文'], ['en', 'English'], ['ja', '日本語'],
+    ['ko', '한국어'], ['fr', 'Français'], ['de', 'Deutsch'], ['es', 'Español'],
+    ['pt', 'Português'], ['it', 'Italiano'], ['ru', 'Русский'], ['uk', 'Українська'],
+    ['th', 'ไทย'], ['vi', 'Tiếng Việt'], ['id', 'Bahasa Indonesia'], ['tr', 'Türkçe'],
+    ['nl', 'Nederlands'], ['pl', 'Polski']
+  ];
+  var STORE = 'lp-lang';
+  var CUR = 'zh-CN';
+  var CJK = /[\u4e00-\u9fff\u3400-\u4dbf]/;
+  var ATTRS = ['title', 'placeholder', 'aria-label', 'alt'];
+  var SKIP_TAGS = { SCRIPT: 1, STYLE: 1, NOSCRIPT: 1, CODE: 1, PRE: 1, TEXTAREA: 1, CANVAS: 1, SVG: 1, IFRAME: 1 };
+
+  var exact = Object.create(null);
+  var tpl = [];
+  var prefixKeys = [];
+  var textRec = new WeakMap();
+  var attrRec = new WeakMap();
+  var titleSrc = document.title || '';
+  var applying = false;
+
+  function normText(s) {
+    return s.replace(/\u00a0/g, ' ').replace(/\s+/g, ' ').trim();
+  }
+
+  function escRe(c) {
+    return /[.*+?^${}()|[\]\\]/.test(c) ? '\\' + c : c;
+  }
+
+  function compile(k) {
+    var out = '^';
+    var i = 0;
+    while (i < k.length) {
+      if (k.charAt(i) === '$' && k.charAt(i + 1) === '{') {
+        var d = 0;
+        var j = i + 1;
+        for (; j < k.length; j++) {
+          var c = k.charAt(j);
+          if (c === '{') d++;
+          else if (c === '}') { d--; if (!d) break; }
+        }
+        out += '([\\s\\S]*?)';
+        i = j + 1;
+        continue;
+      }
+      out += escRe(k.charAt(i));
+      i++;
+    }
+    try { return new RegExp(out + '$'); } catch (e) { return null; }
+  }
+
+  function buildIndex(lang) {
+    exact = Object.create(null);
+    tpl = [];
+    prefixKeys = [];
+    var arr = TRANS[lang];
+    if (!arr) return;
+    for (var i = 0; i < KEYS.length; i++) {
+      var k = KEYS[i];
+      var v = arr[i];
+      if (!v || v === k) continue;
+      if (k.indexOf('${') >= 0) {
+        var re = compile(k);
+        if (re) tpl.push({ re: re, v: v, lit: k.replace(/\$\{[\s\S]*?\}/g, '').length });
+      } else {
+        exact[k] = v;
+      }
+    }
+    tpl.sort(function (a, b) { return (b.lit - a.lit) || (b.re.source.length - a.re.source.length); });
+    prefixKeys = Object.keys(exact).filter(function (k) { return k.length >= 2; })
+      .sort(function (a, b) { return b.length - a.length; });
+  }
+
+  function fill(v, m) {
+    return v.replace(/\{(\d+)\}/g, function (all, d) {
+      var x = m[Number(d) + 1];
+      return x == null ? '' : x;
+    });
+  }
+
+  function lookup(src) {
+    var t = normText(src);
+    if (!t) return null;
+    if (exact[t] != null) return exact[t];
+    for (var i = 0; i < tpl.length; i++) {
+      var m = tpl[i].re.exec(t);
+      if (m) return fill(tpl[i].v, m);
+    }
+    for (var j = 0; j < prefixKeys.length; j++) {
+      var pk = prefixKeys[j];
+      if (t.length > pk.length + 1 && t.charAt(pk.length) === ' ' && t.slice(0, pk.length) === pk) {
+        var rest = t.slice(pk.length + 1);
+        var restOut = exact[rest] != null ? exact[rest] : rest;
+        return exact[pk] + ' ' + restOut;
+      }
+    }
+    return null;
+  }
+
+  function wrap(src, core) {
+    var lead = /^\s*/.exec(src)[0];
+    var trail = /\s*$/.exec(src)[0];
+    return lead + core + trail;
+  }
+
+  function applyText(node) {
+    var val = node.nodeValue;
+    if (val == null) return;
+    var r = textRec.get(node);
+    var src = (r && val === r.out) ? r.src : val;
+    var out = src;
+    if (CUR !== 'zh-CN' && CJK.test(src)) {
+      var t = lookup(src);
+      if (t != null) out = wrap(src, t);
+    }
+    textRec.set(node, { src: src, out: out });
+    if (node.nodeValue !== out) node.nodeValue = out;
+  }
+
+  function applyAttr(el, a) {
+    var val = el.getAttribute(a);
+    if (val == null || val === '') return;
+    var m = attrRec.get(el) || {};
+    var r = m[a];
+    var src = (r && val === r.out) ? r.src : val;
+    var out = src;
+    if (CUR !== 'zh-CN' && CJK.test(src)) {
+      var t = lookup(src);
+      if (t != null) out = wrap(src, t);
+    }
+    m[a] = { src: src, out: out };
+    attrRec.set(el, m);
+    if (val !== out) el.setAttribute(a, out);
+  }
+
+  function walk(root) {
+    if (!root) return;
+    if (root.nodeType === 3) { applyText(root); return; }
+    if (root.nodeType !== 1) return;
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, {
+      acceptNode: function (n) {
+        if (n.nodeType === 1) {
+          if (SKIP_TAGS[n.nodeName]) return NodeFilter.FILTER_REJECT;
+          if (n.hasAttribute && n.hasAttribute('data-lp-ignore')) return NodeFilter.FILTER_REJECT;
+          return NodeFilter.FILTER_SKIP;
+        }
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    });
+    var n = walker.nextNode();
+    while (n) { applyText(n); n = walker.nextNode(); }
+  }
+
+  function applyAttrs(root) {
+    if (!root || root.nodeType !== 1) return;
+    for (var i = 0; i < ATTRS.length; i++) {
+      if (root.hasAttribute && root.hasAttribute(ATTRS[i])) applyAttr(root, ATTRS[i]);
+    }
+    if (!root.querySelectorAll) return;
+    var list = root.querySelectorAll('[title],[placeholder],[aria-label],[alt]');
+    for (var j = 0; j < list.length; j++) {
+      for (var k = 0; k < ATTRS.length; k++) {
+        if (list[j].hasAttribute(ATTRS[k])) applyAttr(list[j], ATTRS[k]);
+      }
+    }
+  }
+
+  function applyTitle() {
+    var base = CUR === 'zh-CN' ? titleSrc : (function () {
+      var t = lookup(titleSrc);
+      return t == null ? titleSrc : t;
+    })();
+    var cur = document.title || '';
+    // 保留页面在标题上动态追加/前置的内容（如倒计时、播放状态）。
+    // 基准标题形如「工具名 · 品牌名」，动态标题可能去掉品牌名，
+    // 因此同时按完整基准标题和首段工具名识别，命中即不覆盖。
+    var baseNorm = normText(base), curNorm = normText(cur);
+    var firstSeg = baseNorm.split('·')[0].trim();
+    if (curNorm.indexOf(baseNorm) >= 0 || (firstSeg && curNorm.indexOf(firstSeg) >= 0)) return;
+    if (cur !== base) document.title = base;
+  }
+
+  function applyAll() {
+    if (!document.body) return;
+    applying = true;
+    try {
+      walk(document.body);
+      applyAttrs(document.body);
+      applyTitle();
+    } finally {
+      applying = false;
+    }
+  }
+
+  var timer = null;
+  function schedule(nodes) {
+    if (timer) return;
+    var pending = nodes ? nodes.slice() : null;
+    timer = setTimeout(function () {
+      timer = null;
+      if (CUR === 'zh-CN' && (!pending || !pending.length)) return;
+      applying = true;
+      try {
+        if (pending && pending.length) {
+          for (var i = 0; i < pending.length; i++) { walk(pending[i]); applyAttrs(pending[i]); }
+        } else {
+          walk(document.body);
+          applyAttrs(document.body);
+        }
+        applyTitle();
+      } finally {
+        applying = false;
+      }
+    }, 30);
+  }
+
+  function observe() {
+    if (!document.body || !window.MutationObserver) return;
+    var mo = new MutationObserver(function (records) {
+      if (applying) return;
+      var added = [];
+      var full = false;
+      for (var i = 0; i < records.length; i++) {
+        var r = records[i];
+        if (r.type === 'childList') {
+          for (var j = 0; j < r.addedNodes.length; j++) {
+            var nd = r.addedNodes[j];
+            if (nd.nodeType === 1 || nd.nodeType === 3) added.push(nd);
+          }
+        } else if (r.type === 'attributes') {
+          full = true;
+        }
+      }
+      if (full) { applyAll(); return; }
+      if (added.length) schedule(added);
+    });
+    mo.observe(document.body, {
+      childList: true, subtree: true, attributes: true, attributeFilter: ATTRS
+    });
+  }
+
+  function setLang(lang, save) {
+    var ok = false;
+    for (var i = 0; i < LANGS.length; i++) if (LANGS[i][0] === lang) ok = true;
+    if (!ok) lang = 'zh-CN';
+    CUR = lang;
+    if (save) { try { localStorage.setItem(STORE, lang); } catch (e) { } }
+    try { document.documentElement.setAttribute('lang', lang); } catch (e) { }
+    buildIndex(lang);
+    var sel = document.getElementById('langSelect');
+    if (sel && sel.value !== lang) sel.value = lang;
+    applyAll();
+    try {
+      window.dispatchEvent(new CustomEvent('lp-lang-change', { detail: { lang: lang } }));
+    } catch (e) { }
+  }
+
+  function detect() {
+    var saved = null;
+    try { saved = localStorage.getItem(STORE); } catch (e) { }
+    if (saved) {
+      for (var i = 0; i < LANGS.length; i++) if (LANGS[i][0] === saved) return saved;
+    }
+    var nav = (navigator.language || navigator.userLanguage || 'zh-CN').replace(/_/g, '-');
+    var low = nav.toLowerCase();
+    for (var j = 0; j < LANGS.length; j++) if (LANGS[j][0].toLowerCase() === low) return LANGS[j][0];
+    var base = low.split('-')[0];
+    if (base === 'zh') return /hant|tw|hk|mo/.test(low) ? 'zh-TW' : 'zh-CN';
+    for (var k = 0; k < LANGS.length; k++) if (LANGS[k][0] === base) return base;
+    return 'zh-CN';
+  }
+
+  function buildSelect() {
+    var sel = document.getElementById('langSelect');
+    if (!sel) return;
+    var html = '';
+    for (var i = 0; i < LANGS.length; i++) {
+      html += '<option value="' + LANGS[i][0] + '">' + LANGS[i][1] + '</option>';
+    }
+    sel.innerHTML = html;
+    sel.value = CUR;
+    sel.addEventListener('change', function () { setLang(sel.value, true); });
+    buildSwitcher(sel);
+  }
+
+  // 自绘语言切换器：原生 select 隐藏作状态锚点，可见的是顶栏按钮 + 纸面菜单（listbox），
+  // 避免系统下拉框的灰块高亮与硬边框破坏纸面观感；键盘 / 读屏 / 跨标签同步仍走 select 与 setLang。
+  function buildSwitcher(sel) {
+    var wrap = sel.parentNode;
+    while (wrap && wrap.nodeType === 1 && !(wrap.classList && wrap.classList.contains('lang-switch'))) wrap = wrap.parentNode;
+    if (!wrap || wrap.nodeType !== 1) return;
+    var btn = wrap.querySelector('.lang-trigger');
+    var menu = wrap.querySelector('.lang-menu');
+    var list = menu && menu.querySelector('.lang-list');
+    var cur = btn && btn.querySelector('.lang-cur');
+    if (!btn || !menu || !list) return;
+
+    var SVGNS = 'http://www.w3.org/2000/svg';
+    var opts = [];
+    for (var i = 0; i < LANGS.length; i++) {
+      (function (code, label) {
+        var o = document.createElement('button');
+        o.type = 'button';
+        o.className = 'lang-opt';
+        o.setAttribute('role', 'option');
+        o.setAttribute('data-lang', code);
+        o.setAttribute('tabindex', '-1');
+        var nm = document.createElement('span');
+        nm.className = 'lang-name';
+        nm.textContent = label;
+        var tk = document.createElementNS(SVGNS, 'svg');
+        tk.setAttribute('class', 'lang-tick');
+        tk.setAttribute('viewBox', '0 0 12 10');
+        tk.setAttribute('aria-hidden', 'true');
+        var pth = document.createElementNS(SVGNS, 'path');
+        pth.setAttribute('d', 'M1.4 5.2l3.1 3.1 6.1-6.6');
+        pth.setAttribute('fill', 'none');
+        pth.setAttribute('stroke', 'currentColor');
+        pth.setAttribute('stroke-width', '1.8');
+        pth.setAttribute('stroke-linecap', 'round');
+        pth.setAttribute('stroke-linejoin', 'round');
+        tk.appendChild(pth);
+        o.appendChild(nm);
+        o.appendChild(tk);
+        o.addEventListener('click', function () { choose(code); });
+        list.appendChild(o);
+        opts.push(o);
+      })(LANGS[i][0], LANGS[i][1]);
+    }
+
+    var open = false;
+
+    function labelOf(code) {
+      for (var j = 0; j < LANGS.length; j++) if (LANGS[j][0] === code) return LANGS[j][1];
+      return LANGS[0][1];
+    }
+
+    function sync() {
+      var v = sel.value || CUR;
+      if (cur) cur.textContent = labelOf(v);
+      for (var j = 0; j < opts.length; j++) {
+        opts[j].setAttribute('aria-selected', opts[j].getAttribute('data-lang') === v ? 'true' : 'false');
+      }
+    }
+
+    function reveal(o) {
+      var top = o.offsetTop, h = o.offsetHeight;
+      if (top < menu.scrollTop) menu.scrollTop = Math.max(0, top - 5);
+      else if (top + h > menu.scrollTop + menu.clientHeight) menu.scrollTop = top + h - menu.clientHeight + 5;
+    }
+
+    function setOpen(v) {
+      if (open === v) return;
+      open = v;
+      if (v) {
+        menu.hidden = false;
+        wrap.classList.add('is-open');
+        btn.setAttribute('aria-expanded', 'true');
+        var active = list.querySelector('[aria-selected="true"]') || opts[0];
+        if (active) {
+          try { active.focus({ preventScroll: true }); } catch (e) { active.focus(); }
+          reveal(active);
+        }
+      } else {
+        menu.hidden = true;
+        wrap.classList.remove('is-open');
+        btn.setAttribute('aria-expanded', 'false');
+      }
+    }
+
+    function choose(code) {
+      if (sel.value !== code) {
+        sel.value = code;
+        setLang(code, true);
+      }
+      sync();
+      setOpen(false);
+      try { btn.focus({ preventScroll: true }); } catch (e) { btn.focus(); }
+    }
+
+    function move(delta) {
+      var n = opts.length;
+      var idx = opts.indexOf(document.activeElement);
+      if (idx < 0) idx = 0;
+      idx = (idx + delta + n) % n;
+      opts[idx].focus();
+      reveal(opts[idx]);
+    }
+
+    btn.addEventListener('click', function (e) {
+      e.preventDefault();
+      setOpen(!open);
+    });
+    btn.addEventListener('keydown', function (e) {
+      var k = e.key;
+      if (k === 'ArrowDown' || k === 'ArrowUp') { e.preventDefault(); setOpen(true); }
+      else if (k === 'Escape' && open) { e.preventDefault(); setOpen(false); }
+    });
+    menu.addEventListener('keydown', function (e) {
+      var k = e.key;
+      if (k === 'Escape') { e.preventDefault(); setOpen(false); btn.focus(); return; }
+      if (k === 'Tab') { setOpen(false); btn.focus(); return; }
+      if (k === 'Enter' || k === ' ' || k === 'Spacebar') {
+        e.preventDefault();
+        var curOpt = document.activeElement;
+        if (curOpt && curOpt.getAttribute && curOpt.getAttribute('data-lang')) choose(curOpt.getAttribute('data-lang'));
+        return;
+      }
+      if (k === 'ArrowDown') { e.preventDefault(); move(1); return; }
+      if (k === 'ArrowUp') { e.preventDefault(); move(-1); return; }
+      if (k === 'Home') { e.preventDefault(); opts[0].focus(); reveal(opts[0]); return; }
+      if (k === 'End') { e.preventDefault(); opts[opts.length - 1].focus(); reveal(opts[opts.length - 1]); return; }
+      if (k && k.length === 1 && /\S/.test(k) && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        var ch = k.toLowerCase();
+        var start = opts.indexOf(document.activeElement);
+        for (var s = 1; s <= opts.length; s++) {
+          var cand = opts[(start + s) % opts.length];
+          if ((cand.textContent || '').toLowerCase().charAt(0) === ch) {
+            e.preventDefault();
+            cand.focus();
+            reveal(cand);
+            break;
+          }
+        }
+      }
+    });
+    document.addEventListener('pointerdown', function (e) {
+      if (open && e.target !== wrap && !wrap.contains(e.target)) setOpen(false);
+    }, true);
+    window.addEventListener('lp-lang-change', sync);
+    sync();
+  }
+
+  function boot() {
+    CUR = detect();
+    buildIndex(CUR);
+    buildSelect();
+    try { document.documentElement.setAttribute('lang', CUR); } catch (e) { }
+    applyAll();
+    observe();
+    window.addEventListener('load', function () { applyAll(); });
+    window.addEventListener('storage', function (e) {
+      if (e.key === STORE && e.newValue) setLang(e.newValue, false);
+    });
+  }
+
+  window.LP_T = function (s) {
+    if (CUR === 'zh-CN' || !s) return s;
+    var t = lookup(s);
+    return t == null ? s : t;
+  };
+  window.LP_LANG = function () { return CUR; };
+  window.LP_SET_LANG = function (l) { setLang(l, true); };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot);
+  } else {
+    boot();
+  }
+})();
+
+</script>
+</body>
+</html>

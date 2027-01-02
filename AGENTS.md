@@ -114,7 +114,7 @@ button{font-family:inherit; border-radius:3px;}
 2. **工具箱品牌链接** `.site-brand`（内联 SVG 工具箱图标 + `<span>灵品工具箱</span>`，返回首页）。
 3. 分隔符 `.site-sep`（`/`）+ 面包屑 `.site-crumb`（当前工具名，与 §1 名称一致）。
 4. 「全部工具 ↗」`.site-home` → 「公司主页 ↗」`.site-company`(`https://lynkpin.github.io/web/`，`target="_blank" rel="noopener noreferrer"`)。
-5. 语言切换器 `.lang-switch`（地球图标 + 原生 `<select id="langSelect">`，见 §2.7）—— 必须紧跟主题按钮**之前**。
+5. 语言切换器 `.lang-switch`（自绘按钮 `.lang-trigger` + 纸面菜单，内含隐藏的原生 `<select id="langSelect">` 状态锚点，见 §2.7）—— 必须紧跟主题按钮**之前**。
 6. 主题切换按钮 `.theme-toggle`（太阳/月亮双 SVG，靠 `.icon-sun/.icon-moon` 切换显隐）+ 设置按钮 `#settingsBtn`。
 
 品牌 logo 配套 CSS（随主题切换显隐，高度 26px，宽度自适应）：
@@ -168,15 +168,24 @@ button{font-family:inherit; border-radius:3px;}
 - 语言切换器固定放在第一个 `<button class="theme-toggle"` **之前**，结构与基准一致：
 
 ```html
-<label class="lang-switch" data-lp-ignore="1" title="切换语言" aria-label="切换语言">
-  <svg ...地球图标.../>
-  <select id="langSelect" class="lang-select"></select>
-</label>
+<div class="lang-switch" data-lp-ignore="1">
+  <select id="langSelect" class="lang-select" tabindex="-1" aria-hidden="true"></select>
+  <button class="lang-trigger" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="langMenu" title="切换语言" aria-label="切换语言">
+    <svg class="lang-globe" ...地球图标.../>
+    <span class="lang-cur">简体中文</span>
+    <svg class="lang-caret" ...尖角.../>
+  </button>
+  <div class="lang-menu" id="langMenu" hidden>
+    <div class="lang-list" role="listbox" aria-label="切换语言"></div>
+  </div>
+</div>
 ```
 
-- 切换器样式由 `<style id="lp-i18n-style">`（插在 `</head>` 前）提供，仿 `.theme-toggle` 尺寸与配色，全部走主题变量；**不要**给 `.lang-switch` 写私有蓝色或固定色。`≤640px` 时顶栏 `flex-wrap:wrap`，切换器 `margin-left:auto` 独占一行尾部。
-- 切换器是 `<label>` 里套 `<select>`，极易被页面自己的全局 `label{}` / `select{}` 规则命中（曾导致 `flex-direction:column`、`min-width:140px` 把胶囊撑高撑宽）。因此每页 `<head>` 末尾都要有一段 `<style id="lp-lang-isolate">`，用 `.site-bar .lang-switch` / `.site-bar .lang-switch .lang-select` 两个更高优先级的选择器把 `display/flex-direction/height/min-width/padding/border/background/appearance` 冻结成规范值。新增页面时照抄现有页面的这一段，不要删。
-- 内置下拉选项是**各语言的原生名称**（简体中文 / 繁體中文 / English / 日本語 …），由运行时生成，不参与翻译，外层 `data-lp-ignore="1"` 用于让运行时跳过该子树。
+- 切换器是**自绘控件**：可见部分是顶栏按钮 `.lang-trigger`（地球图标 + 当前语言名 + 尖角）与纸面菜单 `.lang-menu`（`role="listbox"`，每项 `.lang-opt[role="option"]`），不再是浏览器原生下拉框（原生 `<select>` 的系统弹层无法与纸面风格统一，且会弹灰块高亮 + 硬边框）。整套样式由 `<style id="lp-i18n-style">`（插在 `</head>` 前，最后一个样式块）提供，仿 `.theme-toggle` 的 28px 高 / 3px 圆角 / 发丝线边框，全部走主题变量（选中项用 `--primary-text` + 左侧 2px 印条 + 对勾）；**不要**给切换器写私有色、固定色或投影。`≤640px` 顶栏 `flex-wrap:wrap`，切换器 `margin-left:auto`。
+- 原生 `<select id="langSelect">` 仍保留在 DOM 中，作为多语言运行时的**状态锚点**（`tabindex="-1" aria-hidden="true"`，由样式视觉隐藏），`setLang` 写它的 `value`，运行时监听 `change`；不要删除，也不要改回 `<label class="lang-switch">` 包裹（点 label 会激活原生下拉）。
+- 运行时 `buildSwitcher()` 会按 18 种语言生成菜单项并接管交互：点击/Enter/Space 打开，`↑ ↓ Home End` 移动，字母键定位，Enter/Space 选中，Esc 或点外部关闭后焦点回到按钮；跨标签页同步走 `lp-lang-change` / `storage` 事件。
+- 切换器会被页面自己的全局 `button{}` / `select{}` 规则命中（曾导致尺寸异常、把胶囊撑高撑宽）。每页 `<head>` 末尾都要有一段 `<style id="lp-lang-isolate">`，用 `.site-bar .lang-switch` / `.site-bar .lang-switch .lang-select` 把外层盒模型与隐藏 select 冻结成规范值。新增页面时照抄现有页面的这一段，不要删。
+- 菜单项是**各语言的原生名称**（简体中文 / 繁體中文 / English / 日本語 …），由运行时生成，不参与翻译，外层 `data-lp-ignore="1"` 用于让运行时跳过该子树。
 
 **运行时能力（`_i18n/runtime.js`，勿改语义）：**
 
@@ -310,6 +319,9 @@ $probe='<script>setTimeout(function(){var bad=[],els=document.querySelectorAll("
 
 > 判定注意：`22×22` 这类固定宽度纯图标按钮（如 `↺`）文字居中、溢出量落在内边距里，属正常，不算本规则违规；多行**故意**排版的卡片式按钮（如世界时钟的城市卡：城市名 + 时区 ID + 勾选图标）也不在检查范围内。
 
+**操作按钮排一律放在面板上方（2027-01-02 约定）**：参数面板（`.card` / `.panel`）里的执行按钮排（`生成密码`、`开始处理`、`导出`、`播放/上一帧` 这类 `.actions` / `.toolbar`）放在**面板第一个子元素**的位置；若面板有标题（`h2` / `strong`），紧跟标题之后。参数字段放下面，用户改完参数往上一点就能执行，不用滚到底部找按钮。间距用下外边距（如 `.card>.actions{margin:0 0 18px}`），不要沿用底部时的 `margin-top`。
+> 豁免：附属于输入/结果框的局部小按钮（如密码框里的复制/显隐图标、历史记录行内的「复制」、选择文件夹 `pickBtn` 这类内联选择按钮）位置不动；预设值标签（倒计时「1 分钟」）和列表项（时区 chips）不属于按钮排。已统一 13 页：`password-generator` `sprite-player` `gif-editor` `color-extractor` `atlas-splitter` 与 8 个批量图片工具（grayscale / resize / pixelate / corner-radius / color-adjust / outline-glow / line-art-extractor / grid-collage）。`vtracer` 原本就在顶部。
+
 ## 5.2 索引纸本 v2 的视觉约定（2027-01-02 全站改版，写页面时必须遵守）
 
 这版把「每个控件都是一个带圆角边框的小盒子」的模板感去掉了，改成**纸 + 线 + 字重**的三层表达。落地时的判断标准只有一句：**这个元素如果去掉边框和底色还能被认出来，就不要给它边框和底色。**
@@ -332,7 +344,7 @@ $probe='<script>setTimeout(function(){var bad=[],els=document.querySelectorAll("
 1. **标题用衬线铅字**：`--display`（Palatino → 宋体一族）只用于页面 `h1`（`.wrap>h1`、`.wrap>header h1`、`body>header h1`、`.hero h1`、`main.page>h1`、`.topbar .title h1`）、首页组名与 `h1`。**正文区/预览区里的 `h1`（`.md`、`#preview`）不换字体**；卡片标题、正文、按钮保持无衬线。不要再在 `h1` 左侧加彩色竖条（那是 AI 模板痕迹，已移除）。
 2. **三种页头同一副面孔**：`.wrap>h1 + .subtitle`、`.wrap>header>h1+p`、`body>header`（位于 `.wrap` 之外的独立页头）、`main.page>h1+.subtitle` 统一为「衬线大标题（27–35px，首页 36–54px）+ 13.5px 灰色导读 + 一道 `--border-strong` 墨线收口」。新增页面选任一种骨架都要落在这套规则覆盖之内，不要自写 20px 小标题。
 3. **字段标签回到正文体**：`.field label` 是 12px 无衬线灰字，不再用等宽大写（等宽只留给真正的元信息：文件名、尺寸、计数、快捷键、编号）。
-4. **表单控件全部自绘**（全站统一，页面不要覆盖回原生外观）：`select` 自绘尖角（CSS data-URI 箭头，深浅两色分别定义，注意深色必须同时写 `background-color/repeat/position`，否则会被早期深色 `background` 简写打回平铺）；`input[type=range]` 2px 墨线轨道 + 13px 墨圈手柄（悬停落印）；`checkbox` 16px 纸面方格、选中墨底白勾（深色下勾为深墨）；`radio` 墨圈 + 印点。改这些规则必须同时检查浅色 / 深色截图。
+4. **表单控件全部自绘**（全站统一，页面不要覆盖回原生外观）：`select` 自绘尖角（CSS data-URI 箭头，深浅两色分别定义，注意深色必须同时写 `background-color/repeat/position`，否则会被早期深色 `background` 简写打回平铺）；`input[type=range]` 2px 墨线轨道 + 13px 墨圈手柄（悬停落印）+ **命中区高 32px**（`height:32px;margin:-6px 0`：上下各 6px 透明可点带，负外边距抵掉多出的 12px，视觉轨道与 20px 排版占位都不变；页面里不要再给 `input[type=range]` 写 `height/margin/background`，也不要对滑杆单独设深色底，否则会盖掉方向层的透明底、露出整块色带）；`checkbox` 16px 纸面方格、选中墨底白勾（深色下勾为深墨）；`radio` 墨圈 + 印点。改这些规则必须同时检查浅色 / 深色截图。
 5. **动效两件事**：按压 1px 下压（`translateY(1px)`）+ 下划线从左长出（`.tabs` / `.pane-tabs` 用 `background-size:0%→100%` 过渡，`--m-2`；首页筛选继续用共享元素 `.tab-ink`）。页面文字链接悬停用 `background:linear-gradient(currentColor,currentColor) left bottom/0 1px` 生长下划线。工具页仍不做入场淡入，`prefers-reduced-motion` 照旧全部降级。
 6. **舞台与棋盘格暖色化**：画布类工作台 `--stage-bg` 用暖炭色（浅 `#2b2720` / 深 `#0e0d0b`，`--stage-canvas` `#fffefb` / `#1e1b16`），不得出现冷蓝灰；透明棋盘格一律走 `var(--checker)` / `var(--checker-alt)`，禁止写死 `#dfe6ee`、`#e9edf1`、`#222a3c` 等冷色。
 7. **颜色清理口径**：页面 `<style>` 里的历史令牌（`#f1f4f6`、`#d5dee7`、`#111a21`、`#5b6874`、`#eef2f7`、`#0f5f4a`、`#45cfa4`、`#242d36`、`#16a34a`、`#dc2626` 等）2027-01-02 已统一替换为 v3 同义色；新页只用方向层令牌，不要把这些旧值写回来。世界时钟 24 小时进度条已从六色彩带收成一道墨线（`.day-bar`），不再用彩虹渐变。
@@ -375,7 +387,7 @@ $probe='<script>setTimeout(function(){var bad=[],els=document.querySelectorAll("
 - [ ] 本地工具卡片图标互不重复：`BUILTIN.icon` 无重复 key；新语义才在 `ICONS` 补 SVG，不内联 path（§4.1）
 - [ ] 按钮 / 分段控件文案单行（`white-space:nowrap`），多控件并排的表单项已 `class="field wide"` 或 `flex-wrap:wrap`，§5.1 探测脚本返回 `OK`
 - [ ] 符合 §5.2 索引纸本 v2：一屏一个实心主操作、只有 3px / 面板两种圆角、分段控件选中态非实心、元信息用等宽字、无第二种强调色
-- [ ] 符合 §5.3 铅印定稿 v3：衬线 `h1`、页头一道墨线、自绘表单控件（select / range / checkbox / radio）、棋盘格走 `--checker` 令牌、390px 无横向溢出、`.tabs` 选中态是长出的下划线
+- [ ] 符合 §5.3 铅印定稿 v3：衬线 `h1`、页头一道墨线、自绘表单控件（select / range / checkbox / radio，滑杆命中区 32px 且页面无 height/margin/背景覆盖）、棋盘格走 `--checker` 令牌、390px 无横向溢出、`.tabs` 选中态是长出的下划线
 - [ ] 已跑 `node .workbuddy/design/apply.js`（注入最新方向层）与 `node .workbuddy/design/verify.js`（0 问题）
 - [ ] `README.md` 工具清单 + 目录结构已更新
 - [ ] §6 全部验证通过

@@ -987,5 +987,14 @@
     "de": "Elektronisches Metronom für Gitarre, Klavier und Schlagzeug: Geschwindigkeit, Schläge pro Takt, Unterteilungen und Klangfarbe sind einstellbar, dazu Tap-Tempo, Vortakt und Tempoübungen in Abschnitten. Der Ton wird in Echtzeit vom Browser erzeugt, funktioniert auch offline, die Einstellungen werden nur lokal gespeichert.",
     "es": "Metrónomo electrónico para practicar guitarra, piano y batería: la velocidad, los pulsos por compás, la subdivisión y el timbre se pueden ajustar, con medición de tempo por Tap, compás de preparación y práctica de aceleración por secciones. El sonido se sintetiza en tiempo real en el navegador, se puede usar sin conexión a internet y los ajustes se guardan solo en este dispositivo.",
     "pt": "Metrônomo eletrônico para praticar guitarra, piano e bateria: velocidade, batidas por compasso, subdivisões e timbre podem ser ajustados, com medição de tempo por Tap, contagem inicial e prática com aceleração por etapas. O som é sintetizado em tempo real pelo navegador, funciona offline e as configurações são salvas apenas neste dispositivo."
+  },
+  "默认自动查询本机出口公网 IP、归属地与运营商，也支持输入任意 IP、域名（自动 DNS 解析）或多个目标批量查询。查询 IP 时需联网请求公共接口（接口方会看到你的出口 IP），不会上传任何本地文件；查询记录只留在当前页面内存，刷新即清空。": {
+    "pl": "Domyślnie automatycznie sprawdza publiczny adres IP wyjściowy urządzenia, lokalizację geograficzną i operatora. Obsługuje także pojedyncze lub wiele adresów IP i domen (automatyczna rozdzielczość DNS). Do zapytań o IP wymagane jest połączenie z internetem z publicznym API (dostawca API widzi Twój adres IP wyjściowy) — żadne lokalne pliki nie są przesyłane. Historia zapytań jest przechowywana wyłącznie w pamięci strony i znika po jej odświeżeniu."
+  },
+  "正在查询其余出口信息…": {
+    "ru": "Запрашиваем остальные данные о подключении…"
+  },
+  "已复制 IP：": {
+    "ru": "IP скопирован: "
   }
 }
