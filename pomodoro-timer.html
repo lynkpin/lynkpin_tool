@@ -28,23 +28,26 @@
     box-shadow:0 1px 3px rgba(0,0,0,.06);
   }
 
-  .clock{position:relative;width:264px;height:264px;max-width:76vw;margin-top:18px}
-  .clock svg{display:block;width:100%;height:100%}
-  .ring-track{fill:none;stroke:var(--border);stroke-width:12}
-  .ring-progress{
-    fill:none;stroke:var(--primary);stroke-width:12;stroke-linecap:round;
-    transition:stroke-dashoffset .2s linear,stroke .25s;
-  }
-  .timer-card[data-phase="short"] .ring-progress{stroke:var(--ok)}
-  .clock-face{
-    position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
-    gap:8px;pointer-events:none;
+  /* 巨型时间盘：数字占满卡片宽度 + 底部胶囊进度条（无圆环） */
+  .clock{
+    width:100%;display:flex;flex-direction:column;align-items:center;
+    margin-top:18px;container-type:inline-size;
   }
   .clock-time{
-    font:600 44px/1 ui-monospace,"Consolas","SF Mono",monospace;letter-spacing:1px;
-    font-variant-numeric:tabular-nums;color:var(--text);
+    font:600 72px/.94 ui-monospace,"Consolas","SF Mono",monospace;letter-spacing:-.02em;
+    font-size:clamp(64px,21cqw,232px);
+    font-variant-numeric:tabular-nums;color:var(--text);white-space:nowrap;
   }
-  .clock-state{font-size:13px;color:var(--muted)}
+  .clock-bar{
+    width:min(76cqw,700px);height:12px;margin-top:22px;
+    border-radius:999px;background:var(--border);overflow:hidden;
+  }
+  .clock-bar i{
+    display:block;height:100%;width:100%;border-radius:inherit;
+    background:var(--primary);transition:width .2s linear,background .25s;
+  }
+  .timer-card[data-phase="short"] .clock-bar i{background:var(--ok)}
+  .clock-state{font-size:13px;letter-spacing:.18em;color:var(--muted);margin-top:16px;text-align:center}
   .clock-state span{display:none}
   .clock-state[data-s="idle"] span[data-state="idle"],
   .clock-state[data-s="focus"] span[data-state="focus"],
@@ -164,8 +167,8 @@
     .stats-card .btn-ghost{margin-left:0}
   }
   @media (max-width:520px){
-    .clock{width:224px;height:224px}
-    .clock-time{font-size:38px}
+    .clock-bar{max-width:100%;margin-top:18px}
+    .clock-state{margin-top:12px}
     .controls .btn{flex:1;min-width:0;padding:0 12px}
     .mode-tab{padding:0 12px}
   }
@@ -646,7 +649,7 @@
   /* ===== 本页深色覆盖与容器对齐 ===== */
   .site-bar{max-width:100%;box-sizing:border-box}
   :root[data-theme="dark"] .clock-time{color:var(--text)}
-  :root[data-theme="dark"] .ring-track{stroke:var(--border)}
+  :root[data-theme="dark"] .clock-bar{background:var(--border)}
   :root[data-theme="dark"] .mode-tabs{background:var(--panel-2)}
   :root[data-theme="dark"] .mode-tab.active{background:var(--card);border-color:var(--border)}
   :root[data-theme="dark"] .num-input,
@@ -718,18 +721,13 @@
     </div>
 
     <div class="clock">
-      <svg viewBox="0 0 264 264" aria-hidden="true">
-        <circle class="ring-track" cx="132" cy="132" r="118"></circle>
-        <circle class="ring-progress" id="ringProgress" cx="132" cy="132" r="118" transform="rotate(-90 132 132)"></circle>
-      </svg>
-      <div class="clock-face">
-        <div class="clock-time" id="clockTime">25:00</div>
-        <div class="clock-state" id="clockState" data-s="idle">
-          <span data-state="idle">准备开始</span>
-          <span data-state="focus">专注中</span>
-          <span data-state="break">休息中</span>
-          <span data-state="paused">已暂停</span>
-        </div>
+      <div class="clock-time" id="clockTime">25:00</div>
+      <div class="clock-bar" aria-hidden="true"><i id="ringProgress"></i></div>
+      <div class="clock-state" id="clockState" data-s="idle">
+        <span data-state="idle">准备开始</span>
+        <span data-state="focus">专注中</span>
+        <span data-state="break">休息中</span>
+        <span data-state="paused">已暂停</span>
       </div>
     </div>
 
@@ -1060,9 +1058,9 @@
     setText($('clockTime'),pad(Math.floor(sec/60))+':'+pad(sec%60));
 
     var frac=total>0?Math.min(1,Math.max(0,ms/total)):0;
-    var ring=$('ringProgress');
-    var off=(CIRC*(1-frac)).toFixed(2);
-    if(ring.getAttribute('stroke-dashoffset')!==off) ring.setAttribute('stroke-dashoffset',off);
+    var bar=$('ringProgress');
+    var w=(frac*100).toFixed(2)+'%';
+    if(bar.style.width!==w) bar.style.width=w;
 
     var card=$('timerCard');
     if(card.dataset.phase!==S.phase) card.dataset.phase=S.phase;
@@ -1266,9 +1264,8 @@
     renderStats();
     renderDots();
 
-    var ring=$('ringProgress');
-    ring.setAttribute('stroke-dasharray',CIRC.toFixed(2));
-    ring.setAttribute('stroke-dashoffset','0');
+    var bar=$('ringProgress');
+    if(bar) bar.style.width='100%';
     remaining=totalMs();
     paintTimer();
 
