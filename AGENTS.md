@@ -37,12 +37,13 @@
 }
 body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
   background:var(--bg); color:var(--text); line-height:1.5; padding:0;}
-.wrap{max-width:1200px; margin:0 auto; padding:24px 20px 60px;}
+.wrap{max-width:100%; margin:0 auto; padding:24px 20px 60px;}
 h1{font-size:22px;}
 button{font-family:inherit; border-radius:8px;}
 ```
 
-> 容器宽度基准为 **1200px**；宽表格/左右分栏类工具（如 `hash-tool.html`）可放宽到 **1440px**，并在 ≤900px 时回退上下排列。
+> **页面铺满全宽**：`.wrap` / `.page` / `.layout` 与页头 `.site-bar` / `header` 一律 `max-width:100%; box-sizing:border-box`，横向内边距统一 `20px`，让内容撑满视口左右两侧（不再有 1080/1120/1200/1440 等居中窄容器）。宽表格、左右分栏、三栏编辑器同样按此写法，靠内部栅格（`minmax(0,1fr)` + 固定侧栏）控制比例；≤900px 时回退上下排列。
+> 需要窄列的只有"内容列"而非页面壳——例如 `memo-notes.html` 的编辑器正文 `.ed-body`、各页 `.subtitle` 导读、`metronome/pomodoro` 的仪表区，这些内层列宽可以保留。
 
 ### 2.2 主题系统 CSS（`/* ===== 灵品工具箱 · 主题系统 ===== */`）
 
@@ -157,6 +158,7 @@ button{font-family:inherit; border-radius:8px;}
 ```
 
 - 切换器样式由 `<style id="lp-i18n-style">`（插在 `</head>` 前）提供，仿 `.theme-toggle` 尺寸与配色，全部走主题变量；**不要**给 `.lang-switch` 写私有蓝色或固定色。`≤640px` 时顶栏 `flex-wrap:wrap`，切换器 `margin-left:auto` 独占一行尾部。
+- 切换器是 `<label>` 里套 `<select>`，极易被页面自己的全局 `label{}` / `select{}` 规则命中（曾导致 `flex-direction:column`、`min-width:140px` 把胶囊撑高撑宽）。因此每页 `<head>` 末尾都要有一段 `<style id="lp-lang-isolate">`，用 `.site-bar .lang-switch` / `.site-bar .lang-switch .lang-select` 两个更高优先级的选择器把 `display/flex-direction/height/min-width/padding/border/background/appearance` 冻结成规范值。新增页面时照抄现有页面的这一段，不要删。
 - 内置下拉选项是**各语言的原生名称**（简体中文 / 繁體中文 / English / 日本語 …），由运行时生成，不参与翻译，外层 `data-lp-ignore="1"` 用于让运行时跳过该子树。
 
 **运行时能力（`_i18n/runtime.js`，勿改语义）：**
@@ -193,12 +195,24 @@ button{font-family:inherit; border-radius:8px;}
 在数组中追加一行（放在同分类末尾）：
 
 ```js
-{ file:'your-tool.html', name:'工具中文名', desc:'一句话功能说明（含关键能力点，句号结尾）。', cat:'image', icon:'grid' },
+{ file:'your-tool.html', name:'工具中文名', desc:'一句话功能说明（含关键能力点，句号结尾），全文不超过 4 行。', cat:'image', icon:'grid' },
 ```
 
 - `cat` 取值：`image`（图片处理）｜`text`（文本与数据）｜`util`（实用工具）｜`other`。
-- `icon` 取现有 `ICONS` 的 key：`vector / png / ico / grid / crop / film / braces / code / doc / picker / key`。若确需新图标，在 `ICONS` 里补一条 SVG path，不要内联到数据里。
+- `icon` 为首页卡片图标。**每个本地工具卡片的图标必须互不相同**：先在 `index.html` 的 `ICONS` 里挑一个尚未被占用、语义贴合的 key；现有 key 都不合适时，在 `ICONS` 里新增一条 24×24 描边 SVG path（`stroke="currentColor"`、`stroke-width="1.8"`、`round` 线帽/圆角，与现有风格一致），不要把 path 内联到 `BUILTIN` 数据里。
+- **禁止两个本地工具复用同一个 `icon` key**；新增工具前先核对 `ICONS` 与现有 `BUILTIN.icon` 占用，避免重复。开源卡片（`url` 项）用 `iconUrl` 自带品牌 Logo，不计入本地图标集合。
+- `icon` 取值见 `index.html` 的 `ICONS` 定义（`vector / png / ico / grid / crop / film / braces / code / doc / picker / key / resize / pixel / sliders / outline / corner / avatar / pen / layout / music / check / clock / sticky / memo / calendar / palette / ico …` 及后续新增项），以代码内实际清单为准。
 - `index.html` 在 `http(s)` 下会自动 fetch 目录页补充新增 HTML，但 `file://` 双击时只用内置清单——所以**内置清单 `BUILTIN` 必须手工维护**。
+
+#### 4.1.1 卡片简介不得超过 4 行（简体中文硬性规范）
+
+首页每张工具卡的简介（`BUILTIN[].desc`，同时用于分类清单与搜索）**统一限制为简体中文 4 行以内**，全站口径一致，不允许个别卡片写成功能清单式的长段落。
+
+- **判定基准**：卡片最小宽度 290px、内边距 18px → 正文可用宽度约 **252px**；`.card-desc` 字号 13px、行高 1.5。按此计算，**4 行约等于 76 个汉字**（含 ` / ` 等半角符号时字数可略多）。
+- **推荐长度**：45–70 个汉字，一句说清「做什么 + 关键能力 + 输出方式」，句号结尾；专有名词（SVG / PNG / ZIP / Rust 等）优先于细节参数。
+- **禁止**：把详情页的完整功能枚举搬进简介、用括号堆叠三四种模式、罗列全部可调参数、写「支持 A、B、C、D、E」式的长串——这些属于页面正文的内容。
+- **实测方式**：新增或改动简介后必须验证行数，不能只凭目测。临时页面法：把描述放进 `font-size:13px;line-height:1.5;width:252px` 的 `div`，用无头 Chrome 渲染后取 `Range.getClientRects().length`（或量 `height ÷ 19.5` 取整），超过 4 行即需精简。
+- 简介同时是 i18n 的源文案键，**改动后必须重跑 §4.3 管线**（`extract.js` → `translate.js` → `build.js`），否则非中文环境下该卡片会退回中文原文。
 
 ### 4.2 `README.md`
 
@@ -261,7 +275,7 @@ node _i18n/build.js          # 3. 注入全站
 5. **主题一致性**：`lp-settings`/`lp-theme`、`.theme-toggle`、`.site-bar` 存在且与基准页逐字一致；顶栏含 `.brand-logo` 双色品牌标志（浅/深两套图都在）、顺序为 logo → `.site-brand` → 面包屑；无硬编码强调色。
 6. **多语言完整性**：每页有 `#lp-i18n-data` / `#lp-i18n-runtime` / `.lang-switch` / `#lp-i18n-style` 且顺序正确（切换器在 `.theme-toggle` 之前）；`<html lang>` 会被运行时同步；切到 `en` 后除「工具动态生成内容、用户输入、公司法定名称、语言下拉里的原生语言名」外无残留中文；切回 `zh-CN` 必须与原文逐字一致；刷新后语言保持。
 7. **功能冒烟**（图片/算法类）：优先用本机 Chrome headless 端到端跑一遍核心链路（如 `drawImage` 像素核对、导出下载、无 JS 报错），必要时截图核对深浅两态布局。
-8. **登记一致性**：`index.html` `BUILTIN` 条目、各页 `title/h1/面包屑`、`README.md` 三处名称/描述一致；导航条目与磁盘 HTML 一一对应。
+8. **登记一致性**：`index.html` `BUILTIN` 条目、各页 `title/h1/面包屑`、`README.md` 三处名称/描述一致；导航条目与磁盘 HTML 一一对应；**每张卡片简介（简体中文）实测不超过 4 行**（§4.1.1）。
 
 ## 7. 文件安全
 
@@ -280,7 +294,8 @@ node _i18n/build.js          # 3. 注入全站
 - [ ] 注入与基准页逐字一致的主题 IIFE
 - [ ] 已跑 `node _i18n/extract.js` → `translate.js` → `build.js`，页面含 `#lp-i18n-data` / `#lp-i18n-runtime` / `.lang-switch` / `#lp-i18n-style`
 - [ ] 文件类工具复用 §3 拖放同步快照模块
-- [ ] `index.html` `BUILTIN` 已登记（含 `cat`/`icon`）
+- [ ] `index.html` `BUILTIN` 已登记（含 `cat`/`icon`），简介 ≤ 4 行（252px 宽实测，§4.1.1）
+- [ ] 本地工具卡片图标互不重复：`BUILTIN.icon` 无重复 key；新语义才在 `ICONS` 补 SVG，不内联 path（§4.1）
 - [ ] `README.md` 工具清单 + 目录结构已更新
 - [ ] §6 全部验证通过
 

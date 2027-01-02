@@ -23,16 +23,19 @@
     min-height: 100vh;
   }
   header {
-    padding: 20px 28px 12px;
-  }
+    padding:20px 20px 12px;box-sizing:border-box}
   header h1 { font-size: 20px; font-weight: 700; }
   header p { margin-top: 6px; font-size: 13px; color: var(--muted); line-height: 1.6; }
   .wrap {
-    display: flex;
+    display: grid;
+    /* 左右 4 : 3 —— 左（编辑区）比右（结果区）宽，比例固定不随屏幕拉伸 */
+    grid-template-columns: minmax(340px, 4fr) minmax(300px, 3fr);
     gap: 20px;
-    padding: 12px 28px 28px;
-    flex-wrap: wrap;
-    align-items: flex-start;
+    padding:12px 20px 28px;
+    align-items: start;
+  }
+  @media (max-width: 1000px) {
+    .wrap { grid-template-columns: minmax(0, 1fr); }
   }
   .panel {
     background: var(--panel);
@@ -46,8 +49,8 @@
     font-weight: 600;
     margin-bottom: 10px;
   }
-  .editor-panel { flex: 1 1 520px; min-width: 320px; }
-  .result-panel { flex: 0 1 420px; min-width: 300px; }
+  .editor-panel { min-width: 0; }
+  .result-panel { min-width: 0; }
 
   /* 拖放区 */
   .dropzone {
@@ -146,9 +149,8 @@
     background:var(--bg); color:var(--text); line-height:1.5; padding:0;
   }
   .site-bar{
-    display:flex; align-items:center; gap:9px; max-width:1200px; width:100%;
-    margin:0 auto; padding:14px 20px 0; font-size:13px; color:var(--muted);
-  }
+    display:flex; align-items:center; gap:9px; max-width:100%; width:100%;
+    margin:0 auto; padding:14px 20px 0; font-size:13px; color:var(--muted);box-sizing:border-box}
   .site-brand{display:inline-flex;align-items:center;gap:7px;color:var(--primary-text);font-weight:600;text-decoration:none}
   .site-brand svg{width:16px;height:16px;flex:none}
   .brand-logo{display:inline-flex;align-items:center;flex:none}
@@ -161,14 +163,14 @@
   .site-crumb{color:var(--muted)}
   .site-home{margin-left:auto;color:var(--muted);text-decoration:none}
   .site-home:hover{color:var(--primary-text)}
-  header{max-width:1200px;width:100%;margin:0 auto;padding:20px 20px 0}
+  header{max-width:100%;width:100%;margin:0 auto;padding:20px 20px 0;box-sizing:border-box}
   header h1{font-size:20px;font-weight:700}
   header p{font-size:13px;color:var(--muted);line-height:1.6;margin-top:6px}
   button{font-family:inherit;border-radius:8px}
 
 
-  header{padding:20px 20px 0}
-  .wrap{max-width:1200px;margin:0 auto;padding:16px 20px 60px}
+  header{padding:20px 20px 0;box-sizing:border-box}
+  .wrap{max-width:100%;margin:0 auto;padding:16px 20px 60px}
   .panel{border-radius:var(--radius);box-shadow:var(--shadow)}
   .dropzone{border-color:var(--primary)}
 
@@ -202,7 +204,7 @@
   :root[data-theme="dark"] .theme-toggle .icon-moon{display:block}
   .site-bar-home .theme-toggle{margin-left:auto}
   :root[data-theme="dark"] body{background:var(--bg);color:var(--text)}
-  :root[data-theme="dark"] .site-bar{color:var(--muted)}
+  :root[data-theme="dark"] .site-bar{color:var(--muted);box-sizing:border-box}
 
   :root[data-theme="dark"] .panel{background:var(--panel);border-color:var(--border)}
   :root[data-theme="dark"] .dropzone{border-color:var(--primary)}
@@ -548,6 +550,14 @@
   apply();
 })();
 </script>
+<style id="lp-lang-isolate">
+/* top bar language switcher isolation: keep page-level select/label rules from resizing it */
+.site-bar .lang-switch{display:inline-flex;flex-direction:row;align-items:center;gap:5px;height:30px;box-sizing:border-box}
+.site-bar .lang-switch .lang-select{width:auto;min-width:0;max-width:104px;height:auto;padding:0;margin:0;border:0;
+  background:transparent;color:inherit;font:inherit;font-size:12px;line-height:1.2;appearance:none;-webkit-appearance:none;
+  text-overflow:ellipsis;cursor:pointer;outline:none}
+.site-bar .lang-switch .lang-select option{color:var(--text);background:var(--panel)}
+</style>
 <style id="lp-i18n-style">
   .lang-switch{position:relative;display:inline-flex;align-items:center;gap:5px;height:30px;padding:0 22px 0 8px;
     border:1px solid var(--border);background:var(--panel);color:var(--muted);border-radius:8px;font-size:12px;
@@ -633,7 +643,7 @@
 (function () {
   'use strict';
 
-  var MAX_EDIT_W = 620, MAX_EDIT_H = 520;
+  var MAX_EDIT_W = 1100, MAX_EDIT_H = 820;
   var MIN_FRAC = 0.06;
 
   var state = {
