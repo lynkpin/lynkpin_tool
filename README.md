@@ -12,7 +12,7 @@
 
 ## 多语言（i18n）
 
-全部页面（首页 + 26 个工具页）都已内置 18 种语言：右上角地球图标切换，选择写入 `localStorage['lp-lang']`，刷新与跨标签均保持；切回「简体中文」会逐字还原原文。
+全部页面（首页 + 36 个工具页）都已内置 18 种语言：右上角地球图标切换，选择写入 `localStorage['lp-lang']`，刷新与跨标签均保持；切回「简体中文」会逐字还原原文。
 
 - 页面源码文案统一写简体中文，作为翻译源语言；译文由 `_i18n/` 管线机翻（Bing 网页通道）+ `_i18n/overrides.json` 人工校正后**内联进页面**，运行时零网络请求。
 - 页面内三块注入：`<style id="lp-i18n-style">`、`<label class="lang-switch">`+`<select id="langSelect">`、`<script id="lp-i18n-data">`（字典）与 `<script id="lp-i18n-runtime">`（运行时 IIFE）。

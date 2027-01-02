@@ -25,25 +25,27 @@
 
 ```css
 :root{
-  --bg:#f4f2ed; --card:#fffefc; --panel:#fffefc;
-  --border:#e1dcd2; --line:#e1dcd2;
-  --text:#191a17; --muted:#63665f;
-  --primary:#14554a; --accent:#14554a;
-  --primary-hover:#0e4038; --primary-dark:#0e4038; --accent-hover:#0e4038;
-  --primary-soft:#e5eee9; --accent-soft:#e5eee9;
-  --primary-border:#b5ccc2; --primary-ring:rgba(20,85,74,.16);
-  --on-primary:#fff; --primary-text:var(--primary);
+  --bg:#ece8df; --card:#fbf9f3; --panel:#fbf9f3;
+  --border:#dcd5c6; --line:#e0d9cb;
+  --text:#1c1b17; --text-2:#3d3c35; --muted:#5c5e56;
+  --primary:#9fee2f; --accent:#9fee2f;
+  --primary-hover:#8ce212; --primary-dark:#8ce212; --accent-hover:#8ce212;
+  --primary-soft:#e6e8d1; --accent-soft:#e6e8d1;
+  --primary-border:#dee9bf; --primary-ring:rgba(159,238,47,.14);
+  --on-primary:#111827; --primary-text:#457107;
   --radius:4px;
   --shadow:none;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  --display:"Palatino Linotype",Palatino,"Iowan Old Style",Georgia,"Songti SC","Source Han Serif SC","Noto Serif CJK SC","STSong","SimSun",serif;
 }
-body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
-  background:var(--bg); color:var(--text); line-height:1.5; padding:0;}
+body{font-family:var(--sans);
+  background:var(--bg); color:var(--text); line-height:1.55; padding:0;}
 .wrap{max-width:100%; margin:0 auto; padding:24px 20px 60px;}
-h1{font-size:22px;}
+h1{font-family:var(--display); font-size:clamp(27px,2.5vw,35px); font-weight:600;}
 button{font-family:inherit; border-radius:3px;}
 ```
 
-> **方向层**：现网默认视觉是「**索引纸本（Index on Paper）**」——暖白纸面 + 墨色正文 + 一道发丝线 + 单一印色，零投影，形如一本手工索引册（2027-01-02 二次改版，替换同日的「墨绿 + 6px 圆角」紧凑工具台与更早的 AI 蓝 `#2563eb` / 12px 圆角 / 柔光阴影）。三条铁律：**① 一张纸只有一种印色**（`--primary` 深松绿 `#14554a`，不出现第二个强调色）；**② 形状用直角**（`--radius:4px`，控件 3px、面板 `calc(var(--radius) + 2px)`；6–16px 的老圆角已由 `apply.js` 归一，不新增胶囊、不用 12px 大圆角）；**③ 层级靠线与字重，不靠阴影和色块**（`--shadow:none`，悬浮是发丝线加深 + 纸面 `--panel-2`，不是投影）。
+> **方向层**：现网默认视觉是「**索引纸本 · 铅印定稿（Index on Paper v3 / Letterpress Proof）**」——暖白纸面下沉一档（`#ece8df` 纸、`#fbf9f3` 面板）+ 墨色正文 + 一道发丝线 + 单一印色，零投影；标题换衬线铅字（西文 Palatino / 中文宋体一族 `--display`），正文仍是无衬线。三条铁律不变：**① 一张纸只有一种印色**（默认青柠 `#9fee2f`，深色下直接作前景/实心底「`--on-primary` #11100d」，浅色下行内文字自动压深为橄榄绿 `#457107` 保对比度；不出现第二个强调色）；**② 形状用直角**（`--radius:4px`，控件 3px、面板 `calc(var(--radius) + 2px)`；6–16px 的老圆角已由 `apply.js` 归一，不新增胶囊、不用 12px 大圆角）；**③ 层级靠线与字重，不靠阴影和色块**（`--shadow:none`，悬浮是发丝线加深 + 纸面 `--panel-2`，不是投影）。（2027-01-02 三次改版：v2 索引纸本 → v3 铅印定稿；**默认外观为深色主题 + 青柠主题色**，主题脚本 `DEFAULTS.mode='dark'`、`color='#9fee2f'`，派生函数按页面实际 `--bg` 计算柔底与边框色；历史版本提到的 AI 蓝 `#2563eb` / 冷灰 `#f1f4f6` / 旧深松绿 `#14554a` 均不得再出现在页面里。）
 >
 > 各页 `<style id="lp-a11y">` 之后追加的 `<style id="lp-direction">` 是权威的默认值来源（全站同一份，来自 `.workbuddy/design/direction-v2.css`，用 `node .workbuddy/design/apply.js` 幂等注入）；首页另有 `<style id="lp-direction-cards">` 承载账本式目录（`cards-v2.css`）。**新页照抄这两块，不要再写回蓝色或 12px 圆角**。
 >
@@ -63,29 +65,27 @@ button{font-family:inherit; border-radius:3px;}
 
 ```css
 :root{
-  --panel-2:#f8f6f1; --surface-2:#f8f6f1; --text-2:#3b3e38; --hover:#efece4;
-  --ok:#2f6f43; --ok-soft:#eaf1e8; --danger:#a33321; --danger-soft:#f6e8e4; --warn:#a35a12;
-  --border-strong:#a39b8c;
+  --panel-2:#f4f0e6; --surface-2:#e6e0d3; --text-2:#3d3c35; --hover:#e3ece7;
+  --ok:#2f6f43; --ok-soft:#e8f1ea; --danger:#a33321; --danger-soft:#f8e8e4; --warn:#a35a12;
+  --border-strong:#938a76;
   --checker:#e4dfd5; --checker-alt:#fffefc;
 }
 :root[data-theme="dark"]{
-  --bg:#11100d; --card:#191713; --panel:#191713; --panel-2:#201d19;
-  --surface-2:#201d19; --text:#ece8df; --text-2:#c9c3b7; --muted:#9d968a;
-  --border:#2b2721; --line:#2b2721; --border-strong:#6a6355;
-  --primary:#6ed6b3; --accent:#6ed6b3;
-  --primary-hover:#8be2c5; --primary-dark:#8be2c5; --accent-hover:#8be2c5;
-  --primary-soft:#16302a; --accent-soft:#16302a; --hover:#221e19;
-  --primary-border:#2f5a4c; --primary-ring:rgba(110,214,179,.2);
-  --on-primary:#08110e;
-  --ok:#57c07f; --ok-soft:#132b1d; --warn:#d99a4e; --danger:#f08169; --danger-soft:#331c17;
-  --checker:#22201b; --checker-alt:#191713;
+  --bg:#131210; --card:#1a1815; --panel:#1a1815; --panel-2:#211e19;
+  --surface-2:#282419; --text:#ece8de; --text-2:#c9c3b6; --muted:#a69e90;
+  --border:#2e2923; --line:#2a2620; --border-strong:#7a7162;
+  --primary:#9fee2f; --accent:#9fee2f;
+  --primary-hover:#b0f155; --primary-dark:#b0f155; --accent-hover:#b0f155;
+  --primary-soft:#2f3e16; --accent-soft:#2f3e16; --hover:#2f3e16;
+  --primary-border:#4e6e1d; --primary-ring:rgba(159,238,47,.24);
+  --primary-text:#9fee2f; --on-primary:#11100d;
+  --ok:#57c07f; --ok-soft:#13291c; --warn:#e0a35a; --danger:#f08169; --danger-soft:#31201c;
+  --checker:#22201b; --checker-alt:#1a1815;
   --shadow:none;
 }
 ```
 
-并为本页组件写**逐条 `:root[data-theme="dark"]` 深色覆盖**（表单、按钮、卡片、棋盘格透明预览、状态色等），保证深浅两态都可读。透明预览棋盘格用固定高对比色 `#e4dfd5/#fffefc`，不随主题变暗。
-
-并为本页组件写**逐条 `:root[data-theme="dark"]` 深色覆盖**（表单、按钮、卡片、棋盘格透明预览、状态色等），保证深浅两态都可读。透明预览棋盘格用固定高对比色 `#dfe6ee/#ffffff`，不随主题变暗。
+并为本页组件写**逐条 `:root[data-theme="dark"]` 深色覆盖**（表单、按钮、卡片、棋盘格透明预览、状态色等），保证深浅两态都可读。透明预览棋盘格用主题令牌：浅色 `#e4dfd5/#fffefc`，深色 `#22201b/#1a1815`（暖炭格，不再出现冷蓝格 `#dfe6ee/#222a3c`）。
 
 ### 2.3 颜色使用铁律（供主题色派生生效）
 
@@ -325,6 +325,20 @@ $probe='<script>setTimeout(function(){var bad=[],els=document.querySelectorAll("
 9. **参数面板按规格表排（`.param` / `.setup`）**：左栏上传区固定 360–400px，右侧参数区相邻项之间用 `border-top:1px solid var(--line)` 拉行线，字段名 11.5px `--muted` 常规字重（**不要和 `h2` 同级**，否则每行都像一个标题）；面板 `h2` 下加一道发丝线，序号用等宽印色并带竖线（渲染成 `1 │ 选择源图片`）。`select`/`input` 一律 `max-width:360px` 左对齐，**不要拉满整列**——同一屏里控件宽度必须一致，这是"Icon 参数"页曾经看起来乱的主因。多栏（`.setup`）不要用竖线把面板切成三段，最多「上传区 │ 参数区」一道。
 10. **拖拽区与空态结果框同一套皮**：`.dropzone`、`.preview-box.is-empty` 一律 `1px dashed var(--border-strong)` + `--panel-2` 底，不要 `2px dashed var(--primary)` 那种大彩框；空态高度不超过 `clamp(190px,24vh,240px)`，别留一个三百像素的空白大方块。棋盘格改用 `--checker` / `--checker-alt`，不要写死 `#e9edf1`。
 
+## 5.3 铅印定稿 v3 的约定（2027-01-02 三次改版，写页面必须遵守）
+
+在 §5.2 之上补的「设计感 / 去 AI 味」规则，全部由 `direction-v2.css` 的 v3 段统一下发，页面自身不要另起炉灶：
+
+1. **标题用衬线铅字**：`--display`（Palatino → 宋体一族）只用于页面 `h1`（`.wrap>h1`、`.wrap>header h1`、`body>header h1`、`.hero h1`、`main.page>h1`、`.topbar .title h1`）、首页组名与 `h1`。**正文区/预览区里的 `h1`（`.md`、`#preview`）不换字体**；卡片标题、正文、按钮保持无衬线。不要再在 `h1` 左侧加彩色竖条（那是 AI 模板痕迹，已移除）。
+2. **三种页头同一副面孔**：`.wrap>h1 + .subtitle`、`.wrap>header>h1+p`、`body>header`（位于 `.wrap` 之外的独立页头）、`main.page>h1+.subtitle` 统一为「衬线大标题（27–35px，首页 36–54px）+ 13.5px 灰色导读 + 一道 `--border-strong` 墨线收口」。新增页面选任一种骨架都要落在这套规则覆盖之内，不要自写 20px 小标题。
+3. **字段标签回到正文体**：`.field label` 是 12px 无衬线灰字，不再用等宽大写（等宽只留给真正的元信息：文件名、尺寸、计数、快捷键、编号）。
+4. **表单控件全部自绘**（全站统一，页面不要覆盖回原生外观）：`select` 自绘尖角（CSS data-URI 箭头，深浅两色分别定义，注意深色必须同时写 `background-color/repeat/position`，否则会被早期深色 `background` 简写打回平铺）；`input[type=range]` 2px 墨线轨道 + 13px 墨圈手柄（悬停落印）；`checkbox` 16px 纸面方格、选中墨底白勾（深色下勾为深墨）；`radio` 墨圈 + 印点。改这些规则必须同时检查浅色 / 深色截图。
+5. **动效两件事**：按压 1px 下压（`translateY(1px)`）+ 下划线从左长出（`.tabs` / `.pane-tabs` 用 `background-size:0%→100%` 过渡，`--m-2`；首页筛选继续用共享元素 `.tab-ink`）。页面文字链接悬停用 `background:linear-gradient(currentColor,currentColor) left bottom/0 1px` 生长下划线。工具页仍不做入场淡入，`prefers-reduced-motion` 照旧全部降级。
+6. **舞台与棋盘格暖色化**：画布类工作台 `--stage-bg` 用暖炭色（浅 `#2b2720` / 深 `#0e0d0b`，`--stage-canvas` `#fffefb` / `#1e1b16`），不得出现冷蓝灰；透明棋盘格一律走 `var(--checker)` / `var(--checker-alt)`，禁止写死 `#dfe6ee`、`#e9edf1`、`#222a3c` 等冷色。
+7. **颜色清理口径**：页面 `<style>` 里的历史令牌（`#f1f4f6`、`#d5dee7`、`#111a21`、`#5b6874`、`#eef2f7`、`#0f5f4a`、`#45cfa4`、`#242d36`、`#16a34a`、`#dc2626` 等）2027-01-02 已统一替换为 v3 同义色；新页只用方向层令牌，不要把这些旧值写回来。世界时钟 24 小时进度条已从六色彩带收成一道墨线（`.day-bar`），不再用彩虹渐变。
+8. **窄屏两栏骨架必须回退单列**：`.setup`（`.wrap .setup`）的 `400px minmax(0,1fr)` 只在 `min-width:981px` 生效；`.top-grid` 在 `max-width:980px` 回退 `minmax(0,1fr)`。历史上两条宽屏规则写在媒体查询之后，把手机端左栏锁死 400px、第二列宽度归零、横向溢出 553px——新增两栏布局务必在 390px 实测 `document.documentElement.scrollWidth ≤ 390`。ICO 的 `.active-sizes code` 用 `display:inline-block` 允许折行。
+9. **实心主操作只有一个**：图片裁剪页的「选择图片」用 `.btn.secondary`、「自动去空白」走页内 `.btn-trim` 次级外观，只有「下载裁剪结果」实心落墨。新增工具时先数清同屏实心按钮数量。
+
 ## 6. 完成前必须执行的验证（不得跳过）
 
 改动保存后，逐页跑以下检查，全绿再交付：
@@ -361,6 +375,7 @@ $probe='<script>setTimeout(function(){var bad=[],els=document.querySelectorAll("
 - [ ] 本地工具卡片图标互不重复：`BUILTIN.icon` 无重复 key；新语义才在 `ICONS` 补 SVG，不内联 path（§4.1）
 - [ ] 按钮 / 分段控件文案单行（`white-space:nowrap`），多控件并排的表单项已 `class="field wide"` 或 `flex-wrap:wrap`，§5.1 探测脚本返回 `OK`
 - [ ] 符合 §5.2 索引纸本 v2：一屏一个实心主操作、只有 3px / 面板两种圆角、分段控件选中态非实心、元信息用等宽字、无第二种强调色
+- [ ] 符合 §5.3 铅印定稿 v3：衬线 `h1`、页头一道墨线、自绘表单控件（select / range / checkbox / radio）、棋盘格走 `--checker` 令牌、390px 无横向溢出、`.tabs` 选中态是长出的下划线
 - [ ] 已跑 `node .workbuddy/design/apply.js`（注入最新方向层）与 `node .workbuddy/design/verify.js`（0 问题）
 - [ ] `README.md` 工具清单 + 目录结构已更新
 - [ ] §6 全部验证通过

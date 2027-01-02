@@ -354,7 +354,7 @@
   .swatch:hover{transform:scale(1.12)}
   .swatch.active{box-shadow:0 0 0 2px var(--primary);}
   .swatch.default-swatch{
-    background:linear-gradient(135deg,#14554a 0 50%,#6ed6b3 50% 100%);
+    background:#9fee2f;
   }
   .color-row{display:flex;align-items:center;gap:8px;margin-top:14px}
   .color-row input[type=color]{
@@ -422,7 +422,7 @@
 /* 外观设置（主题模式 / 主题色 / 圆角 / 密度），持久化到 localStorage 并兼容旧 lp-theme */
 (function(){
   var KEY='lp-settings', THEME_KEY='lp-theme';
-  var DEFAULTS={mode:'auto',color:null,radius:4,compact:false,hiddenCats:[]};
+  var DEFAULTS={mode:'dark',color:'#9fee2f',radius:4,compact:false,hiddenCats:[]};
   var VARS=['--primary','--accent','--primary-hover','--primary-dark','--accent-hover','--accent2','--on-primary','--primary-text',
             '--primary-soft','--accent-soft','--hover','--primary-border','--primary-ring','--primary-shadow'];
   var mq=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)');
@@ -433,8 +433,8 @@
     var s={};
     try{s=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){}
     var out={
-      mode:['auto','light','dark'].indexOf(s.mode)>=0?s.mode:'auto',
-      color:typeof s.color==='string'&&/^#[0-9a-fA-F]{6}$/.test(s.color)?s.color.toLowerCase():null,
+      mode:['auto','light','dark'].indexOf(s.mode)>=0?s.mode:'dark',
+      color:typeof s.color==='string'&&/^#[0-9a-fA-F]{6}$/.test(s.color)?s.color.toLowerCase():'#9fee2f',
       radius:(s.v===2&&Number.isFinite(+s.radius))?Math.max(2,Math.min(18,Math.round(+s.radius))):4,v:2,
       compact:!!s.compact,
       hiddenCats:Array.isArray(s.hiddenCats)?s.hiddenCats.filter(x=>typeof x==='string'):[]
@@ -496,8 +496,12 @@
     var l1=lum(a),l2=lum(b);
     return (Math.max(l1,l2)+0.05)/(Math.min(l1,l2)+0.05);
   }
+  function pageBg(theme){
+    try{var v=getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();if(/^#[0-9a-fA-F]{6}$/.test(v))return v.toLowerCase();}catch(e){}
+    return theme==='dark'?'#131210':'#ece8df';
+  }
   function pickInk(bg1,bg2,theme){
-    var inks=['#ffffff',theme==='dark'?'#0d1114':'#111827'];
+    var inks=['#ffffff',theme==='dark'?'#11100d':'#111827'];
     var best=inks[0],bestScore=-1;
     inks.forEach(function(ink){
       var score=Math.min(contrast(bg1,ink),contrast(bg2,ink));
@@ -506,7 +510,7 @@
     return best;
   }
   function primaryText(hex,theme){
-    var bg=theme==='dark'?'#0d1114':'#ffffff',out=hex,guard=0;
+    var bg=pageBg(theme),out=hex,guard=0;
     while(contrast(out,bg)<4.5&&guard++<30)out=shiftL(out,theme==='dark'?2:-2);
     return out;
   }
@@ -514,7 +518,7 @@
     var l=rgbToHsl.apply(null,hexToRgb(hex))[2];
     // 保留用户所选主题色；仅深色模式下提亮过暗主色以保证与深底对比
     var base=theme==='dark'&&l<52?shiftL(hex,56-l):hex;
-    var bg=theme==='dark'?'#151b20':'#ffffff';
+    var bg=pageBg(theme);
     var hover=shiftL(base,theme==='dark'?8:-8);
     var soft=mix(base,bg,theme==='dark'?.20:.08);
     var rgb=hexToRgb(base);
@@ -557,7 +561,7 @@
       b.classList.toggle('active',(b.dataset.color||'')===(settings.color||''));
     });
     var computed=getComputedStyle(document.documentElement).getPropertyValue('--primary').trim();
-    var shown=/^#[0-9a-fA-F]{6}$/.test(computed)?computed:(settings.color||'#0f5f4a');
+    var shown=/^#[0-9a-fA-F]{6}$/.test(computed)?computed:(settings.color||'#9fee2f');
     document.getElementById('customColor').value=shown;
     var hexInput=document.getElementById('hexInput');
     if(document.activeElement!==hexInput)hexInput.value=shown.toUpperCase();
@@ -627,7 +631,7 @@
       }
     });
     document.getElementById('hexInput').addEventListener('blur',function(e){
-      e.target.value=(settings.color||'#0f5f4a').toUpperCase();
+      e.target.value=(settings.color||'#9fee2f').toUpperCase();
     });
     document.getElementById('radiusRange').addEventListener('input',function(e){
       settings.radius=+e.target.value;commit();
@@ -722,13 +726,14 @@ textarea:focus-visible,summary:focus-visible,[tabindex]:focus-visible,[role="but
   /* 墨色 */
   --text:#1c1b17; --text-2:#3d3c35; --muted:#5c5e56;
   --border:#dcd5c6; --line:#e0d9cb; --border-strong:#938a76;
-  /* 印色：全站唯一强调色，深松绿 */
-  --primary:#14554a; --accent:#14554a;
-  --primary-hover:#0e4038; --primary-dark:#0e4038; --accent-hover:#0e4038;
-  --primary-soft:#e2ece6; --accent-soft:#e2ece6; --hover:#e3ece7;
-  --primary-border:#b5ccc2;
-  --primary-ring:rgba(20,85,74,.16); --primary-shadow:rgba(20,85,74,.10);
-  --on-primary:#ffffff;
+  /* 印色：全站唯一强调色，默认青柠 #9fee2f（浅色纸面上文字自动压深成橄榄绿以保证对比度） */
+  --primary:#9fee2f; --accent:#9fee2f;
+  --primary-hover:#8ce212; --primary-dark:#8ce212; --accent-hover:#8ce212;
+  --primary-soft:#e6e8d1; --accent-soft:#e6e8d1; --hover:#e6e8d1;
+  --primary-border:#dee9bf;
+  --primary-ring:rgba(159,238,47,.14); --primary-shadow:rgba(159,238,47,.10);
+  --primary-text:#457107;
+  --on-primary:#111827;
   /* 状态 */
   --ok:#2f6f43; --ok-soft:#e8f1ea; --warn:#a35a12;
   --danger:#a33321; --danger-soft:#f8e8e4;
@@ -751,12 +756,13 @@ textarea:focus-visible,summary:focus-visible,[tabindex]:focus-visible,[role="but
   --panel-2:#211e19; --surface-2:#282419;
   --text:#ece8de; --text-2:#c9c3b6; --muted:#a69e90;
   --border:#2e2923; --line:#2a2620; --border-strong:#7a7162;
-  --primary:#6ed6b3; --accent:#6ed6b3;
-  --primary-hover:#8ae2c4; --primary-dark:#8ae2c4; --accent-hover:#8ae2c4;
-  --primary-soft:#16302a; --accent-soft:#16302a; --hover:#1e2723;
-  --primary-border:#2f5a4c;
-  --primary-ring:rgba(110,214,179,.20); --primary-shadow:rgba(0,0,0,.36);
-  --on-primary:#08110e;
+  --primary:#9fee2f; --accent:#9fee2f;
+  --primary-hover:#b0f155; --primary-dark:#b0f155; --accent-hover:#b0f155;
+  --primary-soft:#2f3e16; --accent-soft:#2f3e16; --hover:#2f3e16;
+  --primary-border:#4e6e1d;
+  --primary-ring:rgba(159,238,47,.24); --primary-shadow:rgba(0,0,0,.36);
+  --primary-text:#9fee2f;
+  --on-primary:#11100d;
   --ok:#57c07f; --ok-soft:#13291c; --warn:#e0a35a;
   --danger:#f08169; --danger-soft:#31201c;
   /* 透明棋盘格在深色下同样收成暖炭，不出现冷蓝格 */
@@ -1136,6 +1142,10 @@ button:not(:disabled):active{filter:brightness(.97)}
 @media (min-width:981px){
   :root .setup{grid-template-columns:400px minmax(0,1fr)}
 }
+/* 窄屏：两栏参数骨架（.setup / .top-grid）一律回退单列，页面自己的媒体查询被方向层压过，这里补回 */
+@media (max-width:980px){
+  :root .top-grid{grid-template-columns:minmax(0,1fr)}
+}
 :root .setup .field input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
 :root .setup .field select,
 :root .setup .field .slider-row{max-width:360px}
@@ -1286,7 +1296,11 @@ button:not(:disabled):active{filter:brightness(.97)}
 @media (max-width:780px){
   :root .wrap>h1,:root .wrap>header h1,:root .hero h1{font-size:25px}
   :root .card,:root .panel{padding:18px 16px}
-}</style><style id="lp-direction-cards">/* ===== 索引页 · 目录版式 Catalog v3（衬线报头 + 账本册页）===== */
+}
+
+/* ICO 尺寸链在窄屏允许折行，避免 256×256 这类码块把面板顶出视口 */
+:root .active-sizes{flex-wrap:wrap;gap:6px 8px;min-width:0;max-width:100%}
+:root .active-sizes code{display:inline-block;margin:0 4px 4px 0;white-space:nowrap}</style><style id="lp-direction-cards">/* ===== 索引页 · 目录版式 Catalog v3（衬线报头 + 账本册页）===== */
 header{margin:0 0 22px}
 .masthead{display:flex;align-items:center;gap:12px;margin:0 0 16px;
   font:500 10px/1 var(--mono);letter-spacing:.22em;text-transform:uppercase;color:var(--muted)}
@@ -1618,7 +1632,7 @@ header .subtitle{animation-delay:120ms}
     <div class="setting-group">
       <div class="setting-label"><strong>主题色</strong><span>自动派生悬浮与柔底色</span></div>
       <div class="swatches" role="group" aria-label="预设主题色">
-        <button class="swatch default-swatch active" type="button" data-color="" title="默认" aria-label="默认主题色"></button>
+        <button class="swatch default-swatch active" type="button" data-color="#9fee2f" title="默认" aria-label="默认主题色"></button>
         <button class="swatch" type="button" data-color="#2563eb" style="background:#2563eb" title="经典蓝" aria-label="经典蓝"></button>
         <button class="swatch" type="button" data-color="#0284c7" style="background:#0284c7" title="天空蓝" aria-label="天空蓝"></button>
         <button class="swatch" type="button" data-color="#0369a1" style="background:#0369a1" title="深海蓝" aria-label="深海蓝"></button>
@@ -1639,8 +1653,8 @@ header .subtitle{animation-delay:120ms}
         <button class="swatch" type="button" data-color="#334155" style="background:#334155" title="墨灰" aria-label="墨灰"></button>
       </div>
       <div class="color-row">
-        <input type="color" id="customColor" value="#0f5f4a" aria-label="自定义主题色取色器">
-        <input type="text" id="hexInput" value="#14554A" maxlength="7" spellcheck="false" aria-label="自定义主题色 HEX 值">
+        <input type="color" id="customColor" value="#9fee2f" aria-label="自定义主题色取色器">
+        <input type="text" id="hexInput" value="#9FEE2F" maxlength="7" spellcheck="false" aria-label="自定义主题色 HEX 值">
       </div>
     </div>
 
