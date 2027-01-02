@@ -7,14 +7,14 @@
 <style>
   /* ============ 主题变量 ============ */
   :root{
-    --red:#dc2626;
-    --code-bg:#eef2f5;
-    --code-text:#b91c1c;
-    --toolbar-bg:#fffefc;
+    --red:#a33321;
+    --code-bg:#e6e0d3;
+    --code-text:#7f2819;
+    --toolbar-bg:#fbf9f3;
   }
   :root[data-theme="dark"]{
     --red:#f87171;
-    --code-bg:#2a313a;
+    --code-bg:#2e2923;
     --code-text:#ff8b7a;
     --toolbar-bg:#201d19;
   }
@@ -205,11 +205,11 @@
   /* ============ 浮层 ============ */
   .toast{
     position:fixed;left:50%;bottom:40px;transform:translateX(-50%);
-    background:#26313d;color:#fff;padding:10px 18px;border-radius:3px;font-size:13px;
+    background:#2e2923;color:#fff;padding:10px 18px;border-radius:3px;font-size:13px;
     opacity:0;pointer-events:none;transition:.25s;z-index:99;box-shadow:var(--shadow);
   }
   .toast.show{opacity:.95}
-  :root[data-theme="dark"] .toast{background:#e6ecf1;color:#26313d}
+  :root[data-theme="dark"] .toast{background:#e6ecf1;color:#2e2923}
 
   /* 模式显隐 */
   body.mode-edit .pane-preview,body.mode-edit .outline{display:none}
@@ -645,12 +645,12 @@
 <style id="lp-a11y">
 /* ===== 灵品工具箱 · 可访问性补丁 · 2027-01-02 ===== */
 :root{
-  --muted:#5b6874;          /* 与方向层同值：对 --bg 5.17:1（原 #6b7280 为 4.47:1）*/
-  --border-strong:#828e9e;  /* 表单控件边界：对白卡 1.23:1 → 3.33:1（WCAG 1.4.11）*/
+  --muted:#5c5e56;          /* 与方向层同值：对 --bg 5.17:1（原 #6b7280 为 4.47:1）*/
+  --border-strong:#938a76;  /* 表单控件边界：对白卡 1.23:1 → 3.33:1（WCAG 1.4.11）*/
 }
 :root[data-theme="dark"]{
-  --on-primary:#0d1114;     /* 主色底文字：原白字 3.22:1 → 5.72:1 */
-  --border-strong:#6b7fa3;  /* 深色表单边界：对 --panel 4.11:1 */
+  --on-primary:#08110e;     /* 主色底文字：原白字 3.22:1 → 5.72:1 */
+  --border-strong:#7a7162;  /* 深色表单边界：对 --panel 4.11:1 */
 }
 input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),
 select,textarea{border-color:var(--border-strong)}
@@ -663,24 +663,26 @@ textarea:focus-visible,summary:focus-visible,[tabindex]:focus-visible,[role="but
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
 }
 </style>
-<style id="lp-direction">/* ===== 视觉方向 v2 · 索引纸本 Index on Paper =====
-   这一站的性格来自版面，不来自装饰：暖白纸面、墨色文字、发丝线，
-   全站只允许一处印色（默认深松绿），它只用于激活、焦点、刻痕。
-   卡片不浮起、不加阴影；靠网格线与留白分区；所有元信息用等宽字排。
+<style id="lp-direction">/* ===== 视觉方向 v3 · 铅印定稿 Letterpress Proof =====
+   v2「索引纸本」去掉装饰之后，版面偏素、层级偏弱。
+   v3 在纸本骨架上补两样东西：衬线铅字做标题（印刷品的性格），
+   纸面下沉一档 + 更深的墨（让纸与纸之间有层次）。
+   依旧只有一处印色（默认深松绿），它只用于激活、焦点、刻痕；
+   依旧零投影、直角；控件全部自绘，不再让原生表单控件露馅。
    设置抽屉里的主题色仍可覆盖 --primary 系列（用户选择优先）。 */
 :root{
-  /* 纸面 */
-  --bg:#f4f2ed; --panel:#fffefc; --card:#fffefc;
-  --panel-2:#f8f6f1; --surface-2:#efebe4;
+  /* 纸面：暖白纸 + 一档下沉底色，纸与纸之间才有层次 */
+  --bg:#ece8df; --panel:#fbf9f3; --card:#fbf9f3;
+  --panel-2:#f4f0e6; --surface-2:#e6e0d3;
   /* 墨色 */
-  --text:#191a17; --text-2:#3b3e38; --muted:#63665f;
-  --border:#e1dcd2; --line:#e1dcd2; --border-strong:#a39b8c;
-  /* 印色 */
+  --text:#1c1b17; --text-2:#3d3c35; --muted:#5c5e56;
+  --border:#dcd5c6; --line:#e0d9cb; --border-strong:#938a76;
+  /* 印色：全站唯一强调色，深松绿 */
   --primary:#14554a; --accent:#14554a;
   --primary-hover:#0e4038; --primary-dark:#0e4038; --accent-hover:#0e4038;
-  --primary-soft:#e5eee9; --accent-soft:#e5eee9; --hover:#e5eee9;
+  --primary-soft:#e2ece6; --accent-soft:#e2ece6; --hover:#e3ece7;
   --primary-border:#b5ccc2;
-  --primary-ring:rgba(20,85,74,.14); --primary-shadow:rgba(20,85,74,.10);
+  --primary-ring:rgba(20,85,74,.16); --primary-shadow:rgba(20,85,74,.10);
   --on-primary:#ffffff;
   /* 状态 */
   --ok:#2f6f43; --ok-soft:#e8f1ea; --warn:#a35a12;
@@ -690,6 +692,8 @@ textarea:focus-visible,summary:focus-visible,[tabindex]:focus-visible,[role="but
   /* 形状与字 */
   --radius:4px; --shadow:none;
   --sans:-apple-system,BlinkMacSystemFont,"Segoe UI Variable Text","Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  /* 铅字：西文 Palatino / Iowan，中文落到宋体一族（宋体、思源宋体） */
+  --display:"Palatino Linotype",Palatino,"Iowan Old Style",Georgia,"Songti SC","Source Han Serif SC","Noto Serif CJK SC","STSong","SimSun",serif;
   --mono:ui-monospace,"SF Mono","Cascadia Mono","Consolas","Liberation Mono",monospace;
   /* 动效节奏：微反馈 / 状态 / 位移 / 开场 */
   --m-1:120ms; --m-2:200ms; --m-3:340ms; --m-4:620ms;
@@ -698,10 +702,10 @@ textarea:focus-visible,summary:focus-visible,[tabindex]:focus-visible,[role="but
   --e-spring:cubic-bezier(.34,1.56,.64,1);
 }
 :root[data-theme="dark"]{
-  --bg:#11100d; --panel:#191713; --card:#191713;
-  --panel-2:#201d19; --surface-2:#262218;
-  --text:#ece8df; --text-2:#c9c3b7; --muted:#9d968a;
-  --border:#2b2721; --line:#2b2721; --border-strong:#6a6355;
+  --bg:#131210; --panel:#1a1815; --card:#1a1815;
+  --panel-2:#211e19; --surface-2:#282419;
+  --text:#ece8de; --text-2:#c9c3b6; --muted:#a69e90;
+  --border:#2e2923; --line:#2a2620; --border-strong:#7a7162;
   --primary:#6ed6b3; --accent:#6ed6b3;
   --primary-hover:#8ae2c4; --primary-dark:#8ae2c4; --accent-hover:#8ae2c4;
   --primary-soft:#16302a; --accent-soft:#16302a; --hover:#1e2723;
@@ -710,6 +714,8 @@ textarea:focus-visible,summary:focus-visible,[tabindex]:focus-visible,[role="but
   --on-primary:#08110e;
   --ok:#57c07f; --ok-soft:#13291c; --warn:#e0a35a;
   --danger:#f08169; --danger-soft:#31201c;
+  /* 透明棋盘格在深色下同样收成暖炭，不出现冷蓝格 */
+  --checker:#22201b; --checker-alt:#1a1815;
 }
 
 /* ---------- 基础 ---------- */
@@ -730,9 +736,7 @@ hr{border:0;border-top:1px solid var(--line)}
   display:flex; align-items:center; gap:8px; flex-wrap:wrap;
   width:100%; max-width:100%; min-height:52px; padding:0 20px; box-sizing:border-box;
   background:var(--bg);
-  background:color-mix(in srgb,var(--bg) 92%,transparent);
-  -webkit-backdrop-filter:saturate(1.15) blur(9px); backdrop-filter:saturate(1.15) blur(9px);
-  border-bottom:1px solid var(--line);
+  border-bottom:1px solid var(--border);
   font-size:12.5px; color:var(--muted);
   box-shadow:none;
 }
@@ -1042,7 +1046,7 @@ button:not(:disabled):active{filter:brightness(.97)}
 :root .param .chip{border-radius:3px;background:transparent;border-color:var(--border);color:var(--text-2)}
 :root .param .chip:hover{border-color:var(--border-strong);background:var(--panel-2);color:var(--text)}
 :root .param .chip.active,:root[data-theme="dark"] .param .chip.active{
-  background:var(--primary);border-color:var(--primary);color:var(--on-primary);font-weight:600}
+  background:var(--panel);border-color:var(--primary-border);color:var(--primary-text);font-weight:600}
 :root .param .hint{margin-top:7px}
 @media (max-width:1100px){
   :root .param-grid{grid-template-columns:minmax(0,1fr)}
@@ -1081,11 +1085,163 @@ button:not(:disabled):active{filter:brightness(.97)}
 /* 空态结果框不必占三百像素，收到两百出头 */
 :root .preview-box.is-empty{min-height:clamp(190px,24vh,240px)}
 
-/* 参数区控件统一收到 360，左栏给到 400（拖拽说明不再折出孤字） */
-:root .setup{grid-template-columns:400px minmax(0,1fr)}
+/* 参数区控件统一收到 360，左栏给到 400（拖拽说明不再折出孤字）
+   只在宽屏生效：原写法写在 <=980px 媒体查询之后，同权重覆盖了单列回退，
+   导致手机端左栏固定 400px、第二列宽度归零、页面横向溢出 553px（v3 修复）。 */
+@media (min-width:981px){
+  :root .setup{grid-template-columns:400px minmax(0,1fr)}
+}
 :root .setup .field input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
 :root .setup .field select,
-:root .setup .field .slider-row{max-width:360px}</style>
+:root .setup .field .slider-row{max-width:360px}
+
+/* ==========================================================================
+   v3 · 铅印定稿 Letterpress Proof（2027-01-02）
+   纸更深一档、标题换衬线铅字、字段标签回到安静的正文体、控件全部自绘。
+   动效只做两件事：按压的 1px 下压、悬浮时从左长出的下划线。
+   ========================================================================== */
+
+/* ---------- 1. 标题：衬线铅字（正文区/预览区内的 h1 不在此列） ---------- */
+:root h1{font-family:var(--display);font-weight:600;letter-spacing:-.005em}
+:root .md h1,:root #preview h1,:root .preview h1,:root .prose h1,:root .note-body h1{font-family:inherit;letter-spacing:normal}
+:root .wrap>h1,:root .wrap>header h1,:root .hero h1{
+  font-size:clamp(27px,2.5vw,35px);line-height:1.22;letter-spacing:-.01em;color:var(--text);padding-left:0}
+:root .wrap>h1::before{display:none}
+:root .topbar .title h1{font-size:24px;line-height:1.2;letter-spacing:-.005em}
+
+/* 页头导读：一道看得见的墨线收口，不再是一根几乎看不见的浅线 */
+:root .subtitle{font-size:13.5px;line-height:1.75;color:var(--muted);max-width:none;text-wrap:pretty;
+  margin:10px 0 22px;padding-bottom:16px;border-bottom:1px solid var(--border-strong)}
+
+/* 应用型页头（.wrap>header）：标题与说明收进同一块报头，底下一道墨线 */
+:root .wrap>header:not(:has(.masthead)){padding:0 0 15px;margin:0 0 20px;border-bottom:1px solid var(--border-strong);
+  display:flex;align-items:baseline;gap:4px 14px;flex-wrap:wrap}
+:root .wrap>header:not(:has(.masthead)) h1{margin:0}
+:root .wrap>header:not(:has(.masthead)) p{margin:0;font-size:13px;line-height:1.7;color:var(--muted);max-width:none}
+
+/* 独立页头（<body> 直属 <header>，出现在 .wrap 之外）与 .wrap>header 同一套报头：
+   标题与导读上下排，底部一道墨线（左右各缩进 20px，与 .wrap 内容对齐） */
+:root body>header{display:block;max-width:100%;width:100%;padding:22px 20px 14px;margin:0;box-sizing:border-box;position:relative}
+:root body>header::after{content:"";position:absolute;left:20px;right:20px;bottom:0;height:1px;background:var(--border-strong)}
+:root body>header h1{font-size:clamp(27px,2.5vw,35px);line-height:1.22;letter-spacing:-.01em;color:var(--text);margin:0 0 4px;padding:0}
+:root body>header p,:root body>header .sub{display:block;margin:4px 0 0;font-size:13.5px;line-height:1.75;color:var(--muted);max-width:none;text-wrap:pretty}
+/* main.page 页头（节拍器 / 番茄钟） */
+:root main.page>h1{font-size:clamp(27px,2.5vw,35px);line-height:1.22;letter-spacing:-.01em;padding-left:0;margin:0}
+:root .topbar .title h1{font-weight:600}
+
+/* ---------- 2. 面板与字段名：不再满屏等宽大写字母 ---------- */
+:root .card,:root .panel{padding:22px 24px;border-color:var(--border);border-radius:calc(var(--radius) + 2px)}
+:root .card>.row>strong,:root .card>strong,:root .panel>h2{
+  font:600 12.5px/1.4 var(--sans);letter-spacing:.02em;text-transform:none;color:var(--text-2)}
+:root .panel>h2 .step{font:600 11.5px/1 var(--mono);letter-spacing:.04em;color:var(--primary-text)}
+:root .field label,:root .field>label,:root label.f-label{
+  font:500 12px/1.5 var(--sans);letter-spacing:.01em;text-transform:none;color:var(--muted);margin-bottom:6px}
+
+/* ---------- 3. 表单控件：一套自绘的纸面控件 ---------- */
+:root input[type="number"],:root input[type="text"],:root input[type="search"],:root input[type="url"],
+:root input[type="password"],:root input:not([type]),:root select,:root textarea{
+  height:34px;padding:0 11px;font-size:13.5px;font-variant-numeric:tabular-nums;
+  background:var(--panel);color:var(--text);border:1px solid var(--border-strong);border-radius:3px;
+  transition:border-color var(--m-1) var(--e-decel),box-shadow var(--m-1) var(--e-decel),background var(--m-1) var(--e-decel);
+}
+:root textarea{height:auto;padding:9px 11px;line-height:1.65}
+:root input[type="number"]:hover:not(:disabled),:root input[type="text"]:hover:not(:disabled),
+:root input[type="search"]:hover:not(:disabled),:root input[type="url"]:hover:not(:disabled),
+:root input[type="password"]:hover:not(:disabled),:root textarea:hover:not(:disabled),
+:root select:hover:not(:disabled){border-color:var(--text-2)}
+:root input:disabled,:root select:disabled,:root textarea:disabled{opacity:.55;cursor:not-allowed}
+:root input::placeholder,:root textarea::placeholder{color:var(--muted);opacity:.72}
+
+/* 下拉：自绘尖角，不再露出系统控件 */
+:root select{
+  appearance:none;-webkit-appearance:none;-moz-appearance:none;padding:0 30px 0 11px;cursor:pointer;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23918975' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 11px center;
+}
+:root[data-theme="dark"] select{
+  background-color:var(--panel-2);color:var(--text);border-color:var(--border-strong);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23a69e90' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 11px center;
+}
+:root select option{background:var(--panel);color:var(--text)}
+
+/* 勾选框 / 单选框：纸面小方格与墨圈，选中才落印 */
+:root input[type="checkbox"],:root input[type="radio"]{
+  appearance:none;-webkit-appearance:none;flex:none;width:16px;height:16px;margin:0 6px 0 0;
+  border:1px solid var(--border-strong);border-radius:2px;background:var(--panel) center/10px 8px no-repeat;
+  vertical-align:-3px;cursor:pointer;box-sizing:border-box;
+  transition:background-color var(--m-1) var(--e-decel),border-color var(--m-1) var(--e-decel);
+}
+:root input[type="radio"]{border-radius:50%;background-position:center;background-size:auto}
+:root input[type="checkbox"]:hover,:root input[type="radio"]:hover{border-color:var(--primary)}
+:root input[type="checkbox"]:checked{
+  background-color:var(--primary);border-color:var(--primary);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='8' viewBox='0 0 10 8'%3E%3Cpath d='M1 4l2.6 2.6L9 1' fill='none' stroke='%23ffffff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+:root[data-theme="dark"] input[type="checkbox"]:checked{
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='8' viewBox='0 0 10 8'%3E%3Cpath d='M1 4l2.6 2.6L9 1' fill='none' stroke='%2308110e' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+:root input[type="radio"]:checked{border-color:var(--primary);background-image:radial-gradient(circle,var(--primary) 0 36%,transparent 40%)}
+:root input[type="checkbox"]:disabled,:root input[type="radio"]:disabled{opacity:.45;cursor:not-allowed}
+
+/* 滑杆：2px 墨线轨道 + 纸面墨圈手柄，悬停时手柄落印 */
+:root input[type="range"]{-webkit-appearance:none;appearance:none;height:20px;background:transparent;border:0;padding:0;cursor:pointer}
+:root input[type="range"]:focus{outline:none}
+:root input[type="range"]::-webkit-slider-runnable-track{height:2px;background:var(--border-strong);border-radius:0}
+:root input[type="range"]::-webkit-slider-thumb{
+  -webkit-appearance:none;appearance:none;width:13px;height:13px;margin-top:-5.5px;border-radius:50%;
+  background:var(--panel);border:2px solid var(--primary);box-sizing:border-box;
+  transition:background-color var(--m-1) var(--e-decel);
+}
+:root input[type="range"]:hover::-webkit-slider-thumb,:root input[type="range"]:active::-webkit-slider-thumb{background:var(--primary)}
+:root input[type="range"]::-moz-range-track{height:2px;background:var(--border-strong);border-radius:0}
+:root input[type="range"]::-moz-range-thumb{width:13px;height:13px;border-radius:50%;background:var(--panel);border:2px solid var(--primary);box-sizing:border-box}
+
+/* ---------- 4. 链接的悬停下划线：从左长出，而不是整条变蓝 ---------- */
+:root .site-home,:root .site-company{
+  border-bottom:0;padding-bottom:2px;
+  background:linear-gradient(currentColor,currentColor) left bottom/0 1px no-repeat;
+  transition:color var(--m-1) var(--e-decel),background-size var(--m-2) var(--e-decel);
+}
+:root .site-home:hover,:root .site-company:hover{background-size:100% 1px}
+
+/* ---------- 5. 其余收口 ---------- */
+:root html{scroll-behavior:smooth}
+:root .card .subtitle,:root .panel .subtitle{border-bottom:0;padding-bottom:0;margin:8px 0 12px}
+:root .btn{font-weight:600;letter-spacing:.01em}
+:root .btn.secondary{color:var(--text-2)}
+:root .btn.secondary:hover{color:var(--text)}
+:root code,:root kbd{font-family:var(--mono)}
+
+/* 工作台底色：画布类工具的舞台用暖炭色，不再用冷蓝灰 */
+:root{--stage-bg:#2b2720;--stage-canvas:#fffefb;--stage-text:#cfc8ba}
+:root[data-theme="dark"]{--stage-bg:#0e0d0b;--stage-canvas:#1e1b16;--stage-text:#a69e90}
+
+/* 下划线标签页（.tabs）的选中态：压过上面「分段控件纸面选中」的通用收口，保持只有下划线。
+   v3 动效：下划线是一条从左长出的墨线（background-size 过渡），不再整条闪变。 */
+:root .tabs button,:root[data-theme="dark"] .tabs button{
+  background:linear-gradient(var(--primary),var(--primary)) left bottom/0% 2px no-repeat!important;
+  border:0!important;color:var(--muted);padding-bottom:10px;
+  transition:color var(--m-1) var(--e-decel),background-size var(--m-2) var(--e-decel)}
+:root .tabs button:hover,:root[data-theme="dark"] .tabs button:hover{
+  background:linear-gradient(var(--primary),var(--primary)) left bottom/0% 2px no-repeat!important;color:var(--text)}
+:root .tabs button.active,:root[data-theme="dark"] .tabs button.active{
+  background:linear-gradient(var(--primary),var(--primary)) left bottom/100% 2px no-repeat!important;
+  color:var(--text);box-shadow:none;font-weight:600}
+:root .pane-tabs button,:root[data-theme="dark"] .pane-tabs button{
+  background:linear-gradient(var(--primary),var(--primary)) left bottom/0% 2px no-repeat!important;
+  border:0!important;transition:color var(--m-1) var(--e-decel),background-size var(--m-2) var(--e-decel)}
+:root .pane-tabs button.active,:root[data-theme="dark"] .pane-tabs button.active{
+  background:linear-gradient(var(--primary),var(--primary)) left bottom/100% 2px no-repeat!important;color:var(--text)}
+
+/* 世界时钟的 24 小时进度条：六色彩带收成一道墨线，进度即墨长 */
+:root .day-bar{height:5px!important;border-radius:0!important;background:var(--border)!important}
+:root .day-bar .fill,:root[data-theme="dark"] .day-bar .fill{background:var(--primary)!important;border-radius:0!important}
+
+@media (max-width:780px){
+  :root .wrap>h1,:root .wrap>header h1,:root .hero h1{font-size:25px}
+  :root .card,:root .panel{padding:18px 16px}
+}</style>
 <style id="lp-i18n-style">
   .lang-switch{position:relative;display:inline-flex;align-items:center;gap:5px;height:30px;padding:0 22px 0 8px;
     border:1px solid var(--border);background:var(--panel);color:var(--muted);border-radius:3px;font-size:12px;
