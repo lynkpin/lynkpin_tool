@@ -30,6 +30,8 @@ Desktop.ini
 # ===== 本地工具运行环境 =====
 # WorkBuddy 项目数据（会话、记忆等），不纳入版本控制
 .workbuddy/
+# taste-skill 技能自检产物（look/inspect 截图与报告），不纳入版本控制
+.taste-skill/
 node_modules/
 dist/
 build/

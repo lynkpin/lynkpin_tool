@@ -173,13 +173,18 @@
   }
 
   function applyTitle() {
-    if (CUR === 'zh-CN') {
-      if (document.title !== titleSrc) document.title = titleSrc;
-      return;
-    }
-    var t = lookup(titleSrc);
-    var out = t == null ? titleSrc : t;
-    if (document.title !== out) document.title = out;
+    var base = CUR === 'zh-CN' ? titleSrc : (function () {
+      var t = lookup(titleSrc);
+      return t == null ? titleSrc : t;
+    })();
+    var cur = document.title || '';
+    // 保留页面在标题上动态追加/前置的内容（如倒计时、播放状态）。
+    // 基准标题形如「工具名 · 品牌名」，动态标题可能去掉品牌名，
+    // 因此同时按完整基准标题和首段工具名识别，命中即不覆盖。
+    var baseNorm = normText(base), curNorm = normText(cur);
+    var firstSeg = baseNorm.split('·')[0].trim();
+    if (curNorm.indexOf(baseNorm) >= 0 || (firstSeg && curNorm.indexOf(firstSeg) >= 0)) return;
+    if (cur !== base) document.title = base;
   }
 
   function applyAll() {

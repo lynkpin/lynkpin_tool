@@ -25,25 +25,37 @@
 
 ```css
 :root{
-  --bg:#f4f6f9; --card:#ffffff; --panel:#ffffff;
-  --border:#e3e8ef; --line:#e3e8ef;
-  --text:#1f2937; --muted:#6b7280;
-  --primary:#2563eb; --accent:#2563eb;
-  --primary-hover:#1d4ed8; --primary-dark:#1d4ed8; --accent-hover:#1d4ed8;
-  --primary-soft:#eff6ff; --accent-soft:#eff6ff;
+  --bg:#f4f2ed; --card:#fffefc; --panel:#fffefc;
+  --border:#e1dcd2; --line:#e1dcd2;
+  --text:#191a17; --muted:#63665f;
+  --primary:#14554a; --accent:#14554a;
+  --primary-hover:#0e4038; --primary-dark:#0e4038; --accent-hover:#0e4038;
+  --primary-soft:#e5eee9; --accent-soft:#e5eee9;
+  --primary-border:#b5ccc2; --primary-ring:rgba(20,85,74,.16);
   --on-primary:#fff; --primary-text:var(--primary);
-  --radius:12px;
-  --shadow:0 1px 2px rgba(16,24,40,.04), 0 4px 14px rgba(16,24,40,.03);
+  --radius:4px;
+  --shadow:none;
 }
 body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
   background:var(--bg); color:var(--text); line-height:1.5; padding:0;}
 .wrap{max-width:100%; margin:0 auto; padding:24px 20px 60px;}
 h1{font-size:22px;}
-button{font-family:inherit; border-radius:8px;}
+button{font-family:inherit; border-radius:3px;}
 ```
 
+> **方向层**：现网默认视觉是「**索引纸本（Index on Paper）**」——暖白纸面 + 墨色正文 + 一道发丝线 + 单一印色，零投影，形如一本手工索引册（2027-01-02 二次改版，替换同日的「墨绿 + 6px 圆角」紧凑工具台与更早的 AI 蓝 `#2563eb` / 12px 圆角 / 柔光阴影）。三条铁律：**① 一张纸只有一种印色**（`--primary` 深松绿 `#14554a`，不出现第二个强调色）；**② 形状用直角**（`--radius:4px`，控件 3px、面板 `calc(var(--radius) + 2px)`；6–16px 的老圆角已由 `apply.js` 归一，不新增胶囊、不用 12px 大圆角）；**③ 层级靠线与字重，不靠阴影和色块**（`--shadow:none`，悬浮是发丝线加深 + 纸面 `--panel-2`，不是投影）。
+>
+> 各页 `<style id="lp-a11y">` 之后追加的 `<style id="lp-direction">` 是权威的默认值来源（全站同一份，来自 `.workbuddy/design/direction-v2.css`，用 `node .workbuddy/design/apply.js` 幂等注入）；首页另有 `<style id="lp-direction-cards">` 承载账本式目录（`cards-v2.css`）。**新页照抄这两块，不要再写回蓝色或 12px 圆角**。
+>
+> 方向层还统一了这些默认行为，写页面时不要与之打架：`.btn` 落墨、同排第二个及以后的普通 `.btn` 自动降为一道线（一屏只留一个实心主操作）；`.tabs` / `.pane-tabs` / `.mode-switch` 一律下划线标签页，分段控件的选中态是「纸面 + 印色字」而非实心色块；`.dropzone` 是 1px 虚线 + `--panel-2` 纸底；`.hint` 是左侧一道引线；`.status.ok/.err` 是「透明底 + 2px 左色边」；字段行 `.row` 用定宽列网格对齐；元信息（文件名、尺寸、计数、快捷键）一律 `--mono` + 大写 + `.1em` 字距。
+>
+> **页面自有组件样式必须写进页面自己的 `<style>`（`lp-a11y` 之前那块），严禁加进 `<style id="lp-direction">` 块内**——方向层由 `apply.js` 从 `direction-v2.css` 整块重写，夹在里面的页面级规则会在下一次注入时被整段覆盖丢掉（表现为「刚写的布局刷新就变回原样」，avatar-extractor 2027-01-02 踩过）。同理，页面需要覆盖方向层默认值时，用自己的更具体选择器放在页面 `<style>` 里（如 `.param-grid .field input[type="number"]` 压过 `:root input[type="number"]`），不要改方向层本身。
+
+> **动效层**：统一节奏令牌 `--m-1:120ms`（按下/微反馈）、`--m-2:200ms`（状态切换）、`--m-3:340ms`（位移）、`--m-4:620ms`（开场），曲线 `--e-decel`（到达，默认）、`--e-accel`（离开，取到达的 60–70%）、`--e-spring`（只用于收藏这类"个人化"反馈）。开口只在首页做编排（报头线生长、卡片按列 45ms 错峰落位、计数从 0 数到总数）；**工具页不做入场淡入**（加载即用），只保留 `button:not(:disabled):active{filter:brightness(.95)}` 的按下反馈。动效一律只动 `transform` / `opacity`，禁止动画 `width/height/top/left`；一处状态变化只允许一个元素承载（如筛选下划线是共享元素，不是每个标签各长一条）；`prefers-reduced-motion` 下 JS 动画直接跳过、CSS 由 `lp-a11y` 降级为 0.01ms。
+
 > **页面铺满全宽**：`.wrap` / `.page` / `.layout` 与页头 `.site-bar` / `header` 一律 `max-width:100%; box-sizing:border-box`，横向内边距统一 `20px`，让内容撑满视口左右两侧（不再有 1080/1120/1200/1440 等居中窄容器）。宽表格、左右分栏、三栏编辑器同样按此写法，靠内部栅格（`minmax(0,1fr)` + 固定侧栏）控制比例；≤900px 时回退上下排列。
-> 需要窄列的只有"内容列"而非页面壳——例如 `memo-notes.html` 的编辑器正文 `.ed-body`、各页 `.subtitle` 导读、`metronome/pomodoro` 的仪表区，这些内层列宽可以保留。
+> 需要窄列的只有"内容列"而非页面壳——例如 `metronome/pomodoro` 的仪表区，这些内层列宽可以保留；编辑器正文区（如 memo-notes）默认铺满所在面板的左右宽度，不再套 `max-width` 居中窄列。
+> **页头导读 `.subtitle` 与提示 `.hint` 不设 `max-width` 上限**（曾用 640px / 920px 收窄，在 1700px 宽的页面上表现为"半句话就换行、下面那道发丝线却拉满"的莫名其妙折行）。要控制行长就改字号或行高，不要用宽度截断；需要避免孤字时用 `text-wrap:pretty`。
 
 ### 2.2 主题系统 CSS（`/* ===== 灵品工具箱 · 主题系统 ===== */`）
 
@@ -51,22 +63,27 @@ button{font-family:inherit; border-radius:8px;}
 
 ```css
 :root{
-  --panel-2:#f8fafc; --surface-2:#f1f5f9; --text-2:#4b5563; --hover:#eff6ff;
-  --ok:#16a34a; --ok-soft:#f0fdf4; --danger:#dc2626; --danger-soft:#fef2f2;
-  --checker:#e9edf1; --checker-alt:#ffffff;
+  --panel-2:#f8f6f1; --surface-2:#f8f6f1; --text-2:#3b3e38; --hover:#efece4;
+  --ok:#2f6f43; --ok-soft:#eaf1e8; --danger:#a33321; --danger-soft:#f6e8e4; --warn:#a35a12;
+  --border-strong:#a39b8c;
+  --checker:#e4dfd5; --checker-alt:#fffefc;
 }
 :root[data-theme="dark"]{
-  --bg:#0f1420; --card:#171e2e; --panel:#171e2e; --panel-2:#1f2739;
-  --surface-2:#1f2739; --text:#e8edf7; --text-2:#b8c4cf; --muted:#93a1bd;
-  --border:#2b3550; --line:#2b3550;
-  --primary:#4f8cff; --accent:#4f8cff;
-  --primary-hover:#6ba0ff; --primary-dark:#6ba0ff; --accent-hover:#6ba0ff;
-  --primary-soft:#1c2a45; --accent-soft:#1c2a45; --hover:#22304a;
-  --ok:#2ecc71; --ok-soft:#13362b; --warn:#f5a623; --danger:#ff5d5d; --danger-soft:#3a2029;
-  --checker:#222a3c; --checker-alt:#171e2e;
-  --shadow:0 1px 2px rgba(0,0,0,.28), 0 4px 14px rgba(16,24,40,.22);
+  --bg:#11100d; --card:#191713; --panel:#191713; --panel-2:#201d19;
+  --surface-2:#201d19; --text:#ece8df; --text-2:#c9c3b7; --muted:#9d968a;
+  --border:#2b2721; --line:#2b2721; --border-strong:#6a6355;
+  --primary:#6ed6b3; --accent:#6ed6b3;
+  --primary-hover:#8be2c5; --primary-dark:#8be2c5; --accent-hover:#8be2c5;
+  --primary-soft:#16302a; --accent-soft:#16302a; --hover:#221e19;
+  --primary-border:#2f5a4c; --primary-ring:rgba(110,214,179,.2);
+  --on-primary:#08110e;
+  --ok:#57c07f; --ok-soft:#132b1d; --warn:#d99a4e; --danger:#f08169; --danger-soft:#331c17;
+  --checker:#22201b; --checker-alt:#191713;
+  --shadow:none;
 }
 ```
+
+并为本页组件写**逐条 `:root[data-theme="dark"]` 深色覆盖**（表单、按钮、卡片、棋盘格透明预览、状态色等），保证深浅两态都可读。透明预览棋盘格用固定高对比色 `#e4dfd5/#fffefc`，不随主题变暗。
 
 并为本页组件写**逐条 `:root[data-theme="dark"]` 深色覆盖**（表单、按钮、卡片、棋盘格透明预览、状态色等），保证深浅两态都可读。透明预览棋盘格用固定高对比色 `#dfe6ee/#ffffff`，不随主题变暗。
 
@@ -79,7 +96,7 @@ button{font-family:inherit; border-radius:8px;}
 - 悬浮底色 → `var(--hover)`；柔和高亮底 → `var(--primary-soft)` / `var(--accent-soft)`。
 - 聚焦环 → `var(--primary-ring)`；边框 → `var(--primary-border)`；阴影 → `var(--primary-shadow)`。
 - Canvas 辅助线、拖放框等运行时读取的颜色从 `--primary` 实时取值（`getComputedStyle`），不要写死。
-- 拖放区 `.dropzone` 统一为 `border:2px dashed var(--primary)`。
+- 拖放区 `.dropzone` 统一为 `border:1px dashed var(--border-strong)` + `background:var(--panel-2)`（拖入时转实线并加深边框，不用色底）。
 
 ### 2.4 顶栏 `.site-bar`（品牌栏）
 
@@ -263,6 +280,50 @@ node _i18n/build.js          # 3. 注入全站
 - 输出默认遵循用户常用偏好：图片导出默认 **PNG + 透明底**（记忆为 `transparentPref`），切 JPEG 自动禁用透明并回退背景填充。批量下载提供「逐张下载」与零依赖手写 **ZIP（STORE + CRC32 + UTF-8 文件名标志）** 打包，包内沿用原文件名，可选保留子目录结构。
 - 不拉伸、不裁切原图；仅按原尺寸 `drawImage` 放大画布补齐；合规/未变更内容不重编码。
 - 页面源码文案统一写**简体中文**（作为翻译源语言，17 种译文由 §2.7 / §4.3 的管线注入）；`toast()` 用于操作反馈（主题脚本已假定其可选存在，用 `typeof toast==='function'` 兜底）。
+- **列表/队列类 UI 的刷新**（播放列表、文件队列、处理结果集等）：批量导入时每条文件的标签、时长、缩略图都是异步返回的，此时**只增量 patch 对应行**（改该行的 `.t-name/.t-sub/.t-dur` 等），禁止整表重建——`box.textContent=''` 再逐行 `append` 会把滚动位置与 `:hover` 状态一起清掉，用户看到的就是"鼠标在列表上悬浮时闪"。必须整表重建时（增删、筛选、排序）前后要保存/恢复 `scrollTop`；同一帧内的多次刷新用 `requestAnimationFrame` 合并成一次。
+- **列表容器不显示原生滚动条**：`scrollbar-width:none; -ms-overflow-style:none;` 加 `.playlist::-webkit-scrollbar{width:0;height:0}`，滚动仍由滚轮 / 触控板 / 键盘驱动；不要自绘滚动条，也不要靠 `overflow:hidden` 把内容切掉（那样滚不动）。
+- **画布拖拽/缩放期间不许逐帧改 canvas 尺寸**（历史 bug：2027-01-02 image-crop 拖图片时"整个视口都在抖"）：
+  - `canvas.width/height`（backing 尺寸）一旦赋值就是一次**重新分配 + 清屏**，在 `pointermove` 里每帧按内容包围盒改尺寸，会连续重分配整块位图（4K 照片在 2x DPR 下每帧上百 MB），表现出来就是画面抖动、掉帧、视图像在抖。
+  - 正确做法：拖拽开始时把**元件 CSS 尺寸与 backing 尺寸一起冻结**（取「起点尺寸」与「铺满当前可见预览区」的较大值，含 `scrollLeft/Top` 位移），整段拖拽恒定不变，只改内容绘制；松手后再按最终状态重算一次。内容超出冻结区域的部分会被裁掉——它本来就在可视区外，不用为了它改尺寸。
+  - 绘制起点（`translate`）必须与冻结的尺寸同源冻结（`bounds()` 里锁住 `minX/minY`），否则尺寸一变原点跟着变，画面会和鼠标反向漂移。
+  - 高频鼠标（125Hz+）一帧内会来多次 `pointermove`：用 `requestAnimationFrame` 合并成一次 `draw()`（快照起始状态、只用最新坐标），松手前要先 flush 最后一条，否则丢掉最后一次位移。
+  - 屏幕绘制用**降采样缓存**：按 `缩放 × devicePixelRatio` 把源图先缩到屏幕实际像素（边长上限 4096），每帧只做 1:1 贴图；导出仍用原图。禁止每帧对原图做 `imageSmoothingQuality:'high'` 的大图缩放。
+
+### 5.1 控件文字不许换行，控件群不许被压扁（历史 bug：2027-01-02 color-extractor「选择文件夹」两行字顶破按钮）
+
+**根因**：方向层把表单行改成定宽网格 `.row{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,220px))}`，列宽上限 **220px**；而按钮是**固定高度**（`.btn` 34px、`.tb-btn` 30px、`.adj-reset` 22px）。一旦"两个按钮 + 一段状态文字"被塞进这一列，flex 会把按钮压窄 → 文案换行 → 固定高度下文字**不会撑高按钮，而是直接溢出到框外**（截图里"选择文件夹"变成上下两行、溢出按钮边框）。
+
+**硬性规则**：
+
+1. **按钮文案一律不换行**：`.btn,.btn-primary,.btn-ghost,button{white-space:nowrap}`（图标 + 文字的工具栏按钮如 `.tb-btn` 同样加 `white-space:nowrap`）。
+2. **控件群宁可整行换行，也不压缩单个控件**：`.picker,.actions,.toolbar` 等并排容器用 `flex-wrap:wrap`（可配 `row-gap:8px`）。
+3. **含多个控件/按钮组的表单项要跨列**：给它 `class="field wide"`，并在方向层写 `.row>.field.wide{grid-column:span 2}`。只加 `nowrap` 不加宽是错的做法——文字会被挤到按钮外沿。
+4. 同理适用于：预设色板、开关组、`date/time` 多段输入、带"重置 ↺"按钮的滑杆行、标签组（`.seg-item/.chip/.tab`）。**任何一列的可用宽度装不下它的最小内容宽度，就必须跨列或整行独占**。
+
+**验收方法（禁止目测，必须实测）**：无头 Chrome 打开页面，注入脚本对每个可见按钮做"单行宽度 vs 可用宽度"比较——用 `getComputedStyle(el).font/letterSpacing` 造一个 `white-space:nowrap` 的隐藏 `span`，量出 `need`，与 `el.clientWidth - paddingLeft - paddingRight` 的 `avail` 比较，`need > avail` 即判定换行/溢出，并连同文案一起报出来。
+
+```powershell
+$probe='<script>setTimeout(function(){var bad=[],els=document.querySelectorAll("button,.btn,.btn-primary,.btn-ghost,.seg-item,.chip,.tab,.tb-btn");for(var i=0;i<els.length;i++){var el=els[i];if(!el.offsetParent)continue;var t=(el.textContent||"").replace(/\s+/g," ").trim();if(!t)continue;var cs=getComputedStyle(el),pad=parseFloat(cs.paddingLeft)+parseFloat(cs.paddingRight),avail=el.clientWidth-pad,sp=document.createElement("span");sp.style.cssText="position:absolute;left:-9999px;white-space:nowrap;font:"+cs.font+";letter-spacing:"+cs.letterSpacing;sp.textContent=t;document.body.appendChild(sp);var need=sp.getBoundingClientRect().width;sp.remove();if(need>avail+1)bad.push(t.slice(0,18)+"[need"+Math.round(need)+">avail"+Math.round(avail)+"]");}document.body.setAttribute("data-probe",bad.length?bad.join(" ; "):"OK");},900);</script>'
+```
+
+把这段注入页面临时副本的 `</body>` 前，`chrome.exe --headless=new --disable-gpu --virtual-time-budget=2500 --window-size=1400,900 --dump-dom` 后读 `data-probe`，非 `OK` 即为仍有控件被压窄。
+
+> 判定注意：`22×22` 这类固定宽度纯图标按钮（如 `↺`）文字居中、溢出量落在内边距里，属正常，不算本规则违规；多行**故意**排版的卡片式按钮（如世界时钟的城市卡：城市名 + 时区 ID + 勾选图标）也不在检查范围内。
+
+## 5.2 索引纸本 v2 的视觉约定（2027-01-02 全站改版，写页面时必须遵守）
+
+这版把「每个控件都是一个带圆角边框的小盒子」的模板感去掉了，改成**纸 + 线 + 字重**的三层表达。落地时的判断标准只有一句：**这个元素如果去掉边框和底色还能被认出来，就不要给它边框和底色。**
+
+1. **一屏一个实心主操作**。`.btn` 默认落墨；同排里第二个及以后的普通 `.btn` 由方向层自动降为「一道线」（选择器带了 `+` 相邻判定，并排除 `modal/dialog/drawer/sheet/popup/confirm` 容器，弹窗里的「取消 + 确定」保持等权）。写页面时**不要给主操作另加 `.primary` 类以外的实心样式**，也不要用背景色去抢主操作的注意力。
+2. **形状只有两种**：控件 `3px`、面板 `calc(var(--radius) + 2px)`（`--radius` 默认 4）。`apply.js` 会把历史上 6–9px 的写法归一到 3px、10–16px 归一到面板圆角；`999px`/`50%`（真正的圆形、进度条端头）不动。**新增组件不要写 8px / 12px 的「卡片圆角」**。
+3. **分段控件只用下划线或「纸面 + 印色字」**：`.tabs`、`.pane-tabs`、`.mode-switch`、`.xxx-seg` 的选中态禁止铺满 `--primary` 实心色块（方向层已用属性包含选择器统一收口，页面自己再写实心会被覆盖）。
+4. **元信息用等宽**：文件名、尺寸、帧率、计数、快捷键、时间戳一律 `var(--mono)` + 小字 + `letter-spacing:.1~.2em`；正文与标题用 `var(--sans)`。标题可以带负字距（`-.03em`），正文不要。
+5. **状态与提示不铺底**：`.status.ok/.err` 是「透明底 + 2px 左色边」，`.hint` 是「左侧一道引线」，`blockquote` 是「3px 左引线」。不要再用整条彩色底纹表示成功/失败。
+6. **语义色只做文字与细边**：`ok/danger/warn` 只出现在文字色、左色边、图标上；不允许整块实心红/绿按钮（`button.danger` 已统一为透明 + 发丝边 + 红色文字）。
+7. **纸张层次靠 `--panel` / `--panel-2` 两档**：交互悬浮用 `--panel-2`，不要加阴影、不要加渐变；深色模式两档差 3–4 个明度即可。
+8. **彩色的例外清单**（这些是有意义的用户数据，保留原色，不纳入「一色印」）：拾色器的取色盘与预设色板、便签的纸色、图片工具的结果缩略图、棋盘格透明底。除此之外，页面里**不应再出现第三种强调色**——世界时钟的时相色已收成「纸 / 影」两档。
+9. **参数面板按规格表排（`.param` / `.setup`）**：左栏上传区固定 360–400px，右侧参数区相邻项之间用 `border-top:1px solid var(--line)` 拉行线，字段名 11.5px `--muted` 常规字重（**不要和 `h2` 同级**，否则每行都像一个标题）；面板 `h2` 下加一道发丝线，序号用等宽印色并带竖线（渲染成 `1 │ 选择源图片`）。`select`/`input` 一律 `max-width:360px` 左对齐，**不要拉满整列**——同一屏里控件宽度必须一致，这是"Icon 参数"页曾经看起来乱的主因。多栏（`.setup`）不要用竖线把面板切成三段，最多「上传区 │ 参数区」一道。
+10. **拖拽区与空态结果框同一套皮**：`.dropzone`、`.preview-box.is-empty` 一律 `1px dashed var(--border-strong)` + `--panel-2` 底，不要 `2px dashed var(--primary)` 那种大彩框；空态高度不超过 `clamp(190px,24vh,240px)`，别留一个三百像素的空白大方块。棋盘格改用 `--checker` / `--checker-alt`，不要写死 `#e9edf1`。
 
 ## 6. 完成前必须执行的验证（不得跳过）
 
@@ -276,6 +337,8 @@ node _i18n/build.js          # 3. 注入全站
 6. **多语言完整性**：每页有 `#lp-i18n-data` / `#lp-i18n-runtime` / `.lang-switch` / `#lp-i18n-style` 且顺序正确（切换器在 `.theme-toggle` 之前）；`<html lang>` 会被运行时同步；切到 `en` 后除「工具动态生成内容、用户输入、公司法定名称、语言下拉里的原生语言名」外无残留中文；切回 `zh-CN` 必须与原文逐字一致；刷新后语言保持。
 7. **功能冒烟**（图片/算法类）：优先用本机 Chrome headless 端到端跑一遍核心链路（如 `drawImage` 像素核对、导出下载、无 JS 报错），必要时截图核对深浅两态布局。
 8. **登记一致性**：`index.html` `BUILTIN` 条目、各页 `title/h1/面包屑`、`README.md` 三处名称/描述一致；导航条目与磁盘 HTML 一一对应；**每张卡片简介（简体中文）实测不超过 4 行**（§4.1.1）。
+9. **控件不换行**（§5.1）：用 §5.1 的无头探测脚本量所有可见按钮 / 分段控件，`data-probe` 必须为 `OK`；新增或改动任何"多控件并排"的表单项后必查，不得凭肉眼判断。
+10. **索引纸本 v2 一致性**（§5.2）：一屏只有一个实心主操作；没有 6–16px 的旧圆角残留（`border-radius:` 里只应出现 `3px`、`calc(var(--radius) + 2px)`、`50%`、`999px`、`inherit`）；分段控件的选中态不是实心色块；除彩色例外清单外没有第二种强调色。
 
 ## 7. 文件安全
 
@@ -296,6 +359,9 @@ node _i18n/build.js          # 3. 注入全站
 - [ ] 文件类工具复用 §3 拖放同步快照模块
 - [ ] `index.html` `BUILTIN` 已登记（含 `cat`/`icon`），简介 ≤ 4 行（252px 宽实测，§4.1.1）
 - [ ] 本地工具卡片图标互不重复：`BUILTIN.icon` 无重复 key；新语义才在 `ICONS` 补 SVG，不内联 path（§4.1）
+- [ ] 按钮 / 分段控件文案单行（`white-space:nowrap`），多控件并排的表单项已 `class="field wide"` 或 `flex-wrap:wrap`，§5.1 探测脚本返回 `OK`
+- [ ] 符合 §5.2 索引纸本 v2：一屏一个实心主操作、只有 3px / 面板两种圆角、分段控件选中态非实心、元信息用等宽字、无第二种强调色
+- [ ] 已跑 `node .workbuddy/design/apply.js`（注入最新方向层）与 `node .workbuddy/design/verify.js`（0 问题）
 - [ ] `README.md` 工具清单 + 目录结构已更新
 - [ ] §6 全部验证通过
 
